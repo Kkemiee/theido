@@ -1,0 +1,37 @@
+/* Styles for the e-card catalogue (invitations.html) and the e-card editor (ecard-editor.html). */
+.ecat{margin-bottom:3rem}
+.ecat h2{font-size:clamp(1.7rem,4vw,2.3rem);margin-bottom:.3rem}
+.ecat .chips{margin:1rem 0 1.4rem}
+.ecat .chip small{opacity:.7;margin-left:.3rem}
+.ec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.4rem}
+.ec-tcard{background:#fff;border:1px solid var(--line,#e6e0d2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.ec-thumb{position:relative;aspect-ratio:9/14;background:#0B3630;overflow:hidden}
+.ec-thumb svg{width:100%;height:100%;display:block}
+.ec-thumb .nm{position:absolute;left:0;right:0;top:44%;text-align:center;color:#FFF4D2;font-family:'Pinyon Script',cursive,serif;font-size:2.1rem;line-height:1.1;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.ec-thumb .nm i{display:block;font:normal 1rem 'Cormorant Garamond',serif;color:#C9A24B}
+.ec-thumb .ba{position:absolute;left:0;right:0;top:32%;text-align:center;font-family:'Amiri',serif;color:#C9A24B;font-size:1.1rem}
+.ec-tcard .body{padding:1rem 1.1rem 1.2rem}
+.ec-tcard h3{margin:.2rem 0 .3rem;font-size:1.25rem}
+.ec-tcard p{font-size:.9rem;margin:0 0 .8rem}
+.ec-soon{border:1.5px dashed var(--gold,#BFA779);border-radius:16px;padding:2rem 1.2rem;text-align:center;color:var(--ink,#30312E)}
+.ec-frame-wrap{display:flex;justify-content:center}
+.ec-phone{width:100%;max-width:340px;height:min(690px,78vh);border:9px solid #1d1d1b;border-radius:38px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.ec-phone iframe{width:100%;height:100%;border:0;display:block}
+.ec-music{display:flex;flex-direction:column;gap:.35rem;margin:.4rem 0 1rem}
+.ec-music label{display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;border:1.5px solid var(--line,#e6e0d2);border-radius:12px;background:#fff;cursor:pointer;min-height:48px}
+.ec-music label:has(input:checked){border-color:var(--gold,#BFA779);background:#f6efe0}
+.ec-music input{accent-color:var(--sage-d,#6B7D69);width:18px;height:18px}
+.ec-music .t{flex:1;font-weight:600;font-size:.92rem}
+.ec-music .t small{display:block;font-weight:400;color:#6a6a64}
+.ec-music button{border:1.5px solid var(--sage-d,#6B7D69);background:#fff;border-radius:50%;width:40px;height:40px;font-size:.9rem;color:var(--sage-d,#6B7D69)}
+.ec-photos{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
+.ec-photos div{position:relative;width:76px;height:96px;border-radius:10px;overflow:hidden;background:#ddd}
+.ec-photos img{width:100%;height:100%;object-fit:cover}
+.ec-photos button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:1rem;line-height:1}
+.ec-credit-pop{text-align:center}
+.ec-credit-pop .box{margin:1rem 0;padding:1rem 1.1rem;border:1.5px solid var(--gold,#BFA779);border-radius:12px;background:#f6efe0;line-height:1.8;font-size:.95rem}
+.ec-credit-pop .box a{color:var(--sage-d,#6B7D69);word-break:break-all}
+.ec-resp{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.8rem}
+.ec-resp th,.ec-resp td{padding:.45rem .5rem;border-bottom:1px solid #e6e0d2;text-align:left;vertical-align:top}
+.ec-thumb-hero{position:absolute;inset:0;transform:scale(.62);transform-origin:50% 46%}
+.ec-thumb-hero>div{height:72%!important}

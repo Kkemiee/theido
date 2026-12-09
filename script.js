@@ -1,0 +1,556 @@
+/* THEIDO – shared interactions. Vanilla JS. Depends on data.js */
+(function () {
+  'use strict';
+
+  /* ---------- helpers ---------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function param(k) { return new URLSearchParams(location.search).get(k); }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function initials(n) { return n.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
+  function digits(p) { return String(p).replace(/\D/g, ''); }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('#toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+  function modal(html, wide) {
+    var m = $('#modal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'modal'; m.className = 'modal';
+      m.innerHTML = '<div class="modal-box"><button class="modal-close" aria-label="Close">&times;</button><div id="modal-body"></div></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('modal-close')) closeModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    }
+    $('.modal-box', m).className = 'modal-box' + (wide ? ' wide' : '');
+    $('#modal-body').innerHTML = html;
+    m.classList.add('open');
+  }
+  function closeModal() { var m = $('#modal'); if (m) m.classList.remove('open'); }
+  window.THEIDO_modal = modal;
+
+
+  function rm(n) { n = Number(n); return 'RM' + (Math.round(n * 100) % 100 ? n.toFixed(2) : n.toFixed(0)); }
+  /* ---------- header / footer ---------- */
+  function renderChrome() {
+    var nav = document.body.getAttribute('data-nav') || '';
+    var links = [['index.html', 'Home', 'home'], ['invitations.html', 'Digital Invitations', 'invitations'], ['vendors.html', 'Wedding Vendors', 'vendors'], ['inspiration.html', 'Inspiration', 'inspiration'], ['login.html', 'Log In', 'login']];
+    var h = $('#site-header');
+    if (h) {
+      h.className = 'header';
+      h.innerHTML = '<div class="container nav"><a class="logo" href="index.html" aria-label="THEIDO home">THEIDO</a>' +
+        '<button class="hamburger" aria-label="Menu" aria-expanded="false"><span></span></button>' +
+        '<ul class="nav-links">' + links.map(function (l) { return '<li><a href="' + l[0] + '"' + (nav === l[2] ? ' class="active"' : '') + '>' + l[1] + '</a></li>'; }).join('') +
+        '<li><a class="btn btn-primary" href="invitations.html">Create Free Invitation</a></li></ul>' +
+        '<div class="bell-wrap"><button class="bell" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-count" id="bell-count" hidden></span></button><div class="bell-drop" id="bell-drop" role="menu"></div></div></div>';
+      setupBell();
+      var hb = $('.hamburger', h), ul = $('.nav-links', h);
+      hb.addEventListener('click', function () { var o = ul.classList.toggle('open'); hb.classList.toggle('open', o); hb.setAttribute('aria-expanded', o); });
+      $$('a', ul).forEach(function (a) { a.addEventListener('click', function () { ul.classList.remove('open'); hb.classList.remove('open'); }); });
+    }
+    var f = $('#site-footer');
+    if (f) {
+      f.className = 'footer';
+      f.innerHTML = '<div class="container"><div class="foot-grid">' +
+        '<div><a class="logo" href="index.html">THEIDO</a><div class="tagline">Create. Discover. Celebrate.</div><p>A digital wedding platform for modern couples.</p>' +
+        '<div class="socials"><a href="#" data-demo="Demo: social media link" aria-label="Instagram">IG</a><a href="#" data-demo="Demo: social media link" aria-label="Facebook">FB</a><a href="#" data-demo="Demo: social media link" aria-label="TikTok">TT</a><a href="#" data-demo="Demo: social media link" aria-label="YouTube">YT</a></div></div>' +
+        '<div><h4>Explore</h4><ul><li><a href="invitations.html">Digital Invitations</a></li><li><a href="vendors.html">Wedding Vendors</a></li><li><a href="inspiration.html">Inspiration</a></li><li><a href="vendor-registration.html">Vendor Registration</a></li></ul></div>' +
+        '<div><h4>Company</h4><ul><li><a href="info.html?p=about">About Us</a></li><li><a href="info.html?p=contact">Contact Us</a></li><li><a href="login.html">Log In</a></li><li><a href="register.html">Register</a></li></ul></div>' +
+        '<div><h4>Legal</h4><ul><li><a href="info.html?p=privacy">Privacy Policy</a></li><li><a href="info.html?p=terms">Terms &amp; Conditions</a></li></ul></div></div>' +
+        '<div class="copy"><span>&copy; ' + new Date().getFullYear() + ' THEIDO. All rights reserved.</span><span>Prototype demo &ndash; sample content only.</span></div></div>';
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-demo]');
+      if (a) { e.preventDefault(); toast(a.getAttribute('data-demo')); }
+    });
+  }
+
+  /* ---------- notification bell (all pages) ---------- */
+  var ROLE_LABEL = { couple: 'Couple', vendor: 'Vendor', admin: 'Admin' };
+  function dashFor(role) { return role === 'vendor' ? 'vendor-dashboard.html' : role === 'admin' ? 'admin-dashboard.html' : 'couple-dashboard.html'; }
+  function ago(t) {
+    var m = Math.round((TD.now() - t) / 60000);
+    if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60); if (h < 24) return h + ' h ago';
+    var d = Math.round(h / 24); return d < 30 ? d + ' d ago' : new Date(t).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function refreshBell() {
+    if (!window.TD) return;
+    var db = TD.db(), aud = TD.currentAud(), list = TD.notifsFor(aud), un = list.filter(function (n) { return !n.read; }).length;
+    var c = $('#bell-count'); if (c) { c.hidden = !un; c.textContent = un > 9 ? '9+' : un; }
+    var d = $('#bell-drop'); if (!d) return;
+    var role = db.session.role;
+    d.innerHTML = '<div class="bd-head"><b>Notifications</b><button type="button" class="linkish" id="bd-all">Mark all read</button></div>' +
+      '<div class="bd-role">Viewing as <select id="bd-role" aria-label="Demo role"><option value="couple">Couple (Aisyah &amp; Hakim)</option><option value="vendor">Vendor (' + esc(TD.vendor(db.session.vendorId).name) + ')</option><option value="admin">Admin</option></select> <span class="sample-note">demo</span></div>' +
+      '<div class="bd-list">' + (list.length ? list.slice(0, 8).map(function (n) {
+        return '<a href="' + esc(n.link || dashFor(role)) + '" class="bd-item' + (n.read ? '' : ' unread') + '" data-nid="' + n.id + '"><span class="bd-type">' + esc(n.type) + '</span><b>' + esc(n.title) + '</b>' + (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + ago(n.at) + '</small></a>';
+      }).join('') : '<p class="hint" style="padding:1rem">No notifications yet.</p>') + '</div>' +
+      '<a class="bd-foot" href="' + dashFor(role) + '#' + (role === 'vendor' ? 'v-notif' : role === 'admin' ? 'a-notif' : 'p-notif') + '">View all notifications</a>';
+    $('#bd-role').value = role;
+  }
+  function setupBell() {
+    var b = $('#bell'), d = $('#bell-drop'); if (!b || !window.TD) { if (b) b.style.display = 'none'; return; }
+    refreshBell();
+    b.addEventListener('click', function (e) { e.stopPropagation(); var o = d.classList.toggle('open'); b.setAttribute('aria-expanded', o); if (o) refreshBell(); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.bell-wrap')) { d.classList.remove('open'); b.setAttribute('aria-expanded', false); } });
+    d.addEventListener('click', function (e) {
+      var it = e.target.closest('[data-nid]');
+      if (it) { var n = TD.db().notifs.filter(function (x) { return x.id === it.getAttribute('data-nid'); })[0]; if (n) { n.read = true; TD.save(); } return; }
+      if (e.target.id === 'bd-all') { TD.notifsFor(TD.currentAud()).forEach(function (n) { n.read = true; }); TD.save(); refreshBell(); }
+    });
+    d.addEventListener('change', function (e) {
+      if (e.target.id !== 'bd-role') return;
+      TD.db().session.role = e.target.value; TD.save(); toast('Demo role: ' + ROLE_LABEL[e.target.value]);
+      setTimeout(function () { location.href = dashFor(e.target.value); }, 500);
+    });
+  }
+
+  /* ---------- renderers ---------- */
+  function renderInvitation(t, d) {
+    var style = '--inv-bg:' + t.bg + ';--inv-ink:' + t.ink + ';--inv-accent:' + t.ac + ';';
+    if (t.motif) style += 'background-image:' + bg(t.motif, t.m1, t.m2, t.ac) + ';';
+    var names = '<span>' + esc(d.bride || 'Bride') + '</span><i>&amp;</i><span>' + esc(d.groom || 'Groom') + '</span>';
+    return '<div class="inv ' + t.cls + '" style="' + style + '"><div class="inv-inner">' +
+      '<div class="inv-kicker">' + esc(d.type || 'Wedding Invitation') + '</div>' +
+      (d.photo ? '<img class="inv-photo" src="' + d.photo + '" alt="Couple photo">' : '') +
+      (d.parents ? '<div class="inv-parents">' + esc(d.parents) + '</div>' : '') +
+      '<h2 class="inv-names">' + names + '</h2>' +
+      (d.message ? '<div class="inv-msg">' + esc(d.message) + '</div>' : '') +
+      '<div class="inv-date">' + esc(fmtDate(d.date) || 'Date to be confirmed') + (d.time ? '<br><small style="font-size:.65em;font-weight:400">' + esc(d.time) + '</small>' : '') + '</div>' +
+      '<div class="inv-venue"><b>' + esc(d.venue || 'Venue') + '</b>' + esc(d.address || '') + '</div>' +
+      (d.map ? '<a class="inv-map" href="' + esc(d.map) + '" target="_blank" rel="noopener">View Map</a>' : '') +
+      '<div class="inv-rsvp">' + (d.rsvp ? 'Kindly RSVP by ' + esc(fmtDate(d.rsvp)) : 'RSVP details to follow') + (d.phone ? '<br>' + esc(d.phone) : '') + '</div>' +
+      (d.gift ? '<button type="button" class="inv-gift">Send a Gift</button>' : '') +
+      '</div></div>';
+  }
+  function templateCard(t) {
+    return '<article class="card tpl-card"><div class="tpl-stage">' + renderInvitation(t, SAMPLE_INV) + '</div>' +
+      '<div class="body"><span class="tag">' + esc(t.style) + '</span><h3>' + esc(t.name) + '</h3><p>' + esc(t.desc) + '</p>' +
+      '<div class="actions"><button class="btn btn-sm" data-preview="' + t.id + '">Preview</button><a class="btn btn-sm btn-primary" href="invitation-editor.html?t=' + t.id + '">Use This Template</a></div></div></article>';
+  }
+  function bindPreview(root) {
+    $$('[data-preview]', root || document).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = getTemplate(b.getAttribute('data-preview'));
+        modal('<h3 style="margin-bottom:.3rem">' + esc(t.name) + '</h3><p class="meta" style="margin-bottom:1rem">' + esc(t.style) + ' &middot; sample content</p>' +
+          '<div style="max-width:340px;margin:0 auto;font-size:.85rem">' + renderInvitation(t, SAMPLE_INV) + '</div>' +
+          '<div class="btn-row mt" style="justify-content:center"><a class="btn btn-primary" href="invitation-editor.html?t=' + t.id + '">Use This Template</a></div>');
+      });
+    });
+  }
+  function vendorCard(v) {
+    var c = catStyle(v.cat);
+    return '<article class="card"><div class="img" style="background-image:' + bg(c.motif, c.c1, c.c2) + '">' +
+      (v.featured ? '<span class="pill" style="position:absolute;top:12px;left:12px;background:var(--gold)">Featured</span>' : '') + '</div>' +
+      '<div class="body"><span class="tag">' + esc(v.cat) + '</span><h3>' + esc(v.name) + '</h3><div class="meta">&#9679; ' + esc(v.district) + ', ' + esc(v.state) + '</div><p>' + esc(v.desc) + '</p>' +
+      '<div class="meta"><b style="color:var(--ink)">From ' + rm(vendorFrom(v)) + '</b>' + (window.TD && TD.responseStats(v.id).label ? ' &middot; ' + esc(TD.responseStats(v.id).label) : '') + '</div>' +
+      '<span class="sample-note">Sample listing &ndash; fictional business</span>' +
+      '<div class="actions"><a class="btn btn-sm btn-primary" href="vendor-profile.html?id=' + v.id + '">View Profile</a></div></div></article>';
+  }
+  function articleCard(a) {
+    return '<article class="card"><div class="img" style="background-image:' + bg(a.motif, a.c1, a.c2) + '"></div><div class="body"><span class="tag">' + esc(a.cat) + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(a.excerpt) + '</p>' +
+      '<div class="actions"><a class="btn btn-sm" href="article.html?id=' + a.id + '">Read More</a></div></div></article>';
+  }
+  function fillSelect(sel, items, first) {
+    sel.innerHTML = '<option value="">' + first + '</option>' + items.map(function (i) { return '<option value="' + esc(i) + '">' + esc(i) + '</option>'; }).join('');
+  }
+  function catNames() { return VENDOR_CATS.map(function (c) { return c.name; }); }
+  function setupPanels() {
+    var btns = $$('.side button[data-panel]');
+    function show(id) {
+      btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-panel') === id); });
+      $$('.panel').forEach(function (p) { p.classList.toggle('on', p.id === id); });
+      window.scrollTo({ top: 0 });
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-panel')); }); });
+    if (btns.length) show(btns[0].getAttribute('data-panel'));
+    $$('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-goto')); }); });
+  }
+
+
+  /* ---------- money gift + demo checkout ---------- */
+  function sampleQR(seed) {
+    var h = 2166136261, i, x, y, n = 25, cells = '';
+    String(seed).split('').forEach(function (ch) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); });
+    function rnd() { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; }
+    function finder(ox, oy) { return (x >= ox && x < ox + 7 && y >= oy && y < oy + 7); }
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+      var on;
+      if (finder(0, 0) || finder(n - 7, 0) || finder(0, n - 7)) {
+        var ox = x < 8 ? 0 : n - 7, oy = y < 8 ? 0 : n - 7, a = x - ox, b = y - oy;
+        on = (a === 0 || a === 6 || b === 0 || b === 6) || (a >= 2 && a <= 4 && b >= 2 && b <= 4);
+      } else if ((x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9)) on = false;
+      else on = rnd() > 0.52;
+      if (on) cells += "<rect x='" + x + "' y='" + y + "' width='1' height='1'/>";
+    }
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 29 29'><rect x='-2' y='-2' width='29' height='29' fill='#fff'/><g fill='#30312E'>" + cells + "</g></svg>";
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg).replace(/'/g, '%27');
+  }
+  function openGiftModal() {
+    var g = window.THEIDO_GIFT || { qrs: [] };
+    modal('<h3>Send a Money Gift</h3><p style="margin:.4rem 0">Scan any QR code below with your banking or e-wallet app. Your gift goes directly to the couple. THEIDO does not process or hold gift money.</p>' +
+      '<div class="qr-grid">' + (g.qrs.length ? g.qrs.map(function (q) { return '<div class="qr-card"><img src="' + q.img + '" alt="QR code"><b>' + esc(q.label || 'QR code') + '</b><span>' + esc(q.account || '') + '</span></div>'; }).join('') : '<p>No QR codes added yet.</p>') + '</div>' +
+      '<p class="hint">Demo: sample QR codes are placeholders and cannot be scanned.</p>');
+  }
+  /* Demo checkout. In production, replace the body of pay() with a redirect to the
+     chosen gateway (e.g. Billplz, ToyyibPay, SenangPay or Stripe with FPX) and
+     confirm payment on the server via webhook before unlocking anything. */
+  function demoCheckout(o) {
+    modal('<h3>Checkout</h3><div class="alert" style="margin-top:.8rem">Demo checkout only. No payment is taken. In the live product this connects to a Malaysian payment gateway.</div>' +
+      '<div class="order"><div><b>' + esc(o.title) + '</b><span>' + esc(o.desc || '') + '</span></div><strong>' + rm(o.amount) + '</strong></div>' +
+      '<div class="pay-opts"><label><input type="radio" name="pay" checked> FPX Online Banking</label><label><input type="radio" name="pay"> Credit / Debit Card</label><label><input type="radio" name="pay"> DuitNow QR / E-wallet</label></div>' +
+      '<button class="btn btn-primary btn-block" id="pay-now" type="button">Pay ' + rm(o.amount) + ' (Demo)</button>');
+    $('#pay-now').addEventListener('click', function () {
+      var b = this; b.disabled = true; b.textContent = 'Processing…';
+      setTimeout(function () {
+        var ref = 'TD-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+        modal('<div class="center"><div style="font-size:2.6rem;color:var(--sage-d)">&#10003;</div><h3>Payment successful (demo)</h3><p style="margin:.6rem 0">' + esc(o.title) + ' &middot; ' + rm(o.amount) + '<br>Reference: <b>' + ref + '</b></p><p class="hint">No real money was charged.</p><button class="btn btn-primary" id="pay-done" style="margin-top:1rem">Continue</button></div>');
+        $('#pay-done').addEventListener('click', function () { closeModal(); if (o.onPaid) o.onPaid(ref); });
+      }, 1200);
+    });
+  }
+
+  /* ---------- pages ---------- */
+  var pages = {};
+
+  pages.home = function () {
+    $('#hero-visual').style.backgroundImage = bg('arch', '#879785', '#5f705d', '#F8F6F0');
+    $('#hero-inv1').innerHTML = renderInvitation(getTemplate('classic'), SAMPLE_INV);
+    $('#hero-inv2').innerHTML = renderInvitation(getTemplate('modern'), SAMPLE_INV);
+    $('#feat-1').style.backgroundImage = bg('floral', '#F8F6F0', '#E8E1D6', '#879785');
+    $('#feat-2').style.backgroundImage = bg('arch', '#E8E1D6', '#bfb39c');
+    $('#feat-3').style.backgroundImage = bg('dots', '#879785', '#BFA779');
+    $('#home-templates').innerHTML = TEMPLATES.map(templateCard).join('');
+    bindPreview($('#home-templates'));
+    $('#home-cats').innerHTML = VENDOR_CATS.map(function (c) {
+      return '<a class="cat" href="vendors.html?cat=' + encodeURIComponent(c.name) + '" style="background-image:' + bg(c.motif, c.c1, c.c2) + '"><span>' + esc(c.name) + '</span></a>';
+    }).join('');
+    fillSelect($('#hs-state'), Object.keys(STATES), 'All States');
+    fillSelect($('#hs-cat'), catNames(), 'All Categories');
+    $('#home-search').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var p = new URLSearchParams();
+      if ($('#hs-q').value) p.set('q', $('#hs-q').value);
+      if ($('#hs-state').value) p.set('state', $('#hs-state').value);
+      if ($('#hs-cat').value) p.set('cat', $('#hs-cat').value);
+      location.href = 'vendors.html?' + p.toString();
+    });
+    $('#home-vendors').innerHTML = VENDORS.filter(function (v) { return v.featured; }).slice(0, 6).map(vendorCard).join('');
+    $('#home-states').innerHTML = Object.keys(STATES).map(function (s) {
+      var n = VENDORS.filter(function (v) { return v.state === s; }).length;
+      return '<a class="state" href="vendors.html?state=' + encodeURIComponent(s) + '"><strong>' + esc(s) + '</strong><small>' + n + ' sample listing' + (n === 1 ? '' : 's') + '</small></a>';
+    }).join('');
+    $('#home-articles').innerHTML = ARTICLES.slice(0, 5).map(articleCard).join('');
+  };
+
+  pages.invitations = function () {
+    var grid = $('#tpl-grid'), q = $('#tpl-q'), chips = $('#tpl-chips'), cur = 'All';
+    var styles = ['All'].concat(TEMPLATES.map(function (t) { return t.style; }));
+    chips.innerHTML = styles.map(function (s) { return '<button class="chip' + (s === 'All' ? ' on' : '') + '" data-s="' + esc(s) + '">' + esc(s) + '</button>'; }).join('');
+    function draw() {
+      var term = q.value.trim().toLowerCase();
+      var list = TEMPLATES.filter(function (t) { return (cur === 'All' || t.style === cur) && (!term || (t.name + t.style + t.desc).toLowerCase().indexOf(term) > -1); });
+      grid.innerHTML = list.length ? list.map(templateCard).join('') : '<div class="empty">No templates match your search. Try another style.</div>';
+      bindPreview(grid);
+    }
+    chips.addEventListener('click', function (e) {
+      var b = e.target.closest('.chip'); if (!b) return;
+      cur = b.getAttribute('data-s'); $$('.chip', chips).forEach(function (c) { c.classList.toggle('on', c === b); }); draw();
+    });
+    q.addEventListener('input', draw); draw();
+  };
+
+  pages.editor = function () {
+    var t = getTemplate(param('t') || 'minimalist');
+    var form = $('#inv-form'), prev = $('#inv-preview'), photo = '', unlocked = false;
+    try { unlocked = sessionStorage.getItem('theido_gift') === '1'; } catch (e) {}
+    var qrs = []; for (var n = 0; n < MONEY_GIFT.minSlots; n++) qrs.push({ label: '', account: '', img: '' });
+    $('#tpl-name').textContent = t.name + ' (' + t.style + ')';
+    var defaults = { bride: SAMPLE_INV.bride, groom: SAMPLE_INV.groom, parents: SAMPLE_INV.parents, type: SAMPLE_INV.type, date: SAMPLE_INV.date, time: SAMPLE_INV.time, venue: SAMPLE_INV.venue, address: SAMPLE_INV.address, map: '', message: SAMPLE_INV.message, rsvp: SAMPLE_INV.rsvp, phone: SAMPLE_INV.phone };
+    Object.keys(defaults).forEach(function (k) { if (form.elements[k]) form.elements[k].value = defaults[k]; });
+    function filled() { return qrs.filter(function (q) { return q.img; }); }
+    function data() { var d = {}; Object.keys(defaults).forEach(function (k) { d[k] = form.elements[k].value; }); d.photo = photo; d.gift = unlocked && filled().length > 0; return d; }
+    function draw() { window.THEIDO_GIFT = { qrs: unlocked ? filled() : [] }; prev.innerHTML = renderInvitation(t, data()); }
+    function renderGift() {
+      $('#gift-locked').style.display = unlocked ? 'none' : 'block';
+      $('#gift-unlocked').style.display = unlocked ? 'block' : 'none';
+      $('#qr-list').innerHTML = qrs.map(function (q, i) {
+        return '<div class="qr-slot" data-i="' + i + '"><div class="qr-thumb"' + (q.img ? ' style="background-image:url(\'' + q.img + '\')"' : '') + '>' + (q.img ? '' : 'QR ' + (i + 1)) + '</div><div>' +
+          '<input type="text" data-f="label" placeholder="e.g. Maybank / Touch \'n Go" value="' + esc(q.label) + '">' +
+          '<input type="text" data-f="account" placeholder="Account holder name" value="' + esc(q.account) + '">' +
+          '<div class="qr-btns"><label class="btn btn-sm">Upload QR<input type="file" accept="image/*" data-f="file" hidden></label><button type="button" class="btn btn-sm" data-sample="' + i + '">Use sample</button></div></div></div>';
+      }).join('');
+      $('#qr-add').style.display = qrs.length >= MONEY_GIFT.maxQr ? 'none' : '';
+      $('#qr-status').textContent = filled().length + ' of ' + qrs.length + ' QR codes added (up to ' + MONEY_GIFT.maxQr + ')';
+    }
+    form.addEventListener('input', function (e) {
+      var f = e.target.getAttribute('data-f'), slot = e.target.closest('.qr-slot');
+      if (slot && (f === 'label' || f === 'account')) qrs[+slot.getAttribute('data-i')][f] = e.target.value;
+      draw();
+    });
+    $('#qr-list').addEventListener('change', function (e) {
+      if (e.target.getAttribute('data-f') !== 'file' || !e.target.files[0]) return;
+      var i = +e.target.closest('.qr-slot').getAttribute('data-i'), r = new FileReader();
+      r.onload = function () { qrs[i].img = r.result; renderGift(); draw(); };
+      r.readAsDataURL(e.target.files[0]);
+    });
+    $('#qr-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sample]'); if (!b) return;
+      var i = +b.getAttribute('data-sample'); qrs[i].img = sampleQR((qrs[i].label || 'qr') + i); renderGift(); draw();
+    });
+    $('#qr-add').addEventListener('click', function () { if (qrs.length < MONEY_GIFT.maxQr) { qrs.push({ label: '', account: '', img: '' }); renderGift(); } });
+    $('#gift-unlock').addEventListener('click', function () {
+      demoCheckout({ title: 'Money Gift Add-on', desc: 'One-time fee for this invitation', amount: MONEY_GIFT.price, onPaid: function () {
+        unlocked = true; try { sessionStorage.setItem('theido_gift', '1'); } catch (e) {} renderGift(); draw(); toast('Money Gift unlocked. Add your QR codes below.');
+      } });
+    });
+    $('#gift-reset').addEventListener('click', function () { unlocked = false; try { sessionStorage.removeItem('theido_gift'); } catch (e) {} renderGift(); draw(); toast('Demo reset: add-on locked again.'); });
+    form.elements.photo.addEventListener('change', function (e) {
+      var f = e.target.files[0]; if (!f) { photo = ''; draw(); return; }
+      var r = new FileReader(); r.onload = function () { photo = r.result; draw(); }; r.readAsDataURL(f);
+    });
+    renderGift(); draw();
+    $('#btn-preview').addEventListener('click', function () {
+      modal('<h3 style="margin-bottom:1rem">Invitation Preview</h3><div style="max-width:360px;margin:0 auto;font-size:.95rem">' + renderInvitation(t, data()) + '</div>');
+    });
+    $('#btn-publish').addEventListener('click', function () {
+      var d = data();
+      if (!d.bride.trim() || !d.groom.trim()) { toast('Please enter the bride\'s and groom\'s names first.'); return; }
+      var slug = (d.bride.split(' ').pop() + '-' + d.groom.split(' ').pop()).toLowerCase().replace(/[^a-z0-9-]/g, '');
+      modal('<div class="center"><div style="font-size:2.6rem;color:var(--sage-d)">&#10003;</div><h3>Your invitation is ready (demo)</h3>' +
+        '<p style="margin:.6rem 0">This is a prototype. The link below is a <b>demo link</b> and does <b>not</b> create a permanent public invitation.</p>' +
+        '<div class="demo-link">https://theido.demo/i/' + esc(slug) + '-demo</div>' +
+        '<p class="hint">Money Gift: ' + (d.gift ? 'enabled with ' + filled().length + ' QR code(s)' : (unlocked ? 'unlocked, no QR codes added yet' : 'not added (RM19.90 add-on)')) + '</p>' +
+        '<div class="btn-row" style="justify-content:center;margin-top:1rem"><button class="btn btn-primary" id="copy-demo">Copy Demo Link</button><a class="btn" href="couple-dashboard.html">View Demo Dashboard</a></div></div>');
+      var c = $('#copy-demo');
+      if (c) c.addEventListener('click', function () {
+        var txt = 'https://theido.demo/i/' + slug + '-demo';
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+        toast('Demo link copied.');
+      });
+    });
+  };
+
+  pages.vendors = function () {
+    var F = { q: $('#f-q'), cat: $('#f-cat'), state: $('#f-state'), dist: $('#f-dist'), sort: $('#f-sort'), date: $('#f-date'), budget: $('#f-budget') };
+    F.budget.innerHTML = BUDGET_RANGES.map(function (b) { return '<option value="' + b[0] + '">' + b[1] + '</option>'; }).join('');
+    F.date.min = TD.isoDay(TD.now());
+    function inBudget(v) { if (!F.budget.value) return true; var r = F.budget.value.split('-').map(Number); return vendorPackages(v).some(function (p) { return p.price >= r[0] && p.price <= r[1]; }); }
+    fillSelect(F.cat, catNames(), 'All Categories');
+    fillSelect(F.state, Object.keys(STATES), 'All States');
+    function fillDist() { fillSelect(F.dist, F.state.value ? STATES[F.state.value] : [], 'All Districts'); F.dist.disabled = !F.state.value; }
+    F.q.value = param('q') || ''; F.cat.value = param('cat') || ''; F.state.value = param('state') || ''; fillDist();
+    function draw() {
+      var term = F.q.value.trim().toLowerCase();
+      var list = VENDORS.filter(function (v) {
+        return (!F.cat.value || v.cat === F.cat.value) && (!F.state.value || v.state === F.state.value) && (!F.dist.value || v.district === F.dist.value) &&
+          (!F.date.value || TD.isAvailable(v.id, F.date.value)) && inBudget(v) &&
+          (!term || (v.name + v.cat + v.desc + v.state + v.district).toLowerCase().indexOf(term) > -1);
+      });
+      var s = F.sort.value;
+      list.sort(function (a, b) {
+        if (s === 'name') return a.name.localeCompare(b.name);
+        if (s === 'location') return (a.state + a.district).localeCompare(b.state + b.district);
+        return (b.featured - a.featured) || a.name.localeCompare(b.name);
+      });
+      $('#v-count').textContent = list.length + ' vendor' + (list.length === 1 ? '' : 's') + ' found' + (F.date.value ? ' available on ' + TD.fmtLongDate(F.date.value) : '');
+      $('#v-grid').innerHTML = list.length ? list.map(function (v) { return vendorCard(v).replace('View Profile', 'View Details').replace('vendor-profile.html?id=' + v.id, 'vendor-profile.html?id=' + v.id + (F.date.value ? '&amp;date=' + F.date.value : '')); }).join('') : '<div class="empty">No vendors match your filters yet. Try a different category or location.</div>';
+    }
+    F.state.addEventListener('change', function () { fillDist(); draw(); });
+    F.date.value = param('date') || ''; F.budget.value = param('budget') || '';
+    ['q', 'cat', 'dist', 'sort', 'date', 'budget'].forEach(function (k) { F[k].addEventListener(k === 'q' ? 'input' : 'change', draw); });
+    $('#f-reset').addEventListener('click', function () { F.q.value = ''; F.cat.value = ''; F.state.value = ''; F.date.value = ''; F.budget.value = ''; fillDist(); F.sort.value = 'featured'; draw(); });
+    draw();
+  };
+
+  pages.vendorProfile = function () {
+    var v = getVendor(param('id')) || VENDORS[0], c = catStyle(v.cat), pk = vendorPackages(v), rs = TD.responseStats(v.id);
+    document.title = v.name + ' – THEIDO';
+    $('#vp-cover').style.backgroundImage = bg(c.motif, c.c1, c.c2);
+    var logo = $('#vp-logo'); logo.style.backgroundImage = bg('dots', c.c2, c.c1); logo.textContent = initials(v.name);
+    $('#vp-name').textContent = v.name; $('#vp-cat').textContent = v.cat;
+    $('#vp-loc').textContent = v.district + ', ' + v.state;
+    $('#vp-desc').textContent = v.desc + ' This is a fictional sample profile created for the THEIDO prototype.';
+    $('#vp-services').innerHTML = v.services.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    $('#vp-packages').innerHTML = pk.map(function (p) {
+      return '<div class="pkg"><div><b>' + esc(p.name) + '</b><p>' + esc(p.desc) + '</p></div><div class="pkg-r"><strong>' + rm(p.price) + '</strong><button class="btn btn-sm" type="button" data-enq-pkg="' + esc(p.name) + '">Enquire</button></div></div>';
+    }).join('') + '<p class="hint">Sample prices. The vendor confirms the final price in a formal quotation.</p>';
+    $('#vp-address').textContent = v.district + ', ' + v.state + '. Full address is shared after booking.';
+    var motifs = ['floral', 'arch', 'dots', 'lines', 'leaf', 'diamond'];
+    $('#vp-gallery').innerHTML = motifs.map(function (m, i) { return '<div style="background-image:' + bg(m, i % 2 ? c.c2 : c.c1, i % 2 ? c.c1 : c.c2) + '"></div>'; }).join('');
+    $('#vp-from').textContent = rm(vendorFrom(v));
+    $('#vp-resp').textContent = rs.label || (rs.count ? 'Response time shown after 3 enquiries' : 'New on THEIDO');
+    var dIn = $('#vp-date'); dIn.min = TD.isoDay(TD.now()); dIn.value = param('date') || '';
+    function avail() {
+      var o = $('#vp-avail'); if (!dIn.value) { o.innerHTML = ''; return; }
+      o.innerHTML = TD.isAvailable(v.id, dIn.value) ? '<span class="pill ok">Likely available</span> <span class="hint">The vendor confirms when they reply.</span>' : '<span class="pill no">Marked as booked</span> <span class="hint">You can still send an availability enquiry.</span>';
+    }
+    dIn.addEventListener('change', avail); avail();
+    $('#vp-enq').addEventListener('click', function () { enquiryModal(v, '', dIn.value); });
+    $('#vp-packages').addEventListener('click', function (e) { var b = e.target.closest('[data-enq-pkg]'); if (b) enquiryModal(v, b.getAttribute('data-enq-pkg'), dIn.value); });
+    $('#vp-related').innerHTML = VENDORS.filter(function (x) { return x.id !== v.id && (x.cat === v.cat || x.state === v.state); }).slice(0, 3).map(vendorCard).join('');
+  };
+
+  function enquiryModal(v, pkgName, date) {
+    var db = TD.db(), me = db.me, w = db.wedding || {}, ev = (w.events || [])[0] || {};
+    var pk = vendorPackages(v);
+    modal('<h3>Enquire with ' + esc(v.name) + '</h3><p class="hint" style="margin:.3rem 0 1rem">Your enquiry and all replies stay inside THEIDO. The vendor gets a notification and replies in your Messages.</p>' +
+      '<form id="enq-form" novalidate>' +
+      '<div class="row2"><div class="field"><label for="eq-name">Name</label><input id="eq-name" required value="' + esc(w.bride || me.first) + '"></div>' +
+      '<div class="field"><label for="eq-email">Email</label><input id="eq-email" type="email" required value="' + esc(me.email) + '"></div></div>' +
+      '<div class="row2"><div class="field"><label for="eq-phone">Contact number</label><input id="eq-phone" type="tel" required value="' + esc(me.phone) + '"><div class="hint">Not shown to the vendor before booking.</div></div>' +
+      '<div class="field"><label for="eq-date">Wedding date</label><input id="eq-date" type="date" required min="' + TD.isoDay(TD.now()) + '" value="' + esc(date || ev.date || '') + '"></div></div>' +
+      '<div class="field"><label for="eq-loc">Wedding location</label><input id="eq-loc" required placeholder="e.g. Shah Alam, Selangor" value="' + esc(ev.district ? ev.district + ', ' + ev.state : '') + '"></div>' +
+      '<div class="field"><label for="eq-svc">Service required</label><select id="eq-svc" required>' + pk.map(function (p) { return '<option' + (p.name === pkgName ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '<option>Other / not sure yet</option></select></div>' +
+      '<div class="row2"><div class="field"><label for="eq-budget">Estimated budget, RM (optional)</label><input id="eq-budget" type="number" min="0" step="50"></div>' +
+      '<div class="field"><label for="eq-guests">Number of guests (optional)</label><input id="eq-guests" type="number" min="0" value="' + esc(ev.guests || '') + '"></div></div>' +
+      '<div class="field"><label for="eq-msg">Message</label><textarea id="eq-msg" required rows="4" placeholder="Tell the vendor about your event and what you need."></textarea><div class="hint">Phone numbers, emails and links are hidden until a booking is confirmed.</div></div>' +
+      '<div id="eq-err" class="form-err" role="alert"></div>' +
+      '<button class="btn btn-primary btn-block" type="submit">Send Enquiry</button></form>', true);
+    $('#enq-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var g = function (id) { return $('#' + id).value.trim(); }, err = [];
+      if (!g('eq-name')) err.push('your name');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('eq-email'))) err.push('a valid email');
+      if (digits(g('eq-phone')).length < 9 || digits(g('eq-phone')).length > 12) err.push('a valid contact number');
+      if (!g('eq-date') || g('eq-date') < TD.isoDay(TD.now())) err.push('a wedding date in the future');
+      if (!g('eq-loc')) err.push('the wedding location');
+      if (g('eq-msg').length < 10) err.push('a message (at least 10 characters)');
+      if (err.length) { $('#eq-err').textContent = 'Please add ' + err.join(', ') + '.'; return; }
+      var en = TD.createEnquiry({ vendorId: v.id, name: g('eq-name'), email: g('eq-email'), phone: g('eq-phone'), date: g('eq-date'), location: g('eq-loc'), service: g('eq-svc'), budget: g('eq-budget'), guests: g('eq-guests'), message: g('eq-msg') });
+      refreshBell();
+      var wa = TD.db().waLog[0], waLine = wa && wa.vendorId === v.id && wa.status !== 'Not sent' ? 'The vendor was notified by website, email and WhatsApp (simulated).' : 'The vendor was notified by website and email (simulated).';
+      modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Enquiry sent</h3><p style="margin:.6rem 0">Reference <b>' + en.id + '</b>. ' + waLine + '</p><p class="hint">Replies, quotations and booking all happen in your dashboard.</p>' +
+        '<div class="btn-row" style="justify-content:center;margin-top:1rem"><a class="btn btn-primary" href="couple-dashboard.html#p-msg/' + en.id + '">Open Conversation</a><button class="btn" type="button" onclick="document.querySelector(\'.modal-close\').click()">Keep Browsing</button></div></div>');
+    });
+  }
+  pages.vendorReg = function () {
+    fillSelect($('#r-cat'), catNames(), 'Select category');
+    fillSelect($('#r-state'), Object.keys(STATES), 'Select state');
+    $('#r-state').addEventListener('change', function () { fillSelect($('#r-dist'), STATES[this.value] || [], 'Select district'); });
+    $('#fee-rows').innerHTML = VENDOR_CATS.map(function (c) { return '<tr><td>' + esc(c.name) + '</td><td style="text-align:right"><b>' + rm(feeFor(c.name)) + '</b> / year</td></tr>'; }).join('');
+    var trial = null;
+    function fmtLong(dt) { return dt.toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    function addMonths(dt, m) { var x = new Date(dt.getTime()); var day = x.getDate(); x.setMonth(x.getMonth() + m); if (x.getDate() < day) x.setDate(0); return x; }
+    function usedCodes() { try { return JSON.parse(localStorage.getItem('theido_used_codes') || '[]'); } catch (e) { return []; } }
+    function showFee() {
+      var c = $('#r-cat').value;
+      $('#fee-line').innerHTML = trial ? '<b>Free ' + TRIAL_MONTHS + '-month trial</b> applied' + (c ? ' for ' + esc(c) + '. Regular fee after the trial: <b>' + rm(feeFor(c)) + '</b> per year.' : '.') : (c ? 'Annual listing fee for <b>' + esc(c) + '</b>: <b>' + rm(feeFor(c)) + '</b> per year' : 'Select a category to see your annual listing fee.');
+      $('#r-btn').textContent = trial ? 'Start Free ' + TRIAL_MONTHS + '-Month Trial' : 'Continue to Payment';
+    }
+    $('#r-apply').addEventListener('click', function () {
+      var raw = $('#r-code').value, msg = $('#code-msg');
+      if (!raw.trim()) { msg.textContent = 'Enter your invitation code first.'; return; }
+      var h = trialHash(raw);
+      if (TRIAL_HASHES.indexOf(h) < 0) { trial = null; msg.textContent = 'This code was not recognised. Please check it and try again.'; showFee(); return; }
+      if (usedCodes().indexOf(h) > -1) { trial = null; msg.textContent = 'This code has already been used.'; showFee(); return; }
+      trial = h; msg.textContent = 'Code accepted. You get a free ' + TRIAL_MONTHS + '-month trial.'; showFee();
+    });
+    $('#r-code').addEventListener('input', function () { if (trial) { trial = null; $('#code-msg').textContent = 'Code changed. Press Apply to check it.'; showFee(); } });
+    $('#r-cat').addEventListener('change', showFee); showFee();
+    $$('input[type=file]').forEach(function (f) {
+      f.addEventListener('change', function () { var h = f.parentNode.querySelector('.hint'); if (h) h.textContent = f.files[0] ? 'Selected: ' + f.files[0].name + ' (not uploaded – demo only)' : h.getAttribute('data-orig'); });
+      var h = f.parentNode.querySelector('.hint'); if (h) h.setAttribute('data-orig', h.textContent);
+    });
+    $('#vendor-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var cat = $('#r-cat').value, f = feeFor(cat), name = $('#r-name').value;
+      function finish() { $('#vendor-form').style.display = 'none'; $('#vendor-done').style.display = 'block'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (trial) {
+        var start = new Date(), end = addMonths(start, TRIAL_MONTHS), u = usedCodes(); u.push(trial);
+        try { localStorage.setItem('theido_used_codes', JSON.stringify(u)); localStorage.setItem('theido_trial', JSON.stringify({ name: name, cat: cat, end: end.toISOString() })); } catch (err) {}
+        $('#done-paid').style.display = 'none'; $('#done-trial').style.display = 'block';
+        $('#trial-name').textContent = name; $('#trial-end').textContent = fmtLong(end); finish(); return;
+      }
+      demoCheckout({ title: 'Annual Vendor Listing', desc: name + ' · ' + cat, amount: f, onPaid: function (ref) {
+        $('#done-name').textContent = name; $('#done-fee').textContent = rm(f); $('#done-ref').textContent = ref; finish();
+      } });
+    });
+  };
+
+  pages.inspiration = function () {
+    var cur = 'All', q = $('#a-q'), chips = $('#a-chips');
+    chips.innerHTML = ['All'].concat(ARTICLE_CATS).map(function (c) { return '<button class="chip' + (c === 'All' ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+    var f = ARTICLES[0];
+    $('#a-featured').innerHTML = '<div class="img" style="background-image:' + bg(f.motif, f.c1, f.c2) + '"></div><div class="body"><span class="tag">Featured &middot; ' + esc(f.cat) + '</span><h2 style="font-size:2.1rem">' + esc(f.title) + '</h2><p>' + esc(f.intro) + '</p><div><a class="btn btn-primary" href="article.html?id=' + f.id + '">Read Article</a></div></div>';
+    function draw() {
+      var term = q.value.trim().toLowerCase();
+      var list = ARTICLES.filter(function (a) { return (cur === 'All' || a.cat === cur) && (!term || (a.title + a.excerpt + a.cat).toLowerCase().indexOf(term) > -1); });
+      $('#a-grid').innerHTML = list.length ? list.map(articleCard).join('') : '<div class="empty">No articles found. Try another topic.</div>';
+    }
+    chips.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; cur = b.getAttribute('data-c'); $$('.chip', chips).forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); });
+    q.addEventListener('input', draw); draw();
+  };
+
+  pages.article = function () {
+    var a = getArticle(param('id')) || ARTICLES[0];
+    document.title = a.title + ' – THEIDO';
+    $('#ar-cat').textContent = a.cat; $('#ar-title').textContent = a.title;
+    $('#ar-cover').style.backgroundImage = bg(a.motif, a.c1, a.c2);
+    $('#ar-intro').textContent = a.intro;
+    $('#ar-body').innerHTML = a.body.map(function (s) { return '<h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p>'; }).join('') +
+      '<p><em>This is placeholder editorial content for the THEIDO prototype.</em></p>';
+    var rel = ARTICLES.filter(function (x) { return x.id !== a.id; });
+    rel.sort(function (x, y) { return (y.cat === a.cat) - (x.cat === a.cat); });
+    $('#ar-related').innerHTML = rel.slice(0, 3).map(articleCard).join('');
+  };
+
+  pages.auth = function () {
+    var mode = document.body.getAttribute('data-mode');
+    $('#auth-art').style.backgroundImage = bg('arch', '#879785', '#30312E', '#BFA779');
+    $('#auth-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target;
+      if (mode === 'register') {
+        if (f.elements.password.value !== f.elements.confirm.value) { toast('Passwords do not match.'); return; }
+        var role = f.elements.role.value, db = TD.db();
+        db.session.role = role === 'vendor' ? 'vendor' : 'couple';
+        if (role !== 'vendor') { var nm = f.elements.name.value.trim(); db.me.name = nm; db.me.first = nm.split(' ')[0]; db.me.email = f.elements.email.value.trim(); db.wedding = TD.blankWedding(nm, '', db.me.email); }
+        TD.save();
+        modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Demo registration complete</h3><p style="margin:.6rem 0 1.2rem">No account was created and no password was stored. Continue to the demo dashboard.</p><a class="btn btn-primary" href="' + (role === 'vendor' ? 'vendor-dashboard.html' : 'couple-dashboard.html') + '">Continue</a></div>');
+      } else {
+        var as = f.elements.as.value; TD.db().session.role = as; TD.save();
+        toast('Demo login – no real authentication. Redirecting…');
+        setTimeout(function () { location.href = as + '-dashboard.html'; }, 900);
+      }
+    });
+  };
+
+  /* Couple, vendor and admin dashboards now live in journey.js and market.js */
+
+  pages.info = function () {
+    var p = param('p') || 'about';
+    var C = {
+      about: ['About THEIDO', 'THEIDO is a digital wedding platform for modern Malaysian couples. Create beautiful digital invitations, discover wedding vendors across Malaysia and find planning inspiration, all in one place. Create. Discover. Celebrate.'],
+      contact: ['Contact Us', 'This is a prototype, so no messages are sent from this page. In the full product, you will find our support email and a contact form here.'],
+      privacy: ['Privacy Policy', 'Placeholder page. This prototype does not collect, store or transmit any personal data. A full privacy policy will be published before launch.'],
+      terms: ['Terms & Conditions', 'Placeholder page. This prototype is for demonstration only. Final terms and conditions will be provided before launch.']
+    };
+    var c = C[p] || C.about;
+    document.title = c[0] + ' – THEIDO';
+    $('#info-title').textContent = c[0]; $('#info-body').textContent = c[1];
+    if (p === 'contact') $('#contact-form').style.display = 'block';
+    $('#contact-form').addEventListener('submit', function (e) { e.preventDefault(); toast('Demo: message not sent – this is a prototype.'); e.target.reset(); });
+  };
+
+  /* Shared helpers for market.js and journey.js */
+  window.THEIDO = { pages: pages, $: $, $$: $$, esc: esc, param: param, fmtDate: fmtDate, initials: initials, digits: digits, toast: toast, modal: modal, closeModal: closeModal, demoCheckout: demoCheckout, rm: rm, ago: ago, refreshBell: refreshBell, setupPanels: setupPanels, enquiryModal: enquiryModal, renderInvitation: renderInvitation };
+
+  /* ---------- boot ---------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    renderChrome();
+    document.addEventListener('click', function (e) { if (e.target.closest('.inv-gift')) openGiftModal(); });
+    var p = document.body.getAttribute('data-page');
+    if (p && pages[p]) pages[p]();
+  });
+})();

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor Dashboard (Demo) – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="vendorDash" data-nav="login">
+<div id="site-header"></div>
+<div class="dash">
+  <nav class="side" aria-label="Vendor dashboard"><h5>Vendor Dashboard</h5>
+    <button data-panel="v-over">Overview</button>
+    <button data-panel="v-enq">Enquiries</button>
+    <button data-panel="v-msg">Messages</button>
+    <button data-panel="v-quotes">Quotations</button>
+    <button data-panel="v-book">Bookings</button>
+    <button data-panel="v-cal">Availability Calendar</button>
+    <button data-panel="v-pkgs">Services &amp; Packages</button>
+    <button data-panel="v-pay">Payments &amp; Payouts</button>
+    <button data-panel="v-comm">Commission Records</button>
+    <button data-panel="v-wa">WhatsApp Notifications</button>
+    <button data-panel="v-notif">Notifications</button>
+    <button data-panel="v-stats">Listing Analytics</button>
+    <button data-panel="v-edit">Business Profile</button>
+    <button data-panel="v-gal">Manage Gallery</button>
+    <button data-panel="v-listing">Listing &amp; Renewal</button>
+  </nav>
+  <div class="dash-main">
+    <div class="alert demo-bar">Demo dashboard with sample data. Payments, WhatsApp and email are simulated. <label>Viewing as <select id="v-switch" aria-label="Demo vendor"></select></label></div>
+
+    <section class="panel" id="v-over" style="padding:0">
+      <div class="alert" id="trial-banner" style="display:none;margin-bottom:1rem"></div>
+      <h1 class="v-name"></h1>
+      <p><span id="v-meta"></span> &middot; <span class="sample-note">fictional sample business</span></p>
+      <div class="stats" id="vo-stats"></div>
+      <p class="resp-line">&#9201; <span id="vo-resp"></span></p>
+      <div class="box"><h3>Waiting for your reply</h3><div class="tbl-wrap"><table><thead><tr><th>Customer</th><th>Wedding date</th><th>Received</th><th>Status</th><th></th></tr></thead><tbody id="vo-enq"></tbody></table></div></div>
+      <div class="box"><h3>Upcoming bookings</h3><div class="tbl-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Package</th><th>Date</th><th>Paid</th></tr></thead><tbody id="vo-book"></tbody></table></div></div>
+      <div class="box"><h3>Listing</h3><p>Expires on <b id="v-exp">30 June 2027</b></p><div class="bar" style="margin:.8rem 0 1rem"><i style="width:68%"></i></div><button class="btn btn-gold renew">Renew Listing</button></div>
+    </section>
+
+    <section class="panel" id="v-enq" style="padding:0">
+      <h1>Enquiries</h1>
+      <div class="toolbar" style="margin:1rem 0"><div class="chips" id="ve-tabs"></div></div>
+      <div class="box"><div class="tbl-wrap"><table><thead><tr><th>Customer</th><th>Service</th><th>Wedding date</th><th>Received</th><th>Last message</th><th>Response status</th><th></th></tr></thead><tbody id="ve-rows"></tbody></table></div></div>
+      <div class="box demo-tools"><b>Demo: test response reminders.</b> Move the demo clock forward to trigger the 1, 6 and 24 hour reminders. <div class="btn-row" style="margin-top:.6rem"><button class="btn btn-sm" data-adv="1">+1 hour</button><button class="btn btn-sm" data-adv="6">+6 hours</button><button class="btn btn-sm" data-adv="24">+24 hours</button></div></div>
+    </section>
+
+    <section class="panel" id="v-msg" style="padding:0"><h1>Messages</h1><p class="hint" style="margin-bottom:1rem">Every conversation is linked to an enquiry. Keep all communication on THEIDO until the booking is confirmed.</p><div id="vm-root"></div></section>
+
+    <section class="panel" id="v-quotes" style="padding:0">
+      <h1>Quotations</h1>
+      <div class="box" style="margin-top:1.2rem"><h3>Send a quotation</h3><div class="toolbar" style="margin:0"><select id="vq-enq" style="max-width:480px" aria-label="Enquiry"></select><button class="btn btn-primary" id="vq-new" type="button">Create Quotation</button></div></div>
+      <div class="box"><div class="tbl-wrap"><table><thead><tr><th>Quotation</th><th>Customer</th><th>Package</th><th>Total</th><th>Valid until</th><th>Status</th><th></th></tr></thead><tbody id="vq-rows"></tbody></table></div></div>
+    </section>
+
+    <section class="panel" id="v-book" style="padding:0"><h1>Bookings</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Package</th><th>Event date</th><th>Agreed</th><th>Paid</th><th>Status</th><th></th></tr></thead><tbody id="vb-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="v-cal" style="padding:0"><h1>Availability Calendar</h1><p class="hint" style="margin-bottom:1rem">Customers see your unavailable dates when they search or check a date. Click a free date to mark it unavailable.</p><div class="box" id="va-root"></div></section>
+
+    <section class="panel" id="v-pkgs" style="padding:0"><h1>Services &amp; Packages</h1><p class="hint" style="margin-bottom:1rem">These packages and starting prices appear on your public profile and in the budget filter.</p>
+      <div class="box"><div id="vk-list" class="pkg-list"></div><div class="btn-row" style="margin-top:1rem"><button class="btn btn-sm" id="vk-add" type="button">+ Add Package</button><button class="btn btn-primary btn-sm" id="vk-save" type="button">Save Packages</button><button class="btn btn-sm" id="vk-reset" type="button">Restore samples</button></div></div></section>
+
+    <section class="panel" id="v-pay" style="padding:0"><h1>Payments &amp; Payouts</h1><div class="stats" id="vp-stats"></div>
+      <div class="box"><h3>Payout history</h3><p class="hint" style="margin-bottom:.8rem">Amounts shown after THEIDO commission. Payout timing depends on the payment provider chosen for launch.</p><div class="tbl-wrap"><table><thead><tr><th>Payout</th><th>Booking</th><th>From payment</th><th>Amount to you</th><th>Scheduled</th><th>Status</th></tr></thead><tbody id="vp-rows"></tbody></table></div></div>
+      <div class="box"><h3>Customer payments</h3><div class="tbl-wrap"><table><thead><tr><th>Payment</th><th>Booking</th><th>Type</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead><tbody id="vp-pay"></tbody></table></div></div></section>
+
+    <section class="panel" id="v-comm" style="padding:0"><h1>Commission Records</h1><p class="hint">Your category rate: <b id="vc-rate"></b> (sample rate for the prototype).</p><div class="stats" id="vc-stats"></div>
+      <div class="box"><div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Booking</th><th>Payment</th><th>Amount</th><th>Rate</th><th>Commission</th><th>Your net</th><th>Type</th></tr></thead><tbody id="vc-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="v-wa" style="padding:0"><h1>WhatsApp Notifications</h1>
+      <p style="margin-bottom:1rem">Get alerts on WhatsApp so you don't miss enquiries. <b>WhatsApp is for alerts only.</b> All replies, quotations and bookings happen inside THEIDO.</p>
+      <div class="alert" style="margin-bottom:1rem">Prototype: no real WhatsApp messages are sent. Notifications are simulated and logged below.</div>
+      <div class="wa-grid">
+        <div class="form-card">
+          <h3 style="font-size:1.3rem;margin-bottom:1rem">Business WhatsApp number</h3>
+          <div class="row2" style="grid-template-columns:110px 1fr"><div class="field"><label for="wa-cc">Country code</label><select id="wa-cc"><option>+60</option><option>+65</option><option>+62</option><option>+673</option></select></div><div class="field"><label for="wa-num">Number</label><input id="wa-num" type="tel" placeholder="12 345 6789"></div></div>
+          <p style="margin-bottom:1rem">Status: <span id="wa-status"></span> <button class="btn btn-sm" type="button" id="wa-verify">Verify number</button></p>
+          <label class="chk"><input type="checkbox" id="wa-on"> Send me WhatsApp notifications</label>
+          <label class="chk consent"><input type="checkbox" id="wa-consent"> I agree to receive THEIDO enquiry and booking notifications on WhatsApp at this number. I can turn this off at any time. Message and data rates may apply.</label>
+          <p class="hint" id="wa-consent-at"></p>
+          <h4 style="margin:1rem 0 .4rem">Notify me about</h4><div id="wa-prefs" class="chk-grid"></div>
+          <h4 style="margin:1rem 0 .4rem">Response reminders</h4><p class="hint">Sent once each, only while an enquiry is still waiting. Immediate alerts come from "New customer enquiry" above.</p><div id="wa-rem" class="chk-grid"></div>
+          <div class="btn-row" style="margin-top:1.2rem"><button class="btn btn-primary" type="button" id="wa-save">Save Settings</button><button class="btn" type="button" id="wa-test">Send test notification</button></div>
+        </div>
+        <div class="form-card"><h3 style="font-size:1.3rem;margin-bottom:.6rem">Fallbacks</h3><p class="hint">If WhatsApp is off, unverified or fails, THEIDO shows the alert on the website and sends an email.</p><h4 style="margin:1rem 0 .4rem">Recent emails (simulated)</h4><ul class="mini-list" id="wa-email"></ul>
+          <div class="box demo-tools" style="margin-top:1rem"><b>Demo clock</b><div class="btn-row" style="margin-top:.5rem"><button class="btn btn-sm" data-adv="1">+1 hour</button><button class="btn btn-sm" data-adv="6">+6 hours</button><button class="btn btn-sm" data-adv="24">+24 hours</button></div></div></div>
+      </div>
+      <div class="box" style="margin-top:1.4rem"><h3>Notification log</h3><div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Template</th><th>Delivery</th><th>Details</th></tr></thead><tbody id="wa-log"></tbody></table></div></div>
+    </section>
+
+    <section class="panel" id="v-notif" style="padding:0"><h1>Notifications</h1><div id="vn-root" style="margin-top:1rem"></div></section>
+
+    <section class="panel" id="v-stats" style="padding:0"><h1>Listing Analytics</h1><div class="stats" id="vs-stats"></div>
+      <div class="box"><h3>Views this week (sample)</h3>
+        <div class="tbl-wrap"><table><thead><tr><th>Day</th><th>Views</th><th style="width:60%">&nbsp;</th></tr></thead><tbody>
+          <tr><td>Mon</td><td>156</td><td><div class="bar"><i style="width:62%"></i></div></td></tr>
+          <tr><td>Tue</td><td>201</td><td><div class="bar"><i style="width:80%"></i></div></td></tr>
+          <tr><td>Wed</td><td>178</td><td><div class="bar"><i style="width:71%"></i></div></td></tr>
+          <tr><td>Thu</td><td>250</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
+          <tr><td>Fri</td><td>224</td><td><div class="bar"><i style="width:89%"></i></div></td></tr>
+        </tbody></table></div></div>
+    </section>
+
+    <section class="panel" id="v-edit" style="padding:0">
+      <h1>Business Profile</h1>
+      <form class="form-card" id="profile-form" style="margin-top:1.2rem;max-width:760px">
+        <div class="field"><label for="p-name">Business name</label><input id="p-name"></div>
+        <div class="row2">
+          <div class="field"><label for="p-phone">Phone (private)</label><input id="p-phone"></div>
+          <div class="field"><label for="p-ig">Instagram (private)</label><input id="p-ig"></div>
+        </div>
+        <p class="hint" style="margin:-.4rem 0 1rem">Phone, email, Instagram and website are not shown on your public profile. Customers see them only after a booking is confirmed.</p>
+        <div class="field"><label for="p-desc">Description</label><textarea id="p-desc" rows="4"></textarea></div>
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+      </form>
+    </section>
+
+    <section class="panel" id="v-gal" style="padding:0">
+      <h1>Manage Gallery</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="gal-edit" id="gal-edit"></div><div style="margin-top:1rem"><button class="btn btn-primary" id="gal-add" type="button">+ Add Photo</button></div></div>
+    </section>
+
+    <section class="panel" id="v-listing" style="padding:0">
+      <h1>Listing &amp; Renewal</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><tbody>
+        <tr><td>Status</td><td><span class="pill ok">Active</span></td></tr>
+        <tr><td>Started</td><td>1 July 2026</td></tr>
+        <tr><td>Expires</td><td>30 June 2027</td></tr>
+      </tbody></table></div><div style="margin-top:1.2rem"><button class="btn btn-gold renew">Renew Listing</button></div></div>
+    </section>
+  </div>
+</div>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="trial-codes.js"></script>
+<script src="script.js"></script>
+<script src="market.js"></script>
+</body>
+</html>

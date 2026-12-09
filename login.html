@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log In – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="auth" data-mode="login" data-nav="login">
+<div id="site-header"></div>
+<main class="auth-wrap">
+  <div class="auth-art" id="auth-art"><h2>Welcome back. Your celebration awaits.</h2></div>
+  <div class="auth-form">
+    <div class="form-card">
+      <div class="tabs"><a class="on" href="login.html">Log In</a><a href="register.html">Register</a></div>
+      <h2 style="font-size:2rem;margin-bottom:.4rem">Log In</h2>
+      <p style="margin-bottom:1.4rem">Demo only. No real authentication is performed and nothing is stored.</p>
+      <form id="auth-form">
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
+        <div class="field"><label for="as">Preview demo dashboard as</label>
+          <select id="as" name="as"><option value="couple">Couple</option><option value="vendor">Wedding Vendor</option><option value="admin">Admin</option></select></div>
+        <button class="btn btn-primary btn-block" type="submit">Log In</button>
+      </form>
+      <p class="hint center" style="margin-top:1rem">New to THEIDO? <a href="register.html" style="color:var(--sage-d);font-weight:600">Create an account</a></p>
+    </div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

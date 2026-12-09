@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Dashboard (Demo) – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="couple" data-nav="login">
+<div id="site-header"></div>
+<div class="dash">
+  <nav class="side" aria-label="My dashboard"><h5>My Dashboard</h5>
+    <button data-panel="p-over">Dashboard Overview</button>
+    <button data-panel="p-journey">My Wedding Journey</button>
+    <button data-panel="p-check">Wedding Checklist</button>
+    <button data-panel="p-budget">Budget Tracker</button>
+    <button data-panel="p-vb">My Vendors &amp; Bookings</button>
+    <button data-panel="p-guest">Guest List &amp; RSVP</button>
+    <button data-panel="p-cal">Wedding Calendar</button>
+    <button data-panel="p-msg">Messages</button>
+    <button data-panel="p-inv">My Invitations</button>
+    <button data-panel="p-notif">Notifications</button>
+    <button data-panel="p-set">Account Settings</button>
+  </nav>
+  <div class="dash-main">
+    <div class="alert demo-bar">Demo with sample data, saved in this browser only. Your wedding plan is private to you and your partner. <span id="acting"></span></div>
+
+    <section class="panel" id="p-over" style="padding:0"><h1 id="po-title">Welcome</h1><div id="po-root"></div></section>
+    <section class="panel" id="p-journey" style="padding:0"><h1>My Wedding Journey</h1><div id="pj-root" style="margin-top:1rem"></div></section>
+    <section class="panel" id="p-check" style="padding:0"><h1>Wedding Checklist</h1><div id="pc-root" style="margin-top:1rem"></div></section>
+    <section class="panel" id="p-budget" style="padding:0"><h1>Budget Tracker</h1><div id="pb-root"></div></section>
+    <section class="panel" id="p-vb" style="padding:0"><h1>My Vendors &amp; Bookings</h1><p class="hint" style="margin-bottom:1rem">Track every enquiry, quotation, booking and payment here. All communication with vendors stays inside THEIDO until your booking is confirmed.</p><div id="pv-root"></div></section>
+    <section class="panel" id="p-guest" style="padding:0"><h1>Guest List &amp; RSVP</h1><div id="pg-root"></div></section>
+    <section class="panel" id="p-cal" style="padding:0"><h1>Wedding Calendar</h1><div id="pk-root" style="margin-top:1rem"></div></section>
+    <section class="panel" id="p-msg" style="padding:0"><h1>Messages</h1><p class="hint" style="margin-bottom:1rem">Each conversation belongs to one vendor enquiry.</p><div id="pm-root"></div></section>
+
+    <section class="panel" id="p-inv" style="padding:0">
+      <h1>My Invitations</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table>
+        <thead><tr><th>Invitation</th><th>Template</th><th>Status</th><th>Views</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>Majlis Resepsi – Shah Alam</td><td>Classic Ivory</td><td><span class="pill ok">Published (demo)</span></td><td>248</td><td><a class="btn btn-sm" href="invitation-editor.html?t=classic">Edit</a> <button class="btn btn-sm" data-demo-inv="link copied">Copy Link</button> <a class="btn btn-sm" href="#p-guest">RSVPs</a></td></tr>
+          <tr><td>Akad Nikah – Family Only</td><td>Simple Sage</td><td><span class="pill warn">Draft</span></td><td>0</td><td><a class="btn btn-sm" href="invitation-editor.html?t=minimalist">Edit</a></td></tr>
+        </tbody></table></div>
+        <div class="btn-row" style="margin-top:1rem"><a class="btn btn-primary" href="invitations.html">Create New Invitation</a></div></div>
+    </section>
+
+    <section class="panel" id="p-notif" style="padding:0"><h1>Notifications</h1><div id="pn-root" style="margin-top:1rem"></div></section>
+    <section class="panel" id="p-set" style="padding:0"><h1>Account Settings</h1><div id="ps-root" style="margin-top:1rem"></div></section>
+  </div>
+</div>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="script.js"></script>
+<script src="market.js"></script>
+<script src="journey.js"></script>
+</body>
+</html>

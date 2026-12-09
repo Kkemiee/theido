@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-Card Editor – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ecard-editor.css">
+</head>
+<body data-page="ecard-editor" data-nav="invitations">
+<div id="site-header"></div>
+<main>
+<section style="padding:2rem 0 4rem">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="invitations.html">Digital Invitations</a> / E-Card Editor</div>
+    <h2 style="font-size:2.2rem;margin-bottom:.3rem">Personalise Your E-Card</h2>
+    <p style="margin-bottom:1.6rem">Design: <b id="tpl-name"></b>. The preview on the right updates as you type. Tap <b>Open</b> on the preview to see the animation.</p>
+    <div class="editor">
+      <form class="editor-form" id="ec-form" autocomplete="off" onsubmit="return false">
+        <div id="lang-box">
+          <h3>Card language</h3>
+          <div class="field"><label for="lang">Language of the card</label>
+            <select id="lang" name="lang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select>
+            <div class="hint">Changes the card's labels (for example Hadir / Attending). Your own text stays as you wrote it.</div></div>
+        </div>
+        <h3 style="margin-top:1.4rem">Couple</h3>
+        <div class="row2">
+          <div class="field"><label for="groom">Groom's full name</label><input id="groom" name="groom" type="text"></div>
+          <div class="field"><label for="bride">Bride's full name</label><input id="bride" name="bride" type="text"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="shortGroom">Groom's name on the cover</label><input id="shortGroom" name="shortGroom" type="text" placeholder="e.g. Adam"></div>
+          <div class="field"><label for="shortBride">Bride's name on the cover</label><input id="shortBride" name="shortBride" type="text" placeholder="e.g. Hawa"></div>
+        </div>
+        <div class="field"><label for="parents">Parents' names (optional)</label><input id="parents" name="parents" type="text"><div class="hint">Separate each family with " • "</div></div>
+        <h3 style="margin-top:1.4rem">Event</h3>
+        <div class="field"><label for="type">Event type</label><select id="type" name="type"></select></div>
+        <div class="row2">
+          <div class="field"><label for="date">Event date</label><input id="date" name="date" type="date"></div>
+          <div class="field"><label for="time">Event time</label><input id="time" name="time" type="text" placeholder="11:00 AM – 5:00 PM"></div>
+        </div>
+        <div class="field" id="hijri-box"><label for="hijri">Hijri date (optional)</label><input id="hijri" name="hijri" type="text" placeholder="e.g. 11 Ramadan 1448H"><div class="hint">Type it yourself so it matches the Malaysian calendar. Leave empty to hide.</div></div>
+        <div class="field"><label for="venue">Venue name</label><input id="venue" name="venue" type="text"></div>
+        <div class="field"><label for="address">Full address</label><textarea id="address" name="address" rows="2"></textarea></div>
+        <div class="field"><label for="map">Google Maps link (optional)</label><input id="map" name="map" type="url" placeholder="https://maps.google.com/..."><div class="hint">If empty, the map button searches your venue and address.</div></div>
+        <div class="field"><label for="message">Invitation message</label><textarea id="message" name="message" rows="4"></textarea></div>
+        <div class="field"><label for="programme">Programme</label><textarea id="programme" name="programme" rows="5"></textarea><div class="hint">One line per item, written as: time | activity</div></div>
+        <div class="field"><label for="doa">Prayer or blessing (optional)</label><textarea id="doa" name="doa" rows="3"></textarea></div>
+        <div class="field"><label for="hashtag">Hashtag (optional)</label><input id="hashtag" name="hashtag" type="text" placeholder="#AdamHawa"></div>
+        <h3 style="margin-top:1.4rem">Photos</h3>
+        <div class="field"><label for="photos">Gallery photos (up to 6)</label><input id="photos" type="file" accept="image/*" multiple><div class="hint">Photos are resized to load quickly on phones. In this demo they stay in your browser.</div></div>
+        <div class="ec-photos" id="photo-list"></div>
+        <h3 style="margin-top:1.4rem">Background music</h3>
+        <div class="hint" style="margin-bottom:.4rem">Choose a track, or turn music off. Tap the round button to hear a sample.</div>
+        <div class="ec-music" id="music-list"></div>
+        <h3 style="margin-top:1.4rem">RSVP and contact</h3>
+        <div class="row2">
+          <div class="field"><label for="rsvpBy">Please reply by</label><input id="rsvpBy" name="rsvpBy" type="date"></div>
+          <div class="field"><label for="phone">Contact number</label><input id="phone" name="phone" type="tel"></div>
+        </div>
+        <div class="field"><label for="contactName">Contact name (optional)</label><input id="contactName" name="contactName" type="text" placeholder="e.g. Ahmad (Father)"></div>
+        <h3 style="margin-top:1.4rem">Money Gift <span class="pill warn">Add-on &middot; RM19.90</span></h3>
+        <div id="gift-locked" class="gift-box">
+          <b>Let guests send you a money gift.</b>
+          <ul><li>Add your own bank or e-wallet QR codes</li><li>A Gift button appears in your invitation's bottom bar</li><li>Gifts go directly to you. THEIDO never holds your money.</li></ul>
+          <button type="button" class="btn btn-gold btn-block" id="gift-unlock">Unlock Money Gift &ndash; RM19.90</button>
+          <p class="hint">One-time fee for this invitation (demo checkout).</p>
+        </div>
+        <div id="gift-unlocked" style="display:none">
+          <div class="alert" style="margin-bottom:.8rem">Money Gift unlocked (demo). Add your QR codes below.</div>
+          <div id="qr-list"></div>
+        </div>
+      </form>
+      <div class="editor-prev">
+        <div class="ec-frame-wrap"><div class="ec-phone"><iframe id="ec-frame" title="E-card preview"></iframe></div></div>
+        <div class="editor-actions">
+          <a class="btn" href="invitations.html">Back to Designs</a>
+          <button class="btn" id="btn-replay" type="button">Replay Opening</button>
+          <button class="btn" id="btn-save" type="button">Save Draft</button>
+          <button class="btn btn-primary" id="btn-publish" type="button">Publish</button>
+        </div>
+        <div class="editor-actions" style="margin-top:.4rem"><button class="btn btn-sm" id="btn-resp" type="button">View RSVP Responses</button></div>
+        <p class="hint" style="text-align:center;max-width:380px">Demo: your invitation is saved in this browser only. Sending links to guests' phones needs the online backend (see notes).</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="script.js"></script>
+<script src="ecard-data.js"></script>
+<script src="ecard-editor.js"></script>
+</body>
+</html>

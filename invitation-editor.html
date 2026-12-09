@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invitation Editor – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="editor" data-nav="invitations">
+<div id="site-header"></div>
+<main>
+<section style="padding:2rem 0 4rem">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="invitations.html">Digital Invitations</a> / Editor</div>
+    <h2 style="font-size:2.2rem;margin-bottom:.3rem">Personalise Your Invitation</h2>
+    <p style="margin-bottom:1.6rem">Template: <b id="tpl-name"></b>. The preview updates as you type.</p>
+    <div class="editor">
+      <form class="editor-form" id="inv-form" autocomplete="off" onsubmit="return false">
+        <h3>Couple</h3>
+        <div class="field"><label for="bride">Bride's name</label><input id="bride" name="bride" type="text"></div>
+        <div class="field"><label for="groom">Groom's name</label><input id="groom" name="groom" type="text"></div>
+        <div class="field"><label for="parents">Parents' names (optional)</label><input id="parents" name="parents" type="text"><div class="hint">e.g. Hj. Rahman &amp; Hjh. Salmah</div></div>
+        <h3 style="margin-top:1.4rem">Event</h3>
+        <div class="field"><label for="type">Wedding event type</label>
+          <select id="type" name="type"><option>Akad Nikah</option><option>Majlis Resepsi</option><option>Akad Nikah &amp; Resepsi</option><option>Majlis Sanding</option><option>Majlis Pertunangan</option><option>Majlis Kesyukuran</option></select></div>
+        <div class="row2">
+          <div class="field"><label for="date">Event date</label><input id="date" name="date" type="date"></div>
+          <div class="field"><label for="time">Event time</label><input id="time" name="time" type="text" placeholder="11:00 AM – 4:00 PM"></div>
+        </div>
+        <div class="field"><label for="venue">Venue name</label><input id="venue" name="venue" type="text"></div>
+        <div class="field"><label for="address">Venue address</label><textarea id="address" name="address" rows="2"></textarea></div>
+        <div class="field"><label for="map">Google Maps link</label><input id="map" name="map" type="url" placeholder="https://maps.google.com/..."></div>
+        <div class="field"><label for="message">Invitation message</label><textarea id="message" name="message" rows="4"></textarea></div>
+        <h3 style="margin-top:1.4rem">RSVP</h3>
+        <div class="row2">
+          <div class="field"><label for="rsvp">RSVP deadline</label><input id="rsvp" name="rsvp" type="date"></div>
+          <div class="field"><label for="phone">Contact number</label><input id="phone" name="phone" type="tel"></div>
+        </div>
+        <div class="field"><label for="photo">Photo (optional)</label><input id="photo" name="photo" type="file" accept="image/*"><div class="hint">Stays in your browser only. Nothing is uploaded.</div></div>
+        <h3 style="margin-top:1.4rem">Money Gift <span class="pill warn">Add-on &middot; RM19.90</span></h3>
+        <div id="gift-locked" class="gift-box">
+          <b>Let guests send you a money gift.</b>
+          <ul><li>Add 3 or more of your own QR codes (bank or e-wallet, up to 5)</li><li>A &ldquo;Send a Gift&rdquo; button appears on your invitation</li><li>Gifts go directly to you. THEIDO never holds your money.</li></ul>
+          <button type="button" class="btn btn-gold btn-block" id="gift-unlock">Unlock Money Gift &ndash; RM19.90</button>
+          <p class="hint">One-time fee for this invitation (demo checkout).</p>
+        </div>
+        <div id="gift-unlocked" style="display:none">
+          <div class="alert" style="margin-bottom:.8rem">Money Gift unlocked (demo). Add your QR codes below.</div>
+          <div id="qr-list"></div>
+          <div class="toolbar" style="margin:.3rem 0 0"><span class="hint" id="qr-status"></span><button type="button" class="btn btn-sm" id="qr-add">+ Add another QR</button></div>
+          <p class="hint">Use your own DuitNow or bank/e-wallet QR. Demo &ldquo;sample&rdquo; QR codes cannot be scanned. <a href="#" id="gift-reset" style="text-decoration:underline">Reset demo purchase</a></p>
+        </div>
+      </form>
+      <div class="editor-prev">
+        <div id="inv-preview" style="width:100%;display:flex;justify-content:center"></div>
+        <div class="editor-actions">
+          <a class="btn" href="invitations.html">Back to Templates</a>
+          <button class="btn" id="btn-preview" type="button">Preview Invitation</button>
+          <button class="btn btn-primary" id="btn-publish" type="button">Publish Invitation</button>
+        </div>
+        <p class="hint" id="addon-total" style="text-align:center;font-weight:600"></p>
+        <p class="hint" style="text-align:center;max-width:380px">Demo only: publishing shows a sample link and does not create a permanent public invitation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

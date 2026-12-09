@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="info" data-nav="">
+<div id="site-header"></div>
+<main>
+<div class="page-head"><div class="container"><div class="crumbs"><a href="index.html">Home</a></div><h1 id="info-title" style="font-size:clamp(2.2rem,5vw,3.4rem)"></h1></div></div>
+<section>
+  <div class="container" style="max-width:720px">
+    <p id="info-body" style="font-size:1.1rem"></p>
+    <form class="form-card" id="contact-form" style="display:none;margin-top:2rem">
+      <div class="field"><label for="c-name">Name</label><input id="c-name" required></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" required></div>
+      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" required></textarea></div>
+      <button class="btn btn-primary" type="submit">Send Message</button>
+    </form>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wedding Vendors – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="vendors" data-nav="vendors">
+<div id="site-header"></div>
+<main>
+<div class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a> / Wedding Vendors</div>
+    <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Find the Right People for Your Big Day.</h1>
+    <p>Browse sample vendor listings across Malaysia. All businesses shown are fictional.</p>
+  </div>
+</div>
+<section style="padding-top:2.5rem">
+  <div class="container">
+    <div class="filters">
+      <div class="field-search"><label for="f-q">Search</label><input id="f-q" type="search" placeholder="Search vendors, services, locations"></div>
+      <div><label for="f-cat">Category</label><select id="f-cat"></select></div>
+      <div><label for="f-state">State</label><select id="f-state"></select></div>
+      <div><label for="f-dist">District</label><select id="f-dist"></select></div>
+      <div><label for="f-date">Wedding date</label><input id="f-date" type="date"></div>
+      <div><label for="f-budget">Budget</label><select id="f-budget"></select></div>
+      <div><label for="f-sort">Sort by</label><select id="f-sort"><option value="featured">Featured first</option><option value="name">Name (A–Z)</option><option value="location">Location</option></select></div>
+    </div>
+    <div class="toolbar"><strong id="v-count"></strong><button class="btn btn-sm" id="f-reset" type="button">Reset filters</button></div>
+    <div class="grid g3" id="v-grid"></div>
+    <div class="center mt"><p>Are you a vendor? <a href="vendor-registration.html" style="color:var(--sage-d);font-weight:600;border-bottom:1.5px solid var(--gold)">List your business</a></p></div>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="trial-codes.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor Profile – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="vendorProfile" data-nav="vendors">
+<div id="site-header"></div>
+<main>
+<div class="vend-cover" id="vp-cover"></div>
+<div class="container">
+  <div class="vend-head">
+    <div class="logo-circle" id="vp-logo"></div>
+    <div style="padding-bottom:.4rem">
+      <span class="tag" id="vp-cat"></span>
+      <h1 id="vp-name" style="font-size:clamp(1.9rem,4vw,2.8rem)"></h1>
+      <div class="meta">&#9679; <span id="vp-loc"></span> &middot; <span class="sample-note">Sample listing &ndash; fictional business, not verified</span> &middot; <span class="resp-badge" id="vp-resp"></span></div>
+    </div>
+  </div>
+  <div class="vend-grid">
+    <div>
+      <h3>About</h3><p id="vp-desc" style="margin:.6rem 0 2rem"></p>
+      <h3>Services Offered</h3><ul class="ticks" id="vp-services" style="margin:.8rem 0 2rem"></ul>
+      <h3>Packages</h3><div class="pkgs" id="vp-packages" style="margin:.8rem 0 2rem"></div>
+      <h3>Photo Gallery</h3><div class="gallery" id="vp-gallery" style="margin:.8rem 0 2rem"></div>
+      <h3>Location</h3><p id="vp-address" style="margin-top:.5rem"></p>
+    </div>
+    <aside class="side-box">
+      <h3>Enquire &amp; Book</h3>
+      <div class="meta">Packages from <b id="vp-from" style="font-size:1.15rem;color:var(--ink)"></b></div>
+      <div class="field" style="margin:0"><label for="vp-date">Check your wedding date</label><input id="vp-date" type="date"><div id="vp-avail" style="margin-top:.4rem"></div></div>
+      <button class="btn btn-primary btn-block" id="vp-enq" type="button">Enquire Now</button>
+      <div class="trust"><b>Book safely with THEIDO</b><ul><li>Chat, quotations and payment in one place</li><li>Booking reference and payment records for every booking</li><li>Contact details are shared once your booking is confirmed</li></ul></div>
+    </aside>
+  </div>
+  <div style="margin:4rem 0 1rem"><h2 style="font-size:2rem;margin-bottom:1.5rem">More Vendors You May Like</h2><div class="grid g3" id="vp-related"></div></div>
+  <div style="padding-bottom:4rem"><a class="btn" href="vendors.html">&larr; Back to Vendors</a></div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THEIDO – Create. Discover. Celebrate.</title>
+<meta name="description" content="THEIDO is a digital wedding platform for modern Malaysian couples: free digital invitations, wedding vendors and inspiration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home" data-nav="home">
+<div id="site-header"></div>
+<main>
+
+<section class="brand-banner" aria-label="THEIDO">
+  <video id="bn-video" src="assets/theido-banner.mp4" poster="assets/theido-banner-poster.jpg" muted playsinline preload="auto" aria-label="THEIDO: Do you want to marry me? Yes, I do!"></video>
+  <button class="bn-replay" id="bn-replay" type="button" hidden>&#8635; Replay</button>
+</section>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">THEIDO &middot; Malaysian Weddings</span>
+      <h1>Your Wedding Journey <em>Starts Here.</em></h1>
+      <p class="lead">Create beautiful digital invitations, discover trusted wedding vendors and find inspiration for your special day — all in one place.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="invitations.html">Create Free Invitation</a>
+        <a class="btn" href="vendors.html">Explore Wedding Vendors</a>
+      </div>
+      <div class="hero-tag">Create. Discover. Celebrate.</div>
+    </div>
+    <div class="hero-visual" id="hero-visual" role="img" aria-label="Digital wedding invitation mockups">
+      <span class="badge-float">FREE DIGITAL INVITATIONS</span>
+      <div class="inv-wrap iw1" id="hero-inv1"></div>
+      <div class="inv-wrap iw2" id="hero-inv2"></div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-white">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">What We Offer</span>
+      <h2>Everything You Need for Your Wedding, Together.</h2>
+    </div>
+    <div class="trio">
+      <article class="feature"><div class="img" id="feat-1"></div><div class="body"><div class="kick">CREATE</div><h3>Digital Invitations</h3><p>Create beautiful digital wedding invitations and share them effortlessly with your guests.</p><a class="more" href="invitations.html">Browse invitations</a></div></article>
+      <article class="feature"><div class="img" id="feat-2"></div><div class="body"><div class="kick">DISCOVER</div><h3>Wedding Vendors</h3><p>Find wedding professionals and services across Malaysia.</p><a class="more" href="vendors.html">Find vendors</a></div></article>
+      <article class="feature"><div class="img" id="feat-3"></div><div class="body"><div class="kick">CELEBRATE</div><h3>Wedding Inspiration</h3><p>Explore useful ideas, guides and tips to help plan your wedding.</p><a class="more" href="inspiration.html">Get inspired</a></div></article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Digital Invitations</span>
+      <h2>An Invitation as Special as Your Day.</h2>
+      <p>Choose a style that fits your celebration, personalise it in minutes and share it with your guests.</p>
+    </div>
+    <div class="grid g3" id="home-templates"></div>
+    <div class="center mt"><a class="btn btn-primary" href="invitations.html">Explore All Invitations</a></div>
+  </div>
+</section>
+
+<section class="bg-white">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Wedding Vendors</span>
+      <h2>Find the Right People for Your Big Day.</h2>
+    </div>
+    <form class="searchbox" id="home-search">
+      <input id="hs-q" type="search" placeholder="Search vendors" aria-label="Search vendors">
+      <select id="hs-cat" aria-label="Category"></select>
+      <select id="hs-state" aria-label="State"></select>
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <div class="grid g4" id="home-cats"></div>
+    <div class="center mt"><a class="btn btn-primary" href="vendors.html">Explore All Vendors</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Featured</span>
+      <h2>Featured Wedding Vendors</h2>
+      <p>Sample listings with fictional businesses, shown to demonstrate how vendors will appear on THEIDO.</p>
+    </div>
+    <div class="grid g3" id="home-vendors"></div>
+  </div>
+</section>
+
+<section class="bg-beige">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Explore by Location</span>
+      <h2>Discover Wedding Vendors Across Malaysia.</h2>
+    </div>
+    <div class="states" id="home-states"></div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Inspiration</span>
+      <h2>A Little Inspiration for Your Big Day.</h2>
+    </div>
+    <div class="grid g3" id="home-articles"></div>
+    <div class="center mt"><a class="btn btn-primary" href="inspiration.html">Explore More Inspiration</a></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="container">
+    <div class="cta">
+      <span class="eyebrow" style="color:var(--gold)">For Businesses</span>
+      <h2>Are You a Wedding Vendor?</h2>
+      <p>Connect with couples who are planning their special day. Showcase your services and grow your visibility with THEIDO.</p>
+      <a class="btn btn-gold" href="vendor-registration.html">List Your Business</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="trial-codes.js"></script>
+<script src="script.js"></script>
+<script>
+/* Homepage banner: plays the original THEIDO video once, then stays on the final logo frame. */
+(function () {
+  var v = document.getElementById('bn-video'), r = document.getElementById('bn-replay'); if (!v) return;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still) { var p = v.play(); if (p && p.catch) p.catch(function () { r.hidden = false; }); } else r.hidden = false;
+  v.addEventListener('ended', function () { r.hidden = false; });
+  r.addEventListener('click', function () { r.hidden = true; v.currentTime = 0; v.play(); });
+})();
+</script>
+</body>
+</html>

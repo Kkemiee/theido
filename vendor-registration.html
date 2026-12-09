@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>List Your Business – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="vendorReg" data-nav="vendors">
+<div id="site-header"></div>
+<main>
+<div class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a> / Vendor Registration</div>
+    <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Are You a Wedding Vendor?</h1>
+    <p>Connect with couples who are planning their special day. Showcase your services and grow your visibility with THEIDO.</p>
+  </div>
+</div>
+<section style="padding-top:2.5rem">
+  <div class="container" style="max-width:820px">
+    <div class="alert" style="margin-bottom:1.5rem">Frontend demo only. No vendor account is created, no files are uploaded and the payment step is a demo with no real charge.</div>
+    <div class="box"><h3>Annual Listing Fees</h3><p style="margin-bottom:1rem">Fees depend on your business category and never exceed RM199 per year.</p><div class="tbl-wrap"><table><tbody id="fee-rows"></tbody></table></div></div>
+    <form class="form-card" id="vendor-form">
+      <div class="row2">
+        <div class="field"><label for="r-name">Business name</label><input id="r-name" required></div>
+        <div class="field"><label for="r-person">Contact person's name</label><input id="r-person" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="r-email">Email</label><input id="r-email" type="email" required></div>
+        <div class="field"><label for="r-phone">Phone number</label><input id="r-phone" type="tel" required></div>
+      </div>
+      <div class="field"><label for="r-cat">Vendor category</label><select id="r-cat" required></select></div>
+      <div class="field"><label for="r-code">Free trial invitation code (optional)</label><div style="display:flex;gap:.5rem"><input id="r-code" placeholder="THEIDO-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase"><button class="btn" type="button" id="r-apply">Apply</button></div><div class="hint" id="code-msg">Invited vendors get a free 6-month trial. Each code works once.</div></div>
+      <div class="fee-line" id="fee-line"></div>
+      <div class="row2">
+        <div class="field"><label for="r-state">State</label><select id="r-state" required></select></div>
+        <div class="field"><label for="r-dist">District</label><select id="r-dist" required><option value="">Select state first</option></select></div>
+      </div>
+      <div class="field"><label for="r-addr">Business address</label><textarea id="r-addr" rows="2" required></textarea></div>
+      <div class="field"><label for="r-desc">Business description</label><textarea id="r-desc" rows="4" required></textarea></div>
+      <div class="row2">
+        <div class="field"><label for="r-wa">WhatsApp number</label><input id="r-wa" type="tel"></div>
+        <div class="field"><label for="r-ig">Instagram account</label><input id="r-ig" placeholder="@yourbusiness"></div>
+      </div>
+      <div class="field"><label for="r-web">Website</label><input id="r-web" type="url" placeholder="https://"></div>
+      <div class="row2">
+        <div class="field"><label for="r-logo">Business logo</label><input id="r-logo" type="file" accept="image/*"><div class="hint">PNG or JPG, square works best.</div></div>
+        <div class="field"><label for="r-cover">Cover image</label><input id="r-cover" type="file" accept="image/*"><div class="hint">Wide image, at least 1200px.</div></div>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" id="r-btn">Continue to Payment</button>
+    </form>
+    <div class="form-card center" id="vendor-done" style="display:none">
+      <div style="font-size:2.6rem;color:var(--sage-d)">&#10003;</div>
+      <h2 style="font-size:2rem">Thank you!</h2>
+      <p id="done-trial" style="display:none;margin:.8rem 0 1.4rem">Your <b>free 6-month trial</b> for <b id="trial-name"></b> has started and runs until <b id="trial-end"></b>. No payment is needed now. We will remind you before it ends so you can choose to renew. Nothing has been saved (prototype).</p>
+      <p id="done-paid" style="margin:.8rem 0 1.4rem">Demo payment of <b id="done-fee"></b> received for <b id="done-name"></b> (ref <b id="done-ref"></b>). In the full product, our team would review your listing before it goes live. Nothing has been saved and no money was charged.</p>
+      <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="vendor-dashboard.html">View Demo Vendor Dashboard</a><a class="btn" href="index.html">Back to Home</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="trial-codes.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

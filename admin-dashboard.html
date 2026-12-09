@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Dashboard (Demo) – THEIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin" data-nav="login">
+<div id="site-header"></div>
+<div class="dash">
+  <nav class="side"><h5>THEIDO Admin</h5>
+    <button data-panel="a-dash">Dashboard</button>
+    <button data-panel="a-couples">Customer Accounts</button>
+    <button data-panel="a-vendors">Vendor Accounts</button>
+    <button data-panel="a-enq">Enquiries</button>
+    <button data-panel="a-conv">Conversations</button>
+    <button data-panel="a-book">Bookings</button>
+    <button data-panel="a-pay">Payments</button>
+    <button data-panel="a-payout">Vendor Payouts</button>
+    <button data-panel="a-rates">Commission Rates</button>
+    <button data-panel="a-refunds">Refunds</button>
+    <button data-panel="a-disp">Disputes</button>
+    <button data-panel="a-wa">WhatsApp Settings</button>
+    <button data-panel="a-ntpl">Notification Templates</button>
+    <button data-panel="a-rep">Reports</button>
+    <button data-panel="a-notif">Notifications</button>
+    <button data-panel="a-cats">Vendor Categories</button>
+    <button data-panel="a-fees">Listing Fees</button>
+    <button data-panel="a-tpls">Invitation Templates</button>
+    <button data-panel="a-arts">Articles</button>
+    <button data-panel="a-feat">Featured Vendors</button>
+    <button data-panel="a-set">Settings</button>
+  </nav>
+  <div class="dash-main">
+    <div class="alert" style="margin-bottom:1.2rem">Prototype with sample data stored in this browser only. No backend, no real payments or WhatsApp messages.</div>
+
+    <section class="panel" id="a-dash" style="padding:0">
+      <h1>Dashboard</h1>
+      <div class="stats">
+        <div class="stat"><b>1,846</b><span>Registered couples</span></div>
+        <div class="stat"><b>312</b><span>Total vendors</span></div>
+        <div class="stat"><b id="ad-pend">3</b><span>Pending vendor approvals</span></div>
+        <div class="stat"><b>267</b><span>Active vendor listings</span></div>
+        <div class="stat"><b>6</b><span>Invitation templates</span></div>
+        <div class="stat"><b>12</b><span>Vendor categories</span></div>
+        <div class="stat"><b>8</b><span>Inspiration articles</span></div>
+      </div>
+      <h3 style="margin:.4rem 0 .2rem">Marketplace</h3><div class="stats" id="ad-mk"></div>
+      <div class="box"><h3>Pending Vendor Approvals (<span id="ad-pend2">3</span>)</h3><div class="tbl-wrap"><table>
+        <thead><tr><th>Business</th><th>Category</th><th>State</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        <tr><td>Anggun Bridal Sample</td><td>Bridal Boutique</td><td>Selangor</td><td class="st"><span class="pill warn">Pending</span></td><td><button class="btn btn-sm approve">Approve</button> <button class="btn btn-sm reject">Reject</button></td></tr>
+        <tr><td>Rimba Events Sample</td><td>Wedding Planner</td><td>Pahang</td><td class="st"><span class="pill warn">Pending</span></td><td><button class="btn btn-sm approve">Approve</button> <button class="btn btn-sm reject">Reject</button></td></tr>
+        <tr><td>Kasih Cake Sample</td><td>Wedding Cake &amp; Desserts</td><td>Johor</td><td class="st"><span class="pill warn">Pending</span></td><td><button class="btn btn-sm approve">Approve</button> <button class="btn btn-sm reject">Reject</button></td></tr>
+        </tbody></table></div></div>
+    </section>
+
+    <section class="panel" id="a-couples" style="padding:0"><h1>Customer Accounts</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Couple</th><th>Email</th><th>Invitations</th><th>Joined</th></tr></thead><tbody>
+        <tr><td>Aisyah &amp; Hakim</td><td>demo1@example.com</td><td>2</td><td>Jan 2027</td></tr>
+        <tr><td>Farah &amp; Irfan</td><td>demo2@example.com</td><td>1</td><td>Feb 2027</td></tr>
+        <tr><td>Nabila &amp; Syafiq</td><td>demo3@example.com</td><td>3</td><td>Feb 2027</td></tr>
+      </tbody></table></div></div></section>
+
+    <section class="panel" id="a-vendors" style="padding:0"><h1>Vendor Accounts</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Business</th><th>Category</th><th>State</th><th>Avg response</th><th>WhatsApp</th><th>Status</th></tr></thead><tbody id="ad-vendors"></tbody></table></div></div></section>
+
+
+    <section class="panel" id="a-enq" style="padding:0"><h1>Enquiries</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Customer</th><th>Vendor</th><th>Service</th><th>Wedding date</th><th>Received</th><th>Status</th></tr></thead><tbody id="ae-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-conv" style="padding:0"><h1>Conversations</h1>
+      <div class="alert" style="margin:1rem 0">Private conversations can only be opened by authorised roles, for moderation or dispute support, with a case reference and justification. Every view is logged.</div>
+      <div class="field" style="max-width:320px"><label for="ac-role">Your admin role (demo)</label><select id="ac-role"><option>Support Lead</option><option>Trust &amp; Safety</option><option>Finance</option><option>Content Editor</option></select></div>
+      <div class="box"><div class="tbl-wrap"><table><thead><tr><th>Enquiry</th><th>Customer</th><th>Vendor</th><th>Messages</th><th>Status</th><th></th></tr></thead><tbody id="ac-list"></tbody></table></div></div>
+      <div class="box ib-readonly" id="ac-view" hidden></div>
+      <div class="box"><h3>Access audit log</h3><div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Reason</th></tr></thead><tbody id="ac-audit"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-book" style="padding:0"><h1>Bookings</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Vendor</th><th>Event date</th><th>Agreed</th><th>Paid</th><th>Status</th></tr></thead><tbody id="ab-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-pay" style="padding:0"><h1>Payments</h1><p class="hint">A payment becomes Succeeded only when the provider webhook confirms it (simulated here).</p>
+      <div class="box" style="margin-top:1rem"><div class="tbl-wrap"><table><thead><tr><th>Payment</th><th>Booking</th><th>Type</th><th>Amount</th><th>Fee</th><th>Method</th><th>Provider ref</th><th>Status</th><th>Confirmed</th></tr></thead><tbody id="ap-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-payout" style="padding:0"><h1>Vendor Payouts</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Payout</th><th>Vendor</th><th>Booking</th><th>Amount</th><th>Scheduled</th><th>Status</th><th></th></tr></thead><tbody id="apo-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-rates" style="padding:0"><h1>Commission Rates</h1>
+      <div class="box" style="margin-top:1.2rem"><p style="margin-bottom:1rem">Commission by vendor category. 10% is a sample rate for demonstration only. A booking keeps the rate that applied when the quotation was accepted.</p><div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Rate</th><th>Example</th></tr></thead><tbody id="ar-rows"></tbody></table></div><button class="btn btn-primary" id="ar-save" type="button" style="margin-top:1rem">Save Rates</button></div></section>
+
+    <section class="panel" id="a-refunds" style="padding:0"><h1>Refunds</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Refund</th><th>Booking</th><th>Customer</th><th>Amount</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody id="arf-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-disp" style="padding:0"><h1>Disputes</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Dispute</th><th>Booking</th><th>Raised by</th><th>Summary</th><th>Status</th><th></th></tr></thead><tbody id="ad-disp"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-wa" style="padding:0"><h1>WhatsApp Settings</h1>
+      <div class="alert" style="margin:1rem 0">Prototype: simulated only. Production uses the official Meta WhatsApp Business Platform (Cloud API) with approved utility templates.</div>
+      <label class="chk"><input type="checkbox" id="aw-global"> WhatsApp notifications enabled for the platform</label>
+      <label class="chk"><input type="checkbox" id="aw-fail"> Demo: simulate delivery failures (to test retries and email fallback)</label>
+      <div class="stats" id="aw-stats"></div>
+      <div class="box"><h3>Vendor opt-in records</h3><div class="tbl-wrap"><table><thead><tr><th>Vendor</th><th>Number</th><th>Verified</th><th>Consent</th><th>Enabled</th></tr></thead><tbody id="aw-optin"></tbody></table></div></div>
+      <div class="box"><h3>Delivery log</h3><div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Vendor</th><th>Template</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody id="aw-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-ntpl" style="padding:0"><h1>Notification Templates</h1>
+      <div class="box" style="margin-top:1.2rem"><p style="margin-bottom:1rem">WhatsApp message templates. Each must be approved by Meta before use. They contain only the details a vendor needs and a secure link, never the conversation itself.</p><div class="tbl-wrap"><table><thead><tr><th>Template</th><th>Category</th><th>Body</th><th>Approval</th></tr></thead><tbody id="an-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-rep" style="padding:0"><h1>Reports</h1><div class="stats" id="rep-stats"></div>
+      <div class="box"><h3>Payments by category</h3><div id="rep-bars"></div></div>
+      <div class="box"><h3>Commission transactions</h3><div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Booking</th><th>Vendor</th><th>Amount</th><th>Rate</th><th>Commission</th><th>Proc. fee</th><th>Vendor net</th><th>Type</th></tr></thead><tbody id="rep-rows"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-notif" style="padding:0"><h1>Notifications</h1><div id="an-root" style="margin-top:1rem"></div></section>
+    <section class="panel" id="a-cats" style="padding:0"><h1>Vendor Categories</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Sample vendors</th><th></th></tr></thead><tbody id="ad-cats"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-fees" style="padding:0"><h1>Listing Fees</h1>
+      <div class="box" style="margin-top:1.2rem"><p style="margin-bottom:1rem">Annual vendor listing fees by category (maximum RM199 per year). Prototype values only.</p><div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Annual fee</th><th></th></tr></thead><tbody id="ad-fees"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-tpls" style="padding:0"><h1>Invitation Templates</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Template</th><th>Style</th><th>Status</th><th></th></tr></thead><tbody id="ad-tpls"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-arts" style="padding:0"><h1>Articles</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th></th></tr></thead><tbody id="ad-arts"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-feat" style="padding:0"><h1>Featured Vendors</h1>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Business</th><th>Category</th><th></th></tr></thead><tbody id="ad-featured"></tbody></table></div></div></section>
+
+    <section class="panel" id="a-set" style="padding:0"><h1>Settings</h1>
+      <form class="form-card" id="settings-form" style="margin-top:1.2rem;max-width:520px"><div class="field"><label>Platform name</label><input value="THEIDO"></div><div class="field"><label>Tagline</label><input value="Create. Discover. Celebrate."></div><div class="field"><label>Support email</label><input value="support@example.com"></div><div class="field"><label for="set-fee">Who pays payment processing fees</label><select id="set-fee"><option value="customer">Customer (added at checkout)</option><option value="THEIDO">THEIDO</option><option value="vendor">Vendor</option></select></div><div class="field"><label for="set-dep">Default deposit for new quotations (%)</label><input id="set-dep" type="number" min="0" max="100"></div><button class="btn btn-primary" type="submit">Save Settings</button></form><div class="box" style="margin-top:1.2rem;max-width:520px"><h3>Demo data</h3><p class="hint" style="margin-bottom:.8rem">Restore the original sample enquiries, bookings and wedding plan in this browser.</p><button class="btn btn-sm" id="ad-reset" type="button">Reset demo data</button></div></section>
+  </div>
+</div>
+<div id="site-footer"></div>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="trial-codes.js"></script>
+<script src="script.js"></script>
+<script src="market.js"></script>
+</body>
+</html>
