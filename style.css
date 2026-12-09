@@ -649,10 +649,10 @@ tr.replaced td{opacity:.55}
 /* =====================================================================
    BRAND BANNER (homepage): the original THEIDO video, shown unchanged
    ===================================================================== */
-.brand-banner{position:relative;background:#F5E3DD;line-height:0}
+.brand-banner{position:relative;background:#F5E3DD;line-height:0;padding:0 0 1.9rem}
 .brand-banner video{display:block;width:100%;max-width:1280px;margin:0 auto;aspect-ratio:16/9;max-height:72vh;object-fit:contain;background:#F5E3DD}
 .bn-sound{position:absolute;right:3%;bottom:1rem;width:44px;height:44px;border-radius:50%;line-height:1;font-size:1.15rem;background:rgba(255,255,255,.85);border:1px solid rgba(58,31,43,.15);box-shadow:0 4px 14px rgba(58,31,43,.12);display:grid;place-items:center}
 .bn-sound:hover{background:#fff}
-.bn-credit{position:absolute;left:3%;bottom:.7rem;margin:0;line-height:1.4;font-size:.68rem;color:rgba(58,31,43,.6);max-width:60%}
+.bn-credit{position:absolute;left:3%;bottom:.6rem;margin:0;line-height:1.3;font-size:11px;color:rgba(58,31,43,.5);-webkit-text-size-adjust:100%;text-size-adjust:100%;white-space:nowrap}
 .bn-credit a{text-decoration:underline}
-@media(max-width:600px){.bn-sound{width:38px;height:38px;top:.6rem;bottom:auto;right:.6rem;font-size:1rem}.bn-credit{position:static;max-width:none;padding:.4rem .8rem .5rem;font-size:.62rem;text-align:center;background:#F5E3DD}}
+@media(max-width:600px){.bn-sound{width:38px;height:38px;top:.6rem;bottom:auto;right:.6rem;font-size:1rem}.bn-credit{left:0;right:0;bottom:.35rem;font-size:9px;text-align:center}.brand-banner{padding:0 0 1.3rem}}
