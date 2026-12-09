@@ -224,12 +224,12 @@
   var pages = {};
 
   pages.home = function () {
-    $('#hero-visual').style.backgroundImage = bg('arch', '#879785', '#5f705d', '#F8F6F0');
+    $('#hero-visual').style.backgroundImage = bg('arch', '#D9C3A0', '#6E1F33', '#FFF8EE');
     $('#hero-inv1').innerHTML = renderInvitation(getTemplate('classic'), SAMPLE_INV);
     $('#hero-inv2').innerHTML = renderInvitation(getTemplate('modern'), SAMPLE_INV);
-    $('#feat-1').style.backgroundImage = bg('floral', '#F8F6F0', '#E8E1D6', '#879785');
-    $('#feat-2').style.backgroundImage = bg('arch', '#E8E1D6', '#bfb39c');
-    $('#feat-3').style.backgroundImage = bg('dots', '#879785', '#BFA779');
+    $('#feat-1').style.backgroundImage = bg('floral', '#FBF6EE', '#EBDDC8', '#8E2F45');
+    $('#feat-2').style.backgroundImage = bg('arch', '#F1E6D6', '#CDB89A', '#FFFFFF');
+    $('#feat-3').style.backgroundImage = bg('dots', '#8E2F45', '#E3CDA8', '#FFF8EE');
     $('#home-templates').innerHTML = TEMPLATES.map(templateCard).join('');
     bindPreview($('#home-templates'));
     $('#home-cats').innerHTML = VENDOR_CATS.map(function (c) {
@@ -507,7 +507,7 @@
 
   pages.auth = function () {
     var mode = document.body.getAttribute('data-mode');
-    $('#auth-art').style.backgroundImage = bg('arch', '#879785', '#30312E', '#BFA779');
+    $('#auth-art').style.backgroundImage = bg('arch', '#6E1F33', '#2A0F18', '#E3CDA8');
     $('#auth-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target;

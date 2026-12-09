@@ -188,3 +188,19 @@ All flowers (lily of the valley and white anemones) are drawn in SVG for THEIDO,
 | `ecard-catalogue.js`, `ecard-editor.css` | Catalogue thumbnails use each design's own colours and show the arch frame |
 
 Every design still uses the same structure. The new options are extra layers a design may use, not a new layout.
+
+---
+
+# Champagne & Ivory theme (added 9 Dec)
+
+The whole site now uses the Champagne & Ivory palette: warm ivory background #F8F4EC, white navigation, deep taupe primary buttons #8C735B, champagne accents #C5A77D, dark brown headings #463B32, warm grey body text #77716A, soft cream cards #FFFCF7 and light beige borders #E8DCCB.
+
+Other style changes: Jost for body text (Cormorant Garamond stays for headings), uppercase letter-spaced buttons and menu, fine champagne lines on section labels, arch-shaped feature images, a champagne frame around the hero arch, a stats row in the hero, a dark brown call-to-action and footer, and the same palette in all dashboards. Category and article artwork was recoloured to match.
+
+Not changed: the THEIDO wordmark in the header, the banner video, the logo image, the static invitation templates and the e-card designs (Emerald Arch, Lily Garden).
+
+The theme lives in one block at the end of `style.css` (search for "THEME: CHAMPAGNE & IVORY"). Change the colours in its `:root` to adjust the whole site.
+
+# Burgundy & Champagne theme (added 9 Dec)
+
+This version replaces the taupe with deep burgundy #6E1F33, a darker wine #2A0F18 for the footer, dashboard sidebar and call-to-action, champagne gold #C5A77D for details, and a soft blush tint in the hero and section backgrounds. Extra touches are a thin burgundy and gold line above the menu, gold gradient text in the hero, and burgundy gradient buttons. The settings are in the "THEME: BURGUNDY & CHAMPAGNE" block at the end of `style.css`. The logo, banner video and e-card designs are unchanged.

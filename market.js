@@ -392,7 +392,7 @@
     });
     /* profile + gallery + renew (kept from the original prototype) */
     const gal = $('#gal-edit'), motifs = ['floral', 'arch', 'dots', 'lines', 'leaf']; let n = 0;
-    function addTile(m) { const d = document.createElement('div'); d.style.backgroundImage = bg(m, '#879785', '#E8E1D6'); d.innerHTML = '<button aria-label="Remove">&times;</button>'; gal.appendChild(d); d.querySelector('button').addEventListener('click', () => { d.remove(); toast('Demo: photo removed from gallery'); }); }
+    function addTile(m) { const d = document.createElement('div'); d.style.backgroundImage = bg(m, '#C5A77D', '#F1E6D6'); d.innerHTML = '<button aria-label="Remove">&times;</button>'; gal.appendChild(d); d.querySelector('button').addEventListener('click', () => { d.remove(); toast('Demo: photo removed from gallery'); }); }
     motifs.forEach(addTile);
     $('#gal-add').addEventListener('click', () => { addTile(motifs[n++ % motifs.length]); toast('Demo: sample photo added (nothing is uploaded).'); });
     $('#profile-form').addEventListener('submit', (e) => { e.preventDefault(); toast('Demo: profile changes saved locally only.'); });
