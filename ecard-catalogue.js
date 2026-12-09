@@ -30,12 +30,12 @@
       var t = ecardGetTemplate(b.getAttribute('data-prev')), isl = t.collection === 'islamic';
       function show(lang) {
         window.THEIDO_modal('<h3 style="margin-bottom:.3rem">' + esc(t.name) + '</h3><p class="meta" style="margin-bottom:.8rem">Tap Open on the card to see the animation.</p>' +
-          (isl ? '<div class="btn-row" style="justify-content:center;margin-bottom:.8rem"><button class="btn btn-sm' + (lang === 'ms' ? ' btn-primary' : '') + '" data-l="ms">Bahasa Melayu</button><button class="btn btn-sm' + (lang === 'en' ? ' btn-primary' : '') + '" data-l="en">English</button></div>' : '') +
+          '<div class="btn-row" style="justify-content:center;margin-bottom:.8rem"><button class="btn btn-sm' + (lang === 'en' ? ' btn-primary' : '') + '" data-l="en">English</button><button class="btn btn-sm' + (lang === 'ms' ? ' btn-primary' : '') + '" data-l="ms">Bahasa Melayu</button></div>' +
           '<div class="ec-frame-wrap"><div class="ec-phone"><iframe title="Preview of ' + esc(t.name) + '" src="ecard.html?preview=1&sample=1&t=' + t.id + '&lang=' + lang + '"></iframe></div></div>' +
           '<div class="btn-row mt" style="justify-content:center"><a class="btn btn-primary" href="ecard-editor.html?t=' + t.id + '">Use This Design</a></div>');
         Array.prototype.forEach.call(document.querySelectorAll('#modal-body [data-l]'), function (x) { x.addEventListener('click', function () { show(x.getAttribute('data-l')); }); });
       }
-      show(isl ? 'ms' : 'en');
+      show('en');
     });
     draw();
   });

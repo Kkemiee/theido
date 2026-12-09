@@ -36,18 +36,18 @@ function bg(motif, c1, c2, ac) { return "url('" + art(motif, c1, c2, ac) + "')";
 
 /* ---------- Categories ---------- */
 var VENDOR_CATS = [
-  { name: 'Wedding Planner', motif: 'arch', c1: '#C5A77D', c2: '#6E1F33' },
-  { name: 'Venue', motif: 'arch', c1: '#F1E6D6', c2: '#CDB89A' },
-  { name: 'Catering', motif: 'leaf', c1: '#D9C3A0', c2: '#A88658' },
-  { name: 'Decoration', motif: 'floral', c1: '#EED6D3', c2: '#B0707A' },
-  { name: 'Photographer', motif: 'lines', c1: '#7A2A3E', c2: '#3B1A24' },
-  { name: 'Videographer', motif: 'lines', c1: '#8A3346', c2: '#3A1220' },
-  { name: 'Bridal Makeup', motif: 'dots', c1: '#EADBC6', c2: '#B99B74' },
-  { name: 'Bridal Boutique', motif: 'floral', c1: '#F3E7DE', c2: '#D4A5A8' },
-  { name: 'Wedding Attire', motif: 'diamond', c1: '#9C3D52', c2: '#4E1626' },
-  { name: 'Wedding Gifts', motif: 'dots', c1: '#8E2F45', c2: '#E3CDA8' },
-  { name: 'Emcee', motif: 'rings', c1: '#6E1F33', c2: '#2E0F19' },
-  { name: 'Wedding Cake & Desserts', motif: 'floral', c1: '#F6EBDD', c2: '#D6B98F' }
+  { name: 'Wedding Planner', motif: 'arch', c1: '#9B8CFF', c2: '#2A2340' },
+  { name: 'Venue', motif: 'arch', c1: '#EEE9FB', c2: '#B7A9F0' },
+  { name: 'Catering', motif: 'leaf', c1: '#F6D7B0', c2: '#E08DA8' },
+  { name: 'Decoration', motif: 'floral', c1: '#F7D9E6', c2: '#B89BEA' },
+  { name: 'Photographer', motif: 'lines', c1: '#2E2745', c2: '#0F0C18' },
+  { name: 'Videographer', motif: 'lines', c1: '#3A2F5C', c2: '#120F1C' },
+  { name: 'Bridal Makeup', motif: 'dots', c1: '#FBE3EC', c2: '#F0A3BF' },
+  { name: 'Bridal Boutique', motif: 'floral', c1: '#EFE9FF', c2: '#B9A8F5' },
+  { name: 'Wedding Attire', motif: 'diamond', c1: '#4B3B78', c2: '#1A1528' },
+  { name: 'Wedding Gifts', motif: 'dots', c1: '#E8C78F', c2: '#F08DB0' },
+  { name: 'Emcee', motif: 'rings', c1: '#221C33', c2: '#6E5BD6' },
+  { name: 'Wedding Cake & Desserts', motif: 'floral', c1: '#FFF1DE', c2: '#E8C78F' }
 ];
 function catStyle(name) {
   for (var i = 0; i < VENDOR_CATS.length; i++) if (VENDOR_CATS[i].name === name) return VENDOR_CATS[i];
@@ -86,8 +86,8 @@ function getTemplate(id) { for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLA
 
 var SAMPLE_INV = {
   bride: 'Nur Aisyah', groom: 'Muhammad Hakim', parents: 'Hj. Rahman & Hjh. Salmah  •  Dato\' Faizal & Datin Noraini',
-  type: 'Majlis Resepsi', date: '2027-03-20', time: '11:00 AM – 4:00 PM', venue: 'Dewan Seroja, Shah Alam',
-  address: 'Persiaran Kayangan, Seksyen 7, 40000 Shah Alam, Selangor', map: '', message: 'Dengan penuh kesyukuran, kami menjemput Dato\' / Datin / Tuan / Puan / Encik / Cik ke majlis perkahwinan anakanda kami.',
+  type: 'Wedding Reception', date: '2027-03-20', time: '11:00 AM – 4:00 PM', venue: 'Dewan Seroja, Shah Alam',
+  address: 'Persiaran Kayangan, Seksyen 7, 40000 Shah Alam, Selangor', map: '', message: 'With heartfelt gratitude, we warmly invite you to celebrate the wedding of our beloved children.',
   rsvp: '2027-03-10', phone: '012-000 0000', photo: ''
 };
 
@@ -117,28 +117,28 @@ function getVendor(id) { for (var i = 0; i < VENDORS.length; i++) if (VENDORS[i]
 /* ---------- Articles ---------- */
 var ARTICLE_CATS = ['Wedding Planning', 'Nikah Preparation', 'Budget Planning', 'Decoration', 'Wedding Attire', 'Wedding Gifts', 'Venue Ideas', 'Wedding Tips'];
 var ARTICLES = [
-  { id: 'planning-checklist', cat: 'Wedding Planning', title: 'Your Complete Malaysian Wedding Planning Checklist', excerpt: 'A month-by-month checklist from engagement to the big day.', motif: 'arch', c1: '#C5A77D', c2: '#6E1F33',
+  { id: 'planning-checklist', cat: 'Wedding Planning', title: 'Your Complete Malaysian Wedding Planning Checklist', excerpt: 'A month-by-month checklist from engagement to the big day.', motif: 'arch', c1: '#9B8CFF', c2: '#2A2340',
     intro: 'Planning a wedding can feel overwhelming. Break it into stages and the whole journey becomes far calmer.',
     body: [['12 to 9 months before', 'Set your budget, agree on a guest estimate and decide on your wedding style. Begin shortlisting venues and dates early, especially for popular months.'], ['8 to 5 months before', 'Book your venue, planner, caterer and photographer. Start discussing attire, hantaran and the nikah arrangements with both families.'], ['4 to 2 months before', 'Finalise your guest list, send digital invitations and confirm decoration, makeup and cake. Schedule fittings and a makeup trial.'], ['The final month', 'Confirm every vendor, prepare an on-the-day timeline and share it with your family. Keep a little time to rest.']] },
-  { id: 'nikah-guide', cat: 'Nikah Preparation', title: 'How to Plan Your Nikah Ceremony', excerpt: 'Requirements, timelines and tips for a smooth akad nikah.', motif: 'rings', c1: '#F1E6D6', c2: '#CDB89A',
+  { id: 'nikah-guide', cat: 'Nikah Preparation', title: 'How to Plan Your Nikah Ceremony', excerpt: 'Requirements, timelines and tips for a smooth akad nikah.', motif: 'rings', c1: '#EEE9FB', c2: '#B7A9F0',
     intro: 'The akad nikah is the heart of your wedding. A little preparation keeps the day meaningful and stress-free.',
     body: [['Know the requirements', 'Requirements differ between states, so check with your local religious department for the documents, courses and approvals you need. Start early so there are no last-minute surprises.'], ['Choose the setting', 'Nikah ceremonies can take place at a mosque, at home or at a venue. Pick somewhere comfortable for both families with enough room for witnesses.'], ['Prepare the details', 'Confirm your wali, witnesses and the mas kahwin. Rehearse the lafaz and plan simple seating, sound and photography arrangements.']] },
-  { id: 'budget-guide', cat: 'Budget Planning', title: 'A Practical Guide to Wedding Budget Planning', excerpt: 'Allocate your budget wisely and avoid surprise costs.', motif: 'dots', c1: '#D9C3A0', c2: '#A88658',
+  { id: 'budget-guide', cat: 'Budget Planning', title: 'A Practical Guide to Wedding Budget Planning', excerpt: 'Allocate your budget wisely and avoid surprise costs.', motif: 'dots', c1: '#F6D7B0', c2: '#E08DA8',
     intro: 'A realistic budget is the best gift you can give yourselves. Start with what you can comfortably afford, not what you wish to spend.',
     body: [['Decide your total', 'Discuss contributions from both families and your own savings. Agree on a total before you speak to a single vendor.'], ['Prioritise', 'Choose two or three things that matter most, such as food, photography or the venue, and allocate more there. Be flexible elsewhere.'], ['Add a buffer', 'Keep around ten percent aside for unexpected expenses like extra guests, alterations or transport.'], ['Track everything', 'Use a simple spreadsheet to record quotes, deposits and balances. Review it monthly.']] },
-  { id: 'door-gifts', cat: 'Wedding Gifts', title: 'Wedding Door Gift Ideas Your Guests Will Love', excerpt: 'Thoughtful, useful and memorable door gift ideas.', motif: 'floral', c1: '#EED6D3', c2: '#B0707A',
+  { id: 'door-gifts', cat: 'Wedding Gifts', title: 'Wedding Door Gift Ideas Your Guests Will Love', excerpt: 'Thoughtful, useful and memorable door gift ideas.', motif: 'floral', c1: '#FBE3EC', c2: '#F0A3BF',
     intro: 'A good door gift is useful, memorable and reflects who you are as a couple.',
     body: [['Edible favours', 'Cookies, kuih, honey or local sweets are always popular. Check packaging and shelf life, and consider allergy labels.'], ['Useful keepsakes', 'Think reusable tote bags, scented candles, mini plants or tumblers that guests will actually use.'], ['Personal touches', 'A handwritten thank-you card or a small custom tag makes even a simple gift feel special.']] },
-  { id: 'choose-venue', cat: 'Venue Ideas', title: 'How to Choose the Right Wedding Venue', excerpt: 'Questions to ask before you book your venue.', motif: 'arch', c1: '#F3E7DE', c2: '#D4A5A8',
+  { id: 'choose-venue', cat: 'Venue Ideas', title: 'How to Choose the Right Wedding Venue', excerpt: 'Questions to ask before you book your venue.', motif: 'arch', c1: '#EFE9FF', c2: '#B9A8F5',
     intro: 'Your venue sets the tone for the whole celebration, so it deserves careful thought.',
     body: [['Capacity and layout', 'Choose a space that fits your guest count comfortably, with room for the pelamin, buffet and flow of guests.'], ['Location and parking', 'Consider travel for elderly relatives and out-of-town guests. Ask about parking and nearby accommodation.'], ['Ask the right questions', 'Clarify what is included, such as tables, sound and decor, along with overtime fees, vendor restrictions and cancellation policy.']] },
-  { id: 'attire-trends', cat: 'Wedding Attire', title: 'Baju Pengantin: Choosing Attire You Will Love', excerpt: 'From songket to modern kebaya, find your look.', motif: 'diamond', c1: '#9C3D52', c2: '#4E1626',
+  { id: 'attire-trends', cat: 'Wedding Attire', title: 'Bridal Attire: Choosing an Outfit You Will Love', excerpt: 'From songket to modern kebaya, find your look.', motif: 'diamond', c1: '#4B3B78', c2: '#1A1528',
     intro: 'Your attire should feel like you, comfortable enough to enjoy the day and beautiful enough to treasure.',
     body: [['Start with comfort', 'Fabric, fit and breathability matter more than you expect, especially in Malaysian weather.'], ['Mix tradition and modern', 'Songket, lace and satin can be combined for a look that honours heritage while feeling current.'], ['Book fittings early', 'Allow time for at least two fittings and alterations, and keep a spare outfit option for the sanding.']] },
-  { id: 'pelamin-ideas', cat: 'Decoration', title: 'Pelamin and Decoration Ideas for a Modern Wedding', excerpt: 'Minimal, floral and heritage styles to inspire your setup.', motif: 'floral', c1: '#FBF6EE', c2: '#D9C3A0',
+  { id: 'pelamin-ideas', cat: 'Decoration', title: 'Pelamin and Decoration Ideas for a Modern Wedding', excerpt: 'Minimal, floral and heritage styles to inspire your setup.', motif: 'floral', c1: '#F7D9E6', c2: '#B89BEA',
     intro: 'Decoration is where your story becomes visible. Pick a palette and let it guide every choice.',
     body: [['Choose a palette', 'Soft sage, ivory and gold work beautifully together and photograph well in most venues.'], ['Focus the budget', 'Invest in a striking pelamin and entrance, and keep tables simple.'], ['Mix real and faux', 'Combine fresh flowers with high-quality faux arrangements for beauty that lasts the day.']] },
-  { id: 'wedding-tips', cat: 'Wedding Tips', title: 'Ten Tips for a Calm and Happy Wedding Day', excerpt: 'Small habits that make the day feel effortless.', motif: 'dots', c1: '#8E2F45', c2: '#E3CDA8',
+  { id: 'wedding-tips', cat: 'Wedding Tips', title: 'Ten Tips for a Calm and Happy Wedding Day', excerpt: 'Small habits that make the day feel effortless.', motif: 'dots', c1: '#E8C78F', c2: '#F08DB0',
     intro: 'The best weddings are not the most expensive. They are the ones where the couple is relaxed and present.',
     body: [['Delegate early', 'Assign family and friends specific jobs so you are free to enjoy your day.'], ['Share a timeline', 'Give every vendor the same schedule and a point of contact other than you.'], ['Eat and rest', 'Have a proper meal and keep water nearby. Take a few quiet minutes together before the crowds arrive.']] }
 ];

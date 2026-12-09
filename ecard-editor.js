@@ -12,7 +12,7 @@
     if (inv) tpl = ecardGetTemplate(inv.templateId, inv.templateVersion);
     else {
       tpl = ecardCatalogue().filter(function (t) { return t.id === q.get('t'); })[0] || ecardCatalogue()[0];
-      var lang = tpl.collection === 'islamic' ? 'ms' : 'en';
+      var lang = 'en';
       inv = { slug: '', templateId: tpl.id, templateVersion: tpl.version, lang: lang, published: false,
         data: Object.assign(ecardDefaults(lang), { shortBride: 'Hawa', shortGroom: 'Adam' }), photos: [], music: ECARD_DEFAULT_MUSIC,
         gift: { enabled: false, qrs: [{ label: '', account: '', img: '' }, { label: '', account: '', img: '' }, { label: '', account: '', img: '' }] }, rsvps: [], wishes: [] };
@@ -20,9 +20,7 @@
     var islamic = tpl.collection === 'islamic', unlocked = false;
     try { unlocked = sessionStorage.getItem('theido_gift') === '1'; } catch (e) {}
     $('#tpl-name').textContent = tpl.name + ' (' + ECARD_COLLECTIONS.filter(function (c) { return c.id === tpl.collection; })[0].name + ', version ' + tpl.version + ')';
-    $('#lang-box').style.display = islamic ? '' : 'none';
-    $('#hijri-box').style.display = islamic ? '' : 'none';
-    if (!islamic) inv.lang = 'en';
+        $('#hijri-box').style.display = islamic ? '' : 'none';
 
     /* ---- fill the form ---- */
     function fillTypes() {

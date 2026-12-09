@@ -204,3 +204,11 @@ The theme lives in one block at the end of `style.css` (search for "THEME: CHAMP
 # Burgundy & Champagne theme (added 9 Dec)
 
 This version replaces the taupe with deep burgundy #6E1F33, a darker wine #2A0F18 for the footer, dashboard sidebar and call-to-action, champagne gold #C5A77D for details, and a soft blush tint in the hero and section backgrounds. Extra touches are a thin burgundy and gold line above the menu, gold gradient text in the hero, and burgundy gradient buttons. The settings are in the "THEME: BURGUNDY & CHAMPAGNE" block at the end of `style.css`. The logo, banner video and e-card designs are unchanged.
+
+# Aurora theme and language update (added 9 Dec)
+
+This replaces the Burgundy & Champagne look. Midnight sections (hero, vendor categories, page headers, call-to-action, footer, dashboard sidebar) have soft moving aurora light and a faint grid. Light pearl sections use white rounded cards. The signature accent is a champagne > rose > lilac gradient on buttons, highlights and lines. Headings use Sora, body text uses Manrope, and one italic word per heading uses Cormorant Garamond. The theme is the "THEME: AURORA" block at the end of `style.css`.
+
+Not changed: the THEIDO wordmark, the banner video, the logo image and the invitation and e-card designs.
+
+Language: the website is in English, including the sample invitations and dashboard sample data. Malay wedding terms such as akad nikah, sanding and pelamin are kept as normal Malaysian wedding words. Both invitation editors now have a "Card language" option (English or Bahasa Melayu, English by default). It changes the card's labels, the event type list and the sample wording. The e-card preview on the Invitations page also has English and Bahasa Melayu buttons for every design.

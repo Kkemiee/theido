@@ -129,7 +129,7 @@
   function render(keep) {
     var inv = state.invite, tpl = ecardGetTemplate(inv.templateId, inv.templateVersion);
     if (!tpl) { root.innerHTML = '<div class="ec-missing"><h2>This design is no longer available</h2></div>'; return; }
-    var lang = (tpl.collection === 'islamic' && inv.lang === 'ms') ? 'ms' : 'en', t = L[lang], d = inv.data;
+    var lang = inv.lang === 'ms' ? 'ms' : 'en', t = L[lang], d = inv.data;
     var th = tpl.theme, set = function (k, v) { root.style.setProperty(k, v); };
     set('--ec-bg', th.bg); set('--ec-ink', th.ink); set('--ec-muted', th.muted); set('--ec-accent', th.accent); set('--ec-deep', th.accentDeep); set('--ec-on', th.onAccent);
     set('--ec-panel', th.panel); set('--ec-bar', th.bar); set('--ec-barink', th.barInk); set('--ec-hero', th.hero); set('--ec-cover', th.cover); set('--ec-cover2', th.coverEdge);
@@ -188,7 +188,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) { wasPlaying = !audio.paused; audio.pause(); } else if (wasPlaying && state.opened) audio.play().catch(function () {}); });
 
   /* ---------- opening and replay ---------- */
-  function curLang() { var inv = state.invite, tpl = ecardGetTemplate(inv.templateId, inv.templateVersion); return tpl && tpl.collection === 'islamic' && inv.lang === 'ms' ? 'ms' : 'en'; }
+  function curLang() { var inv = state.invite, tpl = ecardGetTemplate(inv.templateId, inv.templateVersion); return inv.lang === 'ms' ? 'ms' : 'en'; }
   function open() {
     if (state.opened) return; state.opened = true;
     root.classList.add('ec-opening', 'ec-open');
@@ -267,7 +267,7 @@
     root = $('#ec-app'); var q = new URLSearchParams(location.search);
     state.preview = q.get('preview') === '1'; state.sample = state.preview && q.get('sample') === '1';
     var inv = null;
-    if (state.preview) inv = sampleInvite(q.get('t') || ECARD_TEMPLATES[0].id, q.get('lang') === 'en' ? 'en' : 'ms');
+    if (state.preview) inv = sampleInvite(q.get('t') || ECARD_TEMPLATES[0].id, q.get('lang') === 'ms' ? 'ms' : 'en');
     else { inv = ECardStore.get(q.get('i') || ''); if (inv && inv.published === false && q.get('draft') !== '1') inv = null; }
     if (!inv) { root.innerHTML = '<div class="ec-missing"><h2>Invitation not found</h2><p>This link may be wrong, or the invitation has not been published.<br>(Demo note: invitations are stored in this browser only.)</p><a href="index.html">THEIDO home</a></div>'; return; }
     state.invite = inv; root.addEventListener('click', onClick);

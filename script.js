@@ -116,21 +116,39 @@
   }
 
   /* ---------- renderers ---------- */
+  var INV_L = {
+    en: { kicker: 'Wedding Invitation', bride: 'Bride', groom: 'Groom', tbc: 'Date to be confirmed', venue: 'Venue', map: 'View Map', rsvp: 'Kindly RSVP by ', rsvpTbc: 'RSVP details to follow', gift: 'Send a Gift', locale: 'en-MY' },
+    ms: { kicker: 'Jemputan Perkahwinan', bride: 'Pengantin Perempuan', groom: 'Pengantin Lelaki', tbc: 'Tarikh akan dimaklumkan', venue: 'Tempat', map: 'Lihat Peta', rsvp: 'Sila sahkan kehadiran sebelum ', rsvpTbc: 'Butiran RSVP akan dimaklumkan', gift: 'Hantar Hadiah', locale: 'ms-MY' }
+  };
+  var INV_TYPES = {
+    en: ['Wedding Reception', 'Akad Nikah', 'Akad Nikah & Reception', 'Sanding Ceremony', 'Engagement Ceremony', 'Thanksgiving Ceremony'],
+    ms: ['Majlis Resepsi', 'Akad Nikah', 'Akad Nikah & Resepsi', 'Majlis Sanding', 'Majlis Pertunangan', 'Majlis Kesyukuran']
+  };
+  var INV_MSG = {
+    en: 'With heartfelt gratitude, we warmly invite you to celebrate the wedding of our beloved children.',
+    ms: 'Dengan penuh kesyukuran, kami menjemput Dato\' / Datin / Tuan / Puan / Encik / Cik ke majlis perkahwinan anakanda kami.'
+  };
+  function invDate(iso, L) {
+    if (!iso) return '';
+    var x = new Date(iso + 'T00:00:00'); if (isNaN(x)) return iso;
+    return x.toLocaleDateString(L.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
   function renderInvitation(t, d) {
+    var L = INV_L[d.lang === 'ms' ? 'ms' : 'en'];
     var style = '--inv-bg:' + t.bg + ';--inv-ink:' + t.ink + ';--inv-accent:' + t.ac + ';';
     if (t.motif) style += 'background-image:' + bg(t.motif, t.m1, t.m2, t.ac) + ';';
-    var names = '<span>' + esc(d.bride || 'Bride') + '</span><i>&amp;</i><span>' + esc(d.groom || 'Groom') + '</span>';
+    var names = '<span>' + esc(d.bride || L.bride) + '</span><i>&amp;</i><span>' + esc(d.groom || L.groom) + '</span>';
     return '<div class="inv ' + t.cls + '" style="' + style + '"><div class="inv-inner">' +
-      '<div class="inv-kicker">' + esc(d.type || 'Wedding Invitation') + '</div>' +
+      '<div class="inv-kicker">' + esc(d.type || L.kicker) + '</div>' +
       (d.photo ? '<img class="inv-photo" src="' + d.photo + '" alt="Couple photo">' : '') +
       (d.parents ? '<div class="inv-parents">' + esc(d.parents) + '</div>' : '') +
       '<h2 class="inv-names">' + names + '</h2>' +
       (d.message ? '<div class="inv-msg">' + esc(d.message) + '</div>' : '') +
-      '<div class="inv-date">' + esc(fmtDate(d.date) || 'Date to be confirmed') + (d.time ? '<br><small style="font-size:.65em;font-weight:400">' + esc(d.time) + '</small>' : '') + '</div>' +
-      '<div class="inv-venue"><b>' + esc(d.venue || 'Venue') + '</b>' + esc(d.address || '') + '</div>' +
-      (d.map ? '<a class="inv-map" href="' + esc(d.map) + '" target="_blank" rel="noopener">View Map</a>' : '') +
-      '<div class="inv-rsvp">' + (d.rsvp ? 'Kindly RSVP by ' + esc(fmtDate(d.rsvp)) : 'RSVP details to follow') + (d.phone ? '<br>' + esc(d.phone) : '') + '</div>' +
-      (d.gift ? '<button type="button" class="inv-gift">Send a Gift</button>' : '') +
+      '<div class="inv-date">' + esc(invDate(d.date, L) || L.tbc) + (d.time ? '<br><small style="font-size:.65em;font-weight:400">' + esc(d.time) + '</small>' : '') + '</div>' +
+      '<div class="inv-venue"><b>' + esc(d.venue || L.venue) + '</b>' + esc(d.address || '') + '</div>' +
+      (d.map ? '<a class="inv-map" href="' + esc(d.map) + '" target="_blank" rel="noopener">' + L.map + '</a>' : '') +
+      '<div class="inv-rsvp">' + (d.rsvp ? L.rsvp + esc(invDate(d.rsvp, L)) : L.rsvpTbc) + (d.phone ? '<br>' + esc(d.phone) : '') + '</div>' +
+      (d.gift ? '<button type="button" class="inv-gift">' + L.gift + '</button>' : '') +
       '</div></div>';
   }
   function templateCard(t) {
@@ -224,12 +242,12 @@
   var pages = {};
 
   pages.home = function () {
-    $('#hero-visual').style.backgroundImage = bg('arch', '#D9C3A0', '#6E1F33', '#FFF8EE');
+    $('#hero-visual').style.backgroundImage = bg('arch', '#3B2F63', '#E08DB0', '#FFF4FA');
     $('#hero-inv1').innerHTML = renderInvitation(getTemplate('classic'), SAMPLE_INV);
     $('#hero-inv2').innerHTML = renderInvitation(getTemplate('modern'), SAMPLE_INV);
-    $('#feat-1').style.backgroundImage = bg('floral', '#FBF6EE', '#EBDDC8', '#8E2F45');
-    $('#feat-2').style.backgroundImage = bg('arch', '#F1E6D6', '#CDB89A', '#FFFFFF');
-    $('#feat-3').style.backgroundImage = bg('dots', '#8E2F45', '#E3CDA8', '#FFF8EE');
+    $('#feat-1').style.backgroundImage = bg('floral', '#F8F3FF', '#E9DDFB', '#9B8CFF');
+    $('#feat-2').style.backgroundImage = bg('arch', '#FDF1F5', '#F2C4D5', '#FFFFFF');
+    $('#feat-3').style.backgroundImage = bg('dots', '#9B8CFF', '#F0A3BF', '#FFFFFF');
     $('#home-templates').innerHTML = TEMPLATES.map(templateCard).join('');
     bindPreview($('#home-templates'));
     $('#home-cats').innerHTML = VENDOR_CATS.map(function (c) {
@@ -277,9 +295,20 @@
     var qrs = []; for (var n = 0; n < MONEY_GIFT.minSlots; n++) qrs.push({ label: '', account: '', img: '' });
     $('#tpl-name').textContent = t.name + ' (' + t.style + ')';
     var defaults = { bride: SAMPLE_INV.bride, groom: SAMPLE_INV.groom, parents: SAMPLE_INV.parents, type: SAMPLE_INV.type, date: SAMPLE_INV.date, time: SAMPLE_INV.time, venue: SAMPLE_INV.venue, address: SAMPLE_INV.address, map: '', message: SAMPLE_INV.message, rsvp: SAMPLE_INV.rsvp, phone: SAMPLE_INV.phone };
+    function fillTypes(lang, cur) {
+      var list = INV_TYPES[lang].slice(); if (cur && list.indexOf(cur) < 0) list.unshift(cur);
+      form.elements.type.innerHTML = list.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
+    }
+    fillTypes('en', defaults.type);
     Object.keys(defaults).forEach(function (k) { if (form.elements[k]) form.elements[k].value = defaults[k]; });
+    form.elements.lang.addEventListener('change', function () {
+      var nw = form.elements.lang.value, old = nw === 'ms' ? 'en' : 'ms', ti = INV_TYPES[old].indexOf(form.elements.type.value);
+      fillTypes(nw, ti >= 0 ? INV_TYPES[nw][ti] : form.elements.type.value);
+      if (form.elements.message.value === INV_MSG[old]) form.elements.message.value = INV_MSG[nw];
+      draw(); toast(nw === 'ms' ? 'Kad kini dalam Bahasa Melayu.' : 'The card is now in English.');
+    });
     function filled() { return qrs.filter(function (q) { return q.img; }); }
-    function data() { var d = {}; Object.keys(defaults).forEach(function (k) { d[k] = form.elements[k].value; }); d.photo = photo; d.gift = unlocked && filled().length > 0; return d; }
+    function data() { var d = {}; Object.keys(defaults).forEach(function (k) { d[k] = form.elements[k].value; }); d.lang = form.elements.lang.value; d.photo = photo; d.gift = unlocked && filled().length > 0; return d; }
     function draw() { window.THEIDO_GIFT = { qrs: unlocked ? filled() : [] }; prev.innerHTML = renderInvitation(t, data()); }
     function renderGift() {
       $('#gift-locked').style.display = unlocked ? 'none' : 'block';
@@ -507,7 +536,7 @@
 
   pages.auth = function () {
     var mode = document.body.getAttribute('data-mode');
-    $('#auth-art').style.backgroundImage = bg('arch', '#6E1F33', '#2A0F18', '#E3CDA8');
+    $('#auth-art').style.backgroundImage = bg('arch', '#2A2340', '#0D0B14', '#C9B8FF');
     $('#auth-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target;

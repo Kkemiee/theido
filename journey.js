@@ -259,7 +259,7 @@
             <div class="stat"><b>${w.guests.length}</b><span>Guest entries</span></div><div class="stat"><b>${gs.invited}</b><span>Invitations sent</span></div>
             <div class="stat"><b>${gs.attending}</b><span>Confirmed attending (pax)</span></div><div class="stat"><b>${gs.declined}</b><span>Not attending (pax)</span></div>
             <div class="stat"><b>${gs.pending}</b><span>Awaiting reply (pax)</span></div><div class="stat"><b>${gs.expected}</b><span>Expected attendance</span></div></div>
-          <div class="box sync-box"><div><b>Linked invitation:</b> Majlis Resepsi – Shah Alam (Classic Ivory) · RSVP deadline ${dshort(w.rsvpDeadline)}<br><small class="meta">${w.rsvpSyncedAt ? 'Last synced ' + ago(w.rsvpSyncedAt) : 'Not synced yet'}. Matching names are updated, not duplicated.</small></div><button class="btn btn-sm btn-primary" id="g-sync">Sync RSVPs</button></div>
+          <div class="box sync-box"><div><b>Linked invitation:</b> Wedding Reception – Shah Alam (Classic Ivory) · RSVP deadline ${dshort(w.rsvpDeadline)}<br><small class="meta">${w.rsvpSyncedAt ? 'Last synced ' + ago(w.rsvpSyncedAt) : 'Not synced yet'}. Matching names are updated, not duplicated.</small></div><button class="btn btn-sm btn-primary" id="g-sync">Sync RSVPs</button></div>
           <div class="toolbar"><div class="chips">${['', 'Family', 'Friends', 'Colleagues', 'Other', 'Attending', 'Not attending', 'Pending'].map((f) => `<button class="chip${gFilter === f ? ' on' : ''}" data-gf="${f}">${f || 'All'}</button>`).join('')}</div><button class="btn btn-sm btn-primary" id="g-add">+ Add Guest</button></div>
           <div class="box"><div class="tbl-wrap"><table><thead><tr><th>Guest</th><th>Group</th><th>Pax</th><th>Invited</th><th>RSVP</th><th>Notes</th><th></th></tr></thead><tbody>${list.map((g) => `<tr><td><b>${esc(g.name)}</b>${g.source === 'invitation' ? '<br><small class="meta">from invitation RSVP</small>' : ''}</td><td>${esc(g.group)}</td><td>${g.pax}</td><td><input type="checkbox" data-ginv="${g.id}"${g.invited ? ' checked' : ''} aria-label="Invited"></td><td><select data-grsvp="${g.id}" aria-label="RSVP">${['Pending', 'Attending', 'Not attending'].map((s) => `<option${g.rsvp === s ? ' selected' : ''}>${s}</option>`).join('')}</select></td><td class="ell">${esc(g.notes)}</td><td><button class="btn btn-sm" data-ged="${g.id}">Edit</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No guests here.</td></tr>'}</tbody></table></div></div>`;
         $$('[data-gf]', root).forEach((b) => b.addEventListener('click', () => { gFilter = b.getAttribute('data-gf'); R['p-guest'](); }));
@@ -409,7 +409,7 @@
 
     /* ---------- setup wizard ---------- */
     function wizard(root) {
-      const w = W(); let step = w._wizStep || 1; const draft = w._draft = w._draft || { events: [{ name: 'Majlis Resepsi', type: 'Reception', date: '', location: '', state: '', district: '', guests: '', budget: '' }] };
+      const w = W(); let step = w._wizStep || 1; const draft = w._draft = w._draft || { events: [{ name: 'Wedding Reception', type: 'Reception', date: '', location: '', state: '', district: '', guests: '', budget: '' }] };
       const steps = ['Couple', 'Wedding events', 'Budget'];
       const head = `<div class="wiz-head"><span class="eyebrow">My Wedding Journey setup</span><h2>Let's plan your wedding together</h2><ol class="wiz-steps">${steps.map((s, i) => `<li class="${i + 1 === step ? 'cur' : i + 1 < step ? 'done' : ''}">${i + 1}. ${s}</li>`).join('')}</ol></div>`;
       let body = '';

@@ -376,7 +376,7 @@
     wd.partner = { email: 'hakim@example.com', status: 'Joined' };
     wd.events = [
       { id: 'EV1', name: 'Akad Nikah', type: 'Nikah', date: '2027-03-19', location: 'Masjid Shah Alam', state: 'Selangor', district: 'Shah Alam', guests: 80, budget: 8000 },
-      { id: 'EV2', name: 'Majlis Resepsi', type: 'Reception', date: '2027-03-20', location: 'Dewan Seroja, Shah Alam', state: 'Selangor', district: 'Shah Alam', guests: 600, budget: 52000 },
+      { id: 'EV2', name: 'Wedding Reception', type: 'Reception', date: '2027-03-20', location: 'Dewan Seroja, Shah Alam', state: 'Selangor', district: 'Shah Alam', guests: 600, budget: 52000 },
       { id: 'EV3', name: 'Family Reception (groom side)', type: 'Reception', date: '2027-04-10', location: 'Kuantan', state: 'Pahang', district: 'Kuantan', guests: 300, budget: 15000 }
     ];
     wd.cats.forEach(function (c) { var s = BUDGET_CATS.filter(function (x) { return x[0] === c.name; })[0]; c.alloc = Math.round(wd.total * s[1] / 100); });
