@@ -75,6 +75,8 @@ var STATES = {
 
 /* ---------- Invitation templates ---------- */
 var TEMPLATES = [
+  { id: 'batik-kain', name: 'Batik Kain', style: 'Batik', desc: 'Cream batik cloth with bunga raya blooms and pucuk rebung borders.', cls: 'inv--batik-kain', bg: '#F6EEDF', ink: '#1B2D55', ac: '#C0392B', motif: null, deco: '<i class="bi bi-pat"></i><i class="bi bi-top"></i><i class="bi bi-bot"></i><i class="bi bi-sp bi-sp1"></i><i class="bi bi-sp bi-sp2"></i>' },
+  { id: 'batik-nila', name: 'Batik Nila', style: 'Batik', desc: 'Deep indigo batik with a gold pucuk rebung border and red hibiscus.', cls: 'inv--batik-nila', bg: '#1B2D55', ink: '#F6EEDF', ac: '#E3A72F', motif: null, deco: '<i class="bi bi-pat"></i><i class="bi bi-top"></i><i class="bi bi-bot"></i><i class="bi bi-sp bi-sp1"></i><i class="bi bi-sp bi-sp2"></i>' },
   { id: 'minimalist', name: 'Simple Sage', style: 'Minimalist', desc: 'Clean lines, generous space and a calm sage accent.', cls: 'inv--minimalist', bg: '#FFFFFF', ink: '#30312E', ac: '#879785', motif: null },
   { id: 'modern', name: 'Noir Gold', style: 'Modern Elegant', desc: 'Charcoal backdrop with refined soft-gold details.', cls: 'inv--modern', bg: '#30312E', ink: '#F8F6F0', ac: '#BFA779', motif: 'lines', m1: '#30312E', m2: '#3b3c38' },
   { id: 'malay', name: 'Songket Heritage', style: 'Traditional Malay', desc: 'Songket-inspired diamond motifs for a heritage feel.', cls: 'inv--malay', bg: '#E8E1D6', ink: '#3b2f17', ac: '#A38B5C', motif: 'diamond', m1: '#efe6d3', m2: '#e0d3b8' },

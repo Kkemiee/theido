@@ -30,6 +30,9 @@
     document.body.appendChild(sw);
     sw.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
+      var small = matchMedia('(max-width: 600px)').matches;
+      if (small && !sw.classList.contains('open')) { sw.classList.add('open'); return; }
+      sw.classList.remove('open');
       var id = b.getAttribute('data-kw');
       if (id === 'nila') root.removeAttribute('data-kw'); else root.setAttribute('data-kw', id);
       try { localStorage.setItem('theido_kw', id); } catch (er) {}

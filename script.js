@@ -138,7 +138,7 @@
     var style = '--inv-bg:' + t.bg + ';--inv-ink:' + t.ink + ';--inv-accent:' + t.ac + ';';
     if (t.motif) style += 'background-image:' + bg(t.motif, t.m1, t.m2, t.ac) + ';';
     var names = '<span>' + esc(d.bride || L.bride) + '</span><i>&amp;</i><span>' + esc(d.groom || L.groom) + '</span>';
-    return '<div class="inv ' + t.cls + '" style="' + style + '"><div class="inv-inner">' +
+    return '<div class="inv ' + t.cls + '" style="' + style + '">' + (t.deco || '') + '<div class="inv-inner">' +
       '<div class="inv-kicker">' + esc(d.type || L.kicker) + '</div>' +
       (d.photo ? '<img class="inv-photo" src="' + d.photo + '" alt="Couple photo">' : '') +
       (d.parents ? '<div class="inv-parents">' + esc(d.parents) + '</div>' : '') +
@@ -243,8 +243,8 @@
 
   pages.home = function () {
     $('#hero-visual').style.backgroundImage = bg('arch', '#3B2F63', '#E08DB0', '#FFF4FA');
-    $('#hero-inv1').innerHTML = renderInvitation(getTemplate('classic'), SAMPLE_INV);
-    $('#hero-inv2').innerHTML = renderInvitation(getTemplate('modern'), SAMPLE_INV);
+    $('#hero-inv1').innerHTML = renderInvitation(getTemplate('batik-kain'), SAMPLE_INV);
+    $('#hero-inv2').innerHTML = renderInvitation(getTemplate('batik-nila'), SAMPLE_INV);
     $('#feat-1').style.backgroundImage = bg('floral', '#F8F3FF', '#E9DDFB', '#9B8CFF');
     $('#feat-2').style.backgroundImage = bg('arch', '#FDF1F5', '#F2C4D5', '#FFFFFF');
     $('#feat-3').style.backgroundImage = bg('dots', '#9B8CFF', '#F0A3BF', '#FFFFFF');
