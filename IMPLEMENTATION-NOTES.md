@@ -212,3 +212,21 @@ This replaces the Burgundy & Champagne look. Midnight sections (hero, vendor cat
 Not changed: the THEIDO wordmark, the banner video, the logo image and the invitation and e-card designs.
 
 Language: the website is in English, including the sample invitations and dashboard sample data. Malay wedding terms such as akad nikah, sanding and pelamin are kept as normal Malaysian wedding words. Both invitation editors now have a "Card language" option (English or Bahasa Melayu, English by default). It changes the card's labels, the event type list and the sample wording. The e-card preview on the Invitations page also has English and Bahasa Melayu buttons for every design.
+
+# Batik theme (added 9 Dec)
+
+This replaces the Aurora look. It is built on batik colours and hand-drawn batik motifs (bunga raya, kawung, awan larat, pucuk rebung and parang), all drawn as SVG in `style.css` so they can change colour.
+
+Colourways: Nila (indigo, default), Soga (brown), Pucuk (green) and Ungu (plum). Visitors switch with the "Batik" swatches at the bottom-left. The choice is saved in the browser and the whole site fades to the new colours.
+
+Movement and effects (all in `batik.js`, loaded on every page except the e-card viewer):
+- a rotating batik medallion in the hero and in the vendor call-to-action, with petals that slowly change colour
+- a gold batik spotlight that follows the mouse in the hero and page headers (it drifts on its own on phones)
+- two scrolling word bands under the hero
+- cards that tilt toward the mouse, batik prints that zoom on hover, buttons that pull toward the mouse
+- sections and cards that slide in as you scroll, a scroll progress line at the top
+- a cursor ring and a small burst of batik flowers on each click (computers only)
+- a drag-to-scroll strip of invitation designs on the homepage
+
+Everything turns off for visitors who choose "reduce motion" in their phone or computer settings.
+Fonts: Fraunces for headings, Plus Jakarta Sans for text. The THEIDO wordmark, banner video, logo image and invitation designs are unchanged.
