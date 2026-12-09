@@ -651,6 +651,8 @@ tr.replaced td{opacity:.55}
    ===================================================================== */
 .brand-banner{position:relative;background:#F5E3DD;line-height:0}
 .brand-banner video{display:block;width:100%;max-width:1280px;margin:0 auto;aspect-ratio:16/9;max-height:72vh;object-fit:contain;background:#F5E3DD}
-.bn-replay{position:absolute;right:3%;bottom:1rem;line-height:1.4;background:rgba(255,255,255,.8);border:1px solid rgba(58,31,43,.15);border-radius:999px;padding:.35rem .9rem;font-size:.78rem;color:#3A1F2B}
-.bn-replay:hover{background:#fff}
-@media(max-width:600px){.bn-replay{bottom:.5rem;right:.6rem;padding:.25rem .7rem}}
+.bn-sound{position:absolute;right:3%;bottom:1rem;width:44px;height:44px;border-radius:50%;line-height:1;font-size:1.15rem;background:rgba(255,255,255,.85);border:1px solid rgba(58,31,43,.15);box-shadow:0 4px 14px rgba(58,31,43,.12);display:grid;place-items:center}
+.bn-sound:hover{background:#fff}
+.bn-credit{position:absolute;left:3%;bottom:.7rem;margin:0;line-height:1.4;font-size:.68rem;color:rgba(58,31,43,.6);max-width:60%}
+.bn-credit a{text-decoration:underline}
+@media(max-width:600px){.bn-sound{width:38px;height:38px;top:.6rem;bottom:auto;right:.6rem;font-size:1rem}.bn-credit{position:static;max-width:none;padding:.4rem .8rem .5rem;font-size:.62rem;text-align:center;background:#F5E3DD}}

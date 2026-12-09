@@ -14,8 +14,10 @@
 <main>
 
 <section class="brand-banner" aria-label="THEIDO">
-  <video id="bn-video" src="assets/theido-banner.mp4" poster="assets/theido-banner-poster.jpg" muted playsinline preload="auto" aria-label="THEIDO: Do you want to marry me? Yes, I do!"></video>
-  <button class="bn-replay" id="bn-replay" type="button" hidden>&#8635; Replay</button>
+  <video id="bn-video" src="assets/theido-banner.mp4" poster="assets/theido-banner-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="THEIDO: Do you want to marry me? Yes, I do!"></video>
+  <audio id="bn-music" src="music/aylex-married-life.mp3" loop preload="auto"></audio>
+  <button class="bn-sound" id="bn-sound" type="button" aria-label="Turn music off" aria-pressed="true">&#128266;</button>
+  <p class="bn-credit">Music track: Married Life by Aylex · Source: <a href="https://freetouse.com/music" target="_blank" rel="noopener">freetouse.com/music</a> · Music for Video (Free Download)</p>
 </section>
 
 <section class="hero">
@@ -131,13 +133,31 @@
 <script src="trial-codes.js"></script>
 <script src="script.js"></script>
 <script>
-/* Homepage banner: plays the original THEIDO video once, then stays on the final logo frame. */
+/* Homepage banner: the original THEIDO video loops on its own (muted, as browsers require).
+   Music starts on the visitor's first tap, click or key press, because browsers block sound
+   until the visitor interacts. The speaker button turns music off and on. */
 (function () {
-  var v = document.getElementById('bn-video'), r = document.getElementById('bn-replay'); if (!v) return;
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!still) { var p = v.play(); if (p && p.catch) p.catch(function () { r.hidden = false; }); } else r.hidden = false;
-  v.addEventListener('ended', function () { r.hidden = false; });
-  r.addEventListener('click', function () { r.hidden = true; v.currentTime = 0; v.play(); });
+  var v = document.getElementById('bn-video'), m = document.getElementById('bn-music'), btn = document.getElementById('bn-sound');
+  if (!v || !m) return;
+  var wantSound = true, inView = true;
+  m.volume = 0.5;
+  try { if (sessionStorage.getItem('theido_banner_sound') === 'off') wantSound = false; } catch (e) {}
+  function show() { btn.innerHTML = wantSound ? '&#128266;' : '&#128263;'; btn.setAttribute('aria-label', wantSound ? 'Turn music off' : 'Turn music on'); btn.setAttribute('aria-pressed', wantSound); }
+  function sync() { if (wantSound && inView && !document.hidden) { var p = m.play(); if (p && p.catch) p.catch(function () {}); } else m.pause(); }
+  var pv = v.play(); if (pv && pv.catch) pv.catch(function () {});
+  sync(); show();
+  function firstTouch(e) {
+    if (e.target === btn) return;
+    sync();
+    if (!m.paused) ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) { document.removeEventListener(t, firstTouch, true); });
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) { document.addEventListener(t, firstTouch, true); });
+  btn.addEventListener('click', function () {
+    wantSound = !wantSound; try { sessionStorage.setItem('theido_banner_sound', wantSound ? 'on' : 'off'); } catch (e) {}
+    show(); sync();
+  });
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(v);
 })();
 </script>
 </body>

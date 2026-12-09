@@ -170,7 +170,7 @@ Format is the same for every track (see `ecardCreditLines`): "Music track: TITLE
 
 ## Brand banner (homepage)
 
-The original THEIDO video is shown unchanged at the top of `index.html` (`assets/theido-banner.mp4`). It plays once, muted, and stays on the final logo frame. A Replay button appears when it ends. Visitors who turn on "reduce motion" see the logo frame (`assets/theido-banner-poster.jpg`, taken from the last frame of the video) and can press Replay.
+The original THEIDO video is shown unchanged at the top of `index.html` (`assets/theido-banner.mp4`). It plays and loops on its own, muted, because browsers only allow muted autoplay. Background music (Married Life by Aylex, credited under the banner) starts on the visitor's first tap, click or key press, because browsers block sound until the visitor interacts. A speaker button turns the music off and on, and the music pauses when the banner is scrolled out of view or the tab is hidden. To change the track, edit the `src` of `<audio id="bn-music">` in `index.html`.
 
 The original THEIDO logo (`assets/theido-logo.png`, taken from the Islamic PDF without changes) appears at the bottom of every e-card under "Direka oleh" / "Made with".
 
