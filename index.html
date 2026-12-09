@@ -135,29 +135,52 @@
 <script>
 /* Homepage banner: the original THEIDO video loops on its own (muted, as browsers require).
    Music starts on the visitor's first tap, click or key press, because browsers block sound
-   until the visitor interacts. The speaker button turns music off and on. */
+   until the visitor interacts. It keeps playing while the visitor scrolls the homepage and
+   fades out when they open another page. It pauses if they switch to another tab or app.
+   The speaker button, or the floating music button once the banner is off screen, turns it off and on. */
 (function () {
   var v = document.getElementById('bn-video'), m = document.getElementById('bn-music'), btn = document.getElementById('bn-sound');
   if (!v || !m) return;
-  var wantSound = true, inView = true;
-  m.volume = 0.5;
+  var wantSound = true, VOL = 0.5;
+  m.volume = VOL;
   try { if (sessionStorage.getItem('theido_banner_sound') === 'off') wantSound = false; } catch (e) {}
-  function show() { btn.innerHTML = wantSound ? '&#128266;' : '&#128263;'; btn.setAttribute('aria-label', wantSound ? 'Turn music off' : 'Turn music on'); btn.setAttribute('aria-pressed', wantSound); }
-  function sync() { if (wantSound && inView && !document.hidden) { var p = m.play(); if (p && p.catch) p.catch(function () {}); } else m.pause(); }
+  var fl = document.createElement('button');
+  fl.type = 'button'; fl.className = 'bn-float';
+  fl.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><b>Music</b>';
+  document.body.appendChild(fl);
+  function show() {
+    btn.innerHTML = wantSound ? '&#128266;' : '&#128263;';
+    btn.setAttribute('aria-label', wantSound ? 'Turn music off' : 'Turn music on'); btn.setAttribute('aria-pressed', wantSound);
+    fl.setAttribute('aria-label', wantSound ? 'Turn music off' : 'Turn music on'); fl.setAttribute('aria-pressed', wantSound);
+    fl.classList.toggle('off', !wantSound || m.paused);
+  }
+  function sync() { if (wantSound && !document.hidden) { var p = m.play(); if (p && p.catch) p.catch(function () {}); } else m.pause(); }
+  m.addEventListener('play', show); m.addEventListener('pause', show);
   var pv = v.play(); if (pv && pv.catch) pv.catch(function () {});
   sync(); show();
   function firstTouch(e) {
-    if (e.target === btn) return;
+    if (e.target === btn || e.target.closest && e.target.closest('.bn-float')) return;
     sync();
     if (!m.paused) ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) { document.removeEventListener(t, firstTouch, true); });
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) { document.addEventListener(t, firstTouch, true); });
-  btn.addEventListener('click', function () {
+  function toggle() {
     wantSound = !wantSound; try { sessionStorage.setItem('theido_banner_sound', wantSound ? 'on' : 'off'); } catch (e) {}
-    show(); sync();
-  });
+    m.volume = VOL; show(); sync();
+  }
+  btn.addEventListener('click', toggle); fl.addEventListener('click', toggle);
   document.addEventListener('visibilitychange', sync);
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(v);
+  /* show the floating button once the banner scrolls away */
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { fl.classList.toggle('show', !es[0].isIntersecting); }, { threshold: 0.1 }).observe(v);
+  /* fade out when the visitor opens another page */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || m.paused || a.target === '_blank') return;
+    var h = a.getAttribute('href'); if (!h || h.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(h)) return;
+    var t = setInterval(function () { m.volume = Math.max(0, m.volume - 0.08); if (m.volume <= 0.01) { clearInterval(t); m.pause(); } }, 30);
+  });
+  /* coming back with the browser Back button */
+  addEventListener('pageshow', function (e) { if (e.persisted) { m.volume = VOL; sync(); } });
 })();
 </script>
 <script src="batik.js"></script>

@@ -43,7 +43,7 @@
     var SPR = window.BATIK_SPRAY || '';
     function spray(cls) { return SPR ? '<svg class="pb-spray ' + cls + '" viewBox="0 0 200 200" aria-hidden="true">' + SPR + '</svg>' : ''; }
     var hv = document.getElementById('hero-visual');
-    if (hv) hv.insertAdjacentHTML('afterbegin', '<div class="pb-arch" aria-hidden="true"></div>' + spray('s1') + spray('s2'));
+    if (hv) hv.insertAdjacentHTML('afterbegin', '<div class="pb-arch" aria-hidden="true"></div>' + spray('s1') + spray('s2') + '<i class="pb-spk" style="--x:8%;--y:30%;--s:14px;--d:3.2s;--w:0s"></i><i class="pb-spk" style="--x:88%;--y:22%;--s:12px;--d:2.6s;--w:1.1s"></i><i class="pb-spk" style="--x:80%;--y:78%;--s:16px;--d:3.6s;--w:0.5s"></i><i class="pb-spk" style="--x:14%;--y:88%;--s:10px;--d:2.8s;--w:1.8s"></i><i class="pb-spk" style="--x:50%;--y:4%;--s:11px;--d:3s;--w:2.4s"></i><i class="pb-spk" style="--x:95%;--y:55%;--s:9px;--d:2.4s;--w:0.8s"></i>');
     var cta = document.querySelector('.cta');
     if (cta) cta.insertAdjacentHTML('afterbegin', spray('s1'));
 
