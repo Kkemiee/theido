@@ -230,3 +230,15 @@ Movement and effects (all in `batik.js`, loaded on every page except the e-card 
 
 Everything turns off for visitors who choose "reduce motion" in their phone or computer settings.
 Fonts: Fraunces for headings, Plus Jakarta Sans for text. The THEIDO wordmark, banner video, logo image and invitation designs are unchanged.
+
+# Batik invitation designs (added 9 Dec)
+
+Two new static invitation designs, Batik Kain (cream cloth, indigo pucuk rebung borders, red bunga raya) and Batik Nila (deep indigo, gold borders, red bunga raya). They are the first two templates in the list and are shown in the homepage hero. Their colours follow the batik colour the visitor picks (Nila, Soga, Pucuk or Ungu). On phones the colour switcher now shows one swatch and opens when tapped.
+
+# Pastel Batik theme (added 9 Dec)
+
+This softens the Batik theme into an exclusive pastel look. All the movement stays. Light pastel backgrounds with fine batik prints, thin champagne-gold lines and soft shadows replace the dark sections, thick black outlines and offset shadows. Headings use Cormorant Garamond and body text uses Jost.
+
+The hero now has a batik arch with a drifting bunga raya print, two bunga raya sprays that sway gently, and pastel petals that drift down the hero. The vendor call-to-action has a large bunga raya spray. The marquee bands are straight and quieter.
+
+Colourways: Blush (default), Sage, Lilac and Biru (powder blue). The batik invitation cards follow the chosen colour. The choice is saved under `theido_kw2`. The theme is the "THEME: PASTEL BATIK" block at the end of `style.css`.
