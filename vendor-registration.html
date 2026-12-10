@@ -34,9 +34,11 @@
       <div class="field"><label for="r-cat">Vendor category</label><select id="r-cat" required></select></div>
       <div class="field"><label for="r-code">Free trial invitation code (optional)</label><div style="display:flex;gap:.5rem"><input id="r-code" placeholder="THEIDO-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase"><button class="btn" type="button" id="r-apply">Apply</button></div><div class="hint" id="code-msg">Invited vendors get a free 6-month trial. Each code works once.</div></div>
       <div class="fee-line" id="fee-line"></div>
-      <div class="row2">
-        <div class="field"><label for="r-state">State</label><select id="r-state" required></select></div>
-        <div class="field"><label for="r-dist">District</label><select id="r-dist" required><option value="">Select state first</option></select></div>
+      <div class="field"><label>Areas you serve</label>
+        <div class="hint" style="margin-bottom:.6rem">Choose every state you serve. Then tick the districts in each state. You can choose more than one.</div>
+        <div class="area-states" id="r-states" role="group" aria-label="States you serve"></div>
+        <div id="r-areas"></div>
+        <div class="area-sum" id="r-area-sum" aria-live="polite"></div>
       </div>
       <div class="field"><label for="r-addr">Business address</label><textarea id="r-addr" rows="2" required></textarea></div>
       <div class="field"><label for="r-desc">Business description</label><textarea id="r-desc" rows="4" required></textarea></div>
@@ -44,7 +46,11 @@
         <div class="field"><label for="r-wa">WhatsApp number</label><input id="r-wa" type="tel"></div>
         <div class="field"><label for="r-ig">Instagram account</label><input id="r-ig" placeholder="@yourbusiness"></div>
       </div>
-      <div class="field"><label for="r-web">Website</label><input id="r-web" type="url" placeholder="https://"></div>
+      <div class="row2">
+        <div class="field"><label for="r-fb">Facebook page</label><input id="r-fb" placeholder="facebook.com/yourbusiness"></div>
+        <div class="field"><label for="r-tt">TikTok account</label><input id="r-tt" placeholder="@yourbusiness"></div>
+      </div>
+      <div class="field"><label for="r-web">Website</label><input id="r-web" type="url" placeholder="https://"><div class="hint">Your social media shows on your profile so couples can see your work. This builds trust.</div></div>
       <div class="row2">
         <div class="field"><label for="r-logo">Business logo</label><input id="r-logo" type="file" accept="image/*"><div class="hint">PNG or JPG, square works best.</div></div>
         <div class="field"><label for="r-cover">Cover image</label><input id="r-cover" type="file" accept="image/*"><div class="hint">Wide image, at least 1200px.</div></div>

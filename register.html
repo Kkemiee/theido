@@ -18,8 +18,7 @@
       <h2 style="font-size:2rem;margin-bottom:.4rem">Create Your Account</h2>
       <p style="margin-bottom:1.4rem">Demo only. No account is created and no password is stored.</p>
       <form id="auth-form">
-        <div class="field"><label>I am registering as</label>
-          <div class="roles"><label><input type="radio" name="role" value="couple" checked><span><i class="ri">&#9829;</i>Couple<small>Plan your wedding</small></span></label><label><input type="radio" name="role" value="vendor"><span><i class="ri">&#9733;</i>Wedding Vendor<small>List your business</small></span></label></div></div>
+        <input type="hidden" name="role" value="couple">
         <div class="alert" id="vendor-note" hidden>Step 1: create your vendor account. Your email is your username and is used to recover your account. Step 2: add your business details.</div>
         <div class="field"><label for="name">Full name</label><input id="name" name="name" required></div>
         <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
@@ -28,7 +27,7 @@
         <div class="field"><label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" minlength="6" required></div>
         <button class="btn btn-primary btn-block" type="submit">Create Account</button>
       </form>
-      <p class="hint center" style="margin-top:.6rem">Admin accounts are created by the THEIDO team.</p>
+      <p class="hint center" style="margin-top:.6rem">Wedding vendor? <a href="vendor-registration.html" style="color:var(--gold-t);font-weight:600">Join as a vendor</a></p>
       <p class="hint center" style="margin-top:.4rem">Already registered? <a href="login.html" style="color:var(--sage-d);font-weight:600">Log in</a></p>
     </div>
   </div>

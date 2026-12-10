@@ -98,7 +98,8 @@
         Object.keys(STATES).map(function (st) { return '<a role="menuitem" href="vendors.html?state=' + encodeURIComponent(st) + '">' + esc(st) + '</a>'; }).join('') + '</div></li>' : '';
       h.innerHTML = '<div class="container nav"><a class="logo logo-img" href="index.html" aria-label="THEIDO home"><img src="assets/theido-wordmark.png" alt="THEIDO" width="502" height="222"></a>' +
         '<button class="hamburger" aria-label="Menu" aria-expanded="false"><span></span></button>' +
-        '<ul class="nav-links">' + links.map(function (l, i) { return '<li><a href="' + l[0] + '"' + (nav === l[2] ? ' class="active"' : '') + '>' + l[1] + '</a></li>' + (i === 2 ? statesDD : ''); }).join('') +
+        '<ul class="nav-links">' + links.map(function (l) { return '<li><a href="' + l[0] + '"' + (nav === l[2] ? ' class="active"' : '') + '>' + l[1] + '</a></li>'; }).join('') +
+        '<li><a class="nav-vendor' + (nav === 'vendorReg' ? ' active' : '') + '" href="vendor-registration.html">For Vendors</a></li>' +
         '<li><a class="btn btn-primary" href="invitations.html">Create Free Invitation</a></li></ul>' +
         '<div class="bell-wrap"><button class="bell" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-count" id="bell-count" hidden></span></button><div class="bell-drop" id="bell-drop" role="menu"></div></div></div>';
       setupBell();
@@ -133,9 +134,10 @@
       f.innerHTML = '<div class="container"><div class="foot-grid">' +
         '<div><a class="logo logo-img" href="index.html" aria-label="THEIDO home"><img src="assets/theido-wordmark-light.png" alt="THEIDO" width="502" height="222"></a><div class="tagline">Create. Discover. Celebrate.</div><p>A digital wedding platform for modern couples.</p>' +
         '<div class="socials"><a href="#" data-demo="Demo: social media link" aria-label="Instagram">IG</a><a href="#" data-demo="Demo: social media link" aria-label="Facebook">FB</a><a href="#" data-demo="Demo: social media link" aria-label="TikTok">TT</a><a href="#" data-demo="Demo: social media link" aria-label="YouTube">YT</a></div></div>' +
-        '<div><h4>Explore</h4><ul><li><a href="invitations.html">Digital Invitations</a></li><li><a href="vendors.html">Wedding Vendors</a></li><li><a href="inspiration.html">Inspiration</a></li><li><a href="vendor-registration.html">Vendor Registration</a></li></ul></div>' +
-        '<div><h4>Company</h4><ul><li><a href="info.html?p=about">About Us</a></li><li><a href="info.html?p=contact">Contact Us</a></li><li><a href="login.html">Log In</a></li><li><a href="register.html">Register</a></li></ul></div>' +
-        '<div><h4>Legal</h4><ul><li><a href="info.html?p=privacy">Privacy Policy</a></li><li><a href="info.html?p=terms">Terms &amp; Conditions</a></li></ul></div></div>' +
+        '<div><h4>For Couples</h4><ul><li><a href="invitations.html">Digital Invitations</a></li><li><a href="vendors.html">Find Wedding Vendors</a></li><li><a href="info.html?p=help">Help &amp; Support</a></li></ul></div>' +
+        '<div><h4>For Wedding Vendors</h4><ul><li><a href="info.html?p=services">Our Services</a></li><li><a href="vendor-registration.html">Join as a Vendor</a></li><li><a href="info.html?p=vendor-support">Vendor Support</a></li></ul></div>' +
+        '<div><h4>About Us</h4><ul><li><a href="info.html?p=about">About The I Do</a></li><li><a href="info.html?p=story">Our Story &amp; Vision</a></li><li><a href="info.html?p=team">Our Team</a></li><li><a href="info.html?p=contact">Contact Us</a></li></ul></div>' +
+        '<div><h4>Legal</h4><ul><li><a href="info.html?p=privacy">Privacy Policy</a></li><li><a href="info.html?p=terms">Terms &amp; Conditions</a></li><li><a href="info.html?p=cookies">Cookie Policy</a></li></ul></div></div>' +
         '<div class="copy"><span>&copy; ' + new Date().getFullYear() + ' THEIDO. All rights reserved.</span><span>Prototype demo &ndash; sample content only.</span></div></div>';
     }
     document.addEventListener('click', function (e) {
@@ -502,6 +504,16 @@
     $('#vp-cover').style.backgroundImage = bg(c.motif, c.c1, c.c2);
     var logo = $('#vp-logo'); logo.style.backgroundImage = bg('dots', c.c2, c.c1); logo.textContent = initials(v.name);
     $('#vp-name').textContent = v.name; $('#vp-cat').textContent = v.cat;
+    /* social media builds trust. Sample handles only: the links do not open real accounts in the demo */
+    var slug = v.name.toLowerCase().replace(/[^a-z0-9]+/g, ''), SOC = {
+      ig: ['Instagram', '@' + slug, '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>'],
+      fb: ['Facebook', v.name, '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>'],
+      tt: ['TikTok', '@' + slug + '.my', '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/>'],
+      web: ['Website', slug + '.com.my', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3z"/>']
+    };
+    var keys = ['ig', 'fb', 'tt', 'web'];
+    $('#vp-socials').innerHTML = keys.map(function (k) { var x = SOC[k]; return '<a class="soc-card" href="#" data-demo="Sample listing: social media links open the vendor\'s real accounts after launch."><span class="soc-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + x[2] + '</svg></span><span><b>' + x[0] + '</b><small>' + esc(x[1]) + '</small></span></a>'; }).join('');
+    $('#vp-soc-mini').innerHTML = keys.map(function (k) { var x = SOC[k]; return '<a href="#" data-demo="Sample listing: social media links open the vendor\'s real accounts after launch." aria-label="' + x[0] + '" title="' + x[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + x[2] + '</svg></a>'; }).join('');
     $('#vp-loc').textContent = v.district + ', ' + v.state;
     $('#vp-desc').textContent = v.desc + ' This is a fictional sample profile created for the THEIDO prototype.';
     $('#vp-services').innerHTML = v.services.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
@@ -567,8 +579,37 @@
       $('#vendor-form').parentNode.insertBefore(note, $('#vendor-form'));
     }
     fillSelect($('#r-cat'), catNames(), 'Select category');
-    fillSelect($('#r-state'), Object.keys(STATES), 'Select state');
-    $('#r-state').addEventListener('change', function () { fillSelect($('#r-dist'), STATES[this.value] || [], 'Select district'); });
+    /* service areas: many states, and many districts inside each state */
+    var areas = {};
+    var stBox = $('#r-states'), arBox = $('#r-areas');
+    stBox.innerHTML = Object.keys(MY_DISTRICTS).map(function (st) { return '<label class="area-st"><input type="checkbox" value="' + esc(st) + '"><span>' + esc(st) + '</span></label>'; }).join('');
+    function drawAreas() {
+      arBox.innerHTML = Object.keys(areas).map(function (st) {
+        var all = MY_DISTRICTS[st], picked = areas[st];
+        return '<div class="area-block" data-st="' + esc(st) + '"><div class="area-head"><b>' + esc(st) + '</b><span>' + picked.length + ' of ' + all.length + ' districts</span>' +
+          '<button type="button" class="area-all">' + (picked.length === all.length ? 'Clear all' : 'Select all') + '</button></div><div class="area-dists">' +
+          all.map(function (d) { return '<label class="area-d"><input type="checkbox" value="' + esc(d) + '"' + (picked.indexOf(d) > -1 ? ' checked' : '') + '><span>' + esc(d) + '</span></label>'; }).join('') + '</div></div>';
+      }).join('');
+      var n = Object.keys(areas).length, nd = Object.keys(areas).reduce(function (t, k) { return t + areas[k].length; }, 0);
+      $('#r-area-sum').textContent = n ? n + ' state' + (n > 1 ? 's' : '') + ', ' + nd + ' district' + (nd === 1 ? '' : 's') + ' selected' : '';
+    }
+    stBox.addEventListener('change', function (e) {
+      var st = e.target.value;
+      if (e.target.checked) areas[st] = []; else delete areas[st];
+      drawAreas();
+      var blk = arBox.querySelector('[data-st="' + st + '"]'); if (blk) blk.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    arBox.addEventListener('change', function (e) {
+      var blk = e.target.closest('.area-block'); if (!blk) return;
+      areas[blk.dataset.st] = $$('.area-d input:checked', blk).map(function (i) { return i.value; });
+      drawAreas();
+    });
+    arBox.addEventListener('click', function (e) {
+      if (!e.target.classList.contains('area-all')) return;
+      var st = e.target.closest('.area-block').dataset.st;
+      areas[st] = areas[st].length === MY_DISTRICTS[st].length ? [] : MY_DISTRICTS[st].slice();
+      drawAreas();
+    });
     $('#fee-rows').innerHTML = VENDOR_CATS.map(function (c) { return '<tr><td>' + esc(c.name) + '</td><td style="text-align:right"><b>' + rm(feeFor(c.name)) + '</b> / year</td></tr>'; }).join('');
     var trial = null;
     function fmtLong(dt) { return dt.toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }); }
@@ -595,6 +636,11 @@
     });
     $('#vendor-form').addEventListener('submit', function (e) {
       e.preventDefault();
+      var sts = Object.keys(areas);
+      if (!sts.length) { toast('Please choose at least one state you serve.'); $('#r-states').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      var empty = sts.filter(function (k) { return !areas[k].length; });
+      if (empty.length) { toast('Please tick at least one district in ' + empty.join(', ') + '.'); arBox.querySelector('[data-st="' + empty[0] + '"]').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      try { localStorage.setItem('theido_vendor_areas', JSON.stringify(areas)); } catch (err) {}
       var cat = $('#r-cat').value, f = feeFor(cat), name = $('#r-name').value;
       function finish() { $('#vendor-form').style.display = 'none'; $('#vendor-done').style.display = 'block'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
       if (trial) {
@@ -642,6 +688,12 @@
     $('#auth-art').style.backgroundImage = bg('arch', '#2A2340', '#0D0B14', '#C9B8FF');
     var af = $('#auth-form'), want = param('as') || param('role');
     if (want) { var r = af.querySelector('input[value="' + want + '"]'); if (r) r.checked = true; }
+    if (mode === 'login' && want === 'vendor') {
+      af.elements.as.value = 'vendor';
+      $('#login-title').textContent = 'Vendor Log In';
+      $('#login-alt').innerHTML = 'New vendor? <a href="vendor-registration.html" style="color:var(--gold-t);font-weight:600">Register your business</a>';
+      $('#login-vendor').innerHTML = 'Planning a wedding? <a href="login.html" style="color:var(--gold-t);font-weight:600">Couple log in</a>';
+    }
     if (mode === 'register') {
       var syncRole = function () {
         var v = af.elements.role.value === 'vendor';
@@ -689,14 +741,21 @@
   pages.info = function () {
     var p = param('p') || 'about';
     var C = {
-      about: ['About THEIDO', 'THEIDO is a digital wedding platform for modern Malaysian couples. Create beautiful digital invitations, discover wedding vendors across Malaysia and find planning inspiration, all in one place. Create. Discover. Celebrate.'],
-      contact: ['Contact Us', 'This is a prototype, so no messages are sent from this page. In the full product, you will find our support email and a contact form here.'],
-      privacy: ['Privacy Policy', 'Placeholder page. This prototype does not collect, store or transmit any personal data. A full privacy policy will be published before launch.'],
-      terms: ['Terms & Conditions', 'Placeholder page. This prototype is for demonstration only. Final terms and conditions will be provided before launch.']
+      about: ['About The I Do', '<p>THEIDO (The I Do) is a digital wedding platform for Malaysian couples. In one place you can create beautiful digital invitations, discover trusted wedding vendors across Malaysia and find ideas to plan your day.</p><p>For wedding vendors, THEIDO is a place to be found by couples, receive enquiries, send quotations and manage bookings.</p><p class="lead-tag">Create. Discover. Celebrate.</p>'],
+      story: ['Our Story & Vision', '<h3>Our story</h3><p>[Write how THEIDO started here, for example the wedding that inspired it and the problem you wanted to solve for couples and vendors.]</p><h3>Our vision</h3><p>To make wedding planning in Malaysia simpler, warmer and more organised, with every invitation, vendor and plan in one trusted place.</p><h3>Our mission</h3><ul><li>Give every couple a beautiful invitation for free.</li><li>Help couples find vendors they can trust.</li><li>Help local wedding businesses grow online.</li></ul>'],
+      team: ['Our Team', '<p>The people behind THEIDO.</p><div class="team-grid"><div class="team-card"><span class="team-av">M</span><b>Maryam</b><small>[Role]</small></div><div class="team-card"><span class="team-av">A</span><b>Aisyah</b><small>[Role]</small></div></div><p class="hint">Add photos and roles before launch.</p>'],
+      contact: ['Contact Us', '<p>Have a question or feedback? Send us a message and we will get back to you. This is a prototype, so messages are not sent yet.</p><p>Email: [hello@theido.my]</p>'],
+      help: ['Help & Support', '<h3>Frequently asked questions</h3><details><summary>Is creating an invitation really free?</summary><p>Yes. Creating and sharing a digital invitation is free. Some extras, such as the Digital Money Gift, are optional paid add-ons.</p></details><details><summary>How do my guests RSVP?</summary><p>Share your invitation link. Guests open it on their phone and reply with the RSVP button. You see every reply in your dashboard.</p></details><details><summary>Can I change my invitation after sending it?</summary><p>Yes. Edit it in your dashboard and the same link shows the new version.</p></details><details><summary>How do I book a vendor?</summary><p>Open the vendor\'s profile, check your date and tap Enquire Now. The vendor replies with a quotation, and you can confirm and pay inside THEIDO.</p></details><p>Still need help? <a href="info.html?p=contact">Contact us</a>.</p>'],
+      services: ['Our Services for Vendors', '<p>Everything a wedding business needs to be found and booked.</p><ul><li><b>Business listing</b> in your category and in every state and district you serve.</li><li><b>Enquiries and chat</b> with couples, all in one inbox.</li><li><b>Quotations and bookings</b> with booking references and payment records.</li><li><b>Featured spots</b> to appear on the homepage as Vendor of the Day.</li><li><b>Vendor dashboard</b> to manage packages, availability and reviews.</li></ul><p><a class="btn btn-primary" href="vendor-registration.html">Join as a Vendor</a></p>'],
+      'vendor-support': ['Vendor Support', '<h3>Frequently asked questions</h3><details><summary>How do I register my business?</summary><p>Tap For Vendors or Join as a Vendor, create your account, then fill in your business details and the areas you serve.</p></details><details><summary>Can I serve more than one state?</summary><p>Yes. Choose every state you serve, and the districts in each state.</p></details><details><summary>What is the free trial code?</summary><p>If THEIDO invites you, you get a code for a free trial period. Enter it when you register.</p></details><details><summary>How do I get featured?</summary><p>Book a feature day from your vendor dashboard. Featured vendors appear at the top of the homepage on their day.</p></details><p>Still need help? <a href="info.html?p=contact">Contact us</a>.</p>'],
+      privacy: ['Privacy Policy', '<p>Placeholder page. This prototype does not collect, store or send any personal data. A full privacy policy, in line with Malaysia\'s Personal Data Protection Act (PDPA), will be published before launch.</p>'],
+      terms: ['Terms & Conditions', '<p>Placeholder page. This prototype is for demonstration only. Final terms and conditions will be provided before launch.</p>'],
+      cookies: ['Cookie Policy', '<p>Placeholder page. This prototype keeps your demo data and settings (such as your batik colour) in your own browser only. A full cookie policy will be published before launch.</p>']
     };
     var c = C[p] || C.about;
     document.title = c[0] + ' – THEIDO';
-    $('#info-title').textContent = c[0]; $('#info-body').textContent = c[1];
+    $('#info-title').textContent = c[0];
+    var body = $('#info-body'), div = document.createElement('div'); div.className = 'info-body'; div.id = 'info-body'; div.innerHTML = c[1]; body.parentNode.replaceChild(div, body);
     if (p === 'contact') $('#contact-form').style.display = 'block';
     $('#contact-form').addEventListener('submit', function (e) { e.preventDefault(); toast('Demo: message not sent – this is a prototype.'); e.target.reset(); });
   };

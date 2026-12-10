@@ -15,19 +15,16 @@
   <div class="auth-form">
     <div class="form-card">
       <div class="tabs"><a class="on" href="login.html">Log In</a><a href="register.html">Register</a></div>
-      <h2 style="font-size:2rem;margin-bottom:.4rem">Log In</h2>
+      <h2 id="login-title" style="font-size:2rem;margin-bottom:.4rem">Log In</h2>
       <p style="margin-bottom:1.4rem">Demo only. No real authentication is performed and nothing is stored.</p>
       <form id="auth-form">
-        <div class="field"><label>Log in as</label>
-          <div class="roles">
-            <label><input type="radio" name="as" value="couple" checked><span><i class="ri">&#9829;</i>Couple<small>Plan your wedding</small></span></label>
-            <label><input type="radio" name="as" value="vendor"><span><i class="ri">&#9733;</i>Wedding Vendor<small>Manage your business</small></span></label>
-          </div></div>
+        <input type="hidden" name="as" id="as" value="couple">
         <div class="field"><label for="email">Email or username</label><input id="email" name="email" type="text" autocomplete="username" autocapitalize="none" required></div>
         <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
         <button class="btn btn-primary btn-block" type="submit">Log In</button>
       </form>
-      <p class="hint center" style="margin-top:1rem">New to THEIDO? <a href="register.html" style="color:var(--sage-d);font-weight:600">Create an account</a></p>
+      <p class="hint center" style="margin-top:1rem" id="login-alt">New to THEIDO? <a href="register.html" style="color:var(--gold-t);font-weight:600">Create an account</a></p>
+      <p class="hint center" style="margin-top:.4rem" id="login-vendor">Wedding vendor? <a href="login.html?as=vendor" style="color:var(--gold-t);font-weight:600">Vendor log in</a></p>
     </div>
   </div>
 </main>
