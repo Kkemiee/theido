@@ -1854,3 +1854,11 @@ html[data-kw="biru"] .b3d .ib-visual{background-image:url(assets/inv3d-biru.jpg)
 .area-d input:checked+span{background:color-mix(in srgb,var(--k-main) 70%,#fff);border-color:var(--k-gold);color:var(--ink);font-weight:500}
 .area-d input:checked+span::before{content:"\2713 "}
 .area-sum{margin-top:.8rem;font-size:.85rem;color:var(--gold-t);font-weight:600}
+
+/* Nav fit (10 Dec, after For Vendors button) */
+.nav-links a{white-space:nowrap}
+@media (max-width:1400px){.nav-links{gap:clamp(10px,1.4vw,22px)}.nav-links a{letter-spacing:.1em;font-size:.72rem}.nav-links a.nav-vendor{padding:7px 12px}}
+.hero-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,max-content));gap:12px}
+.hero-stats>div{min-width:0}
+.hero-stats span{white-space:nowrap}
+@media (max-width:520px){.hero-stats{grid-template-columns:repeat(3,1fr)}.hero-stats span{white-space:normal}}
