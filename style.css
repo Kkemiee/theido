@@ -1781,3 +1781,7 @@ html[data-kw="biru"] .b3d .ib-visual{background-image:url(assets/inv3d-biru.jpg)
 .inv-box .ib-chips span{background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.9)}
 .inv-box .more{color:#3E3236;border-bottom:1.5px solid #B8975A}
 @media(max-width:860px){.inv-box .ib-text{padding:0 1.5rem 1.8rem;margin-top:-1.8rem}}
+/* pink photos for Blush, FREE badge on both invitation boxes */
+.inv-box{--ibc:#F3DFDA}
+.inv-box .ib-visual{aspect-ratio:16/9}
+.inv-box .kick-row{display:flex;align-items:center;gap:.5rem;margin:0}
