@@ -1755,3 +1755,29 @@ section:has(#home-cats) .sec-head h2::after{background:var(--k-gold)}
 #feat-2::before{background-position:78% 60%}
 #feat-3::before{background-position:62% 50%}
 @media(max-width:860px){.trio .feature:first-child{padding-top:50%}#feat-2::before,#feat-3::before{width:56%}}
+#feat-1::before,#feat-2::before,#feat-3::before{background-color:transparent}
+
+/* ---- Digital Invitations boxes in the "What We Offer" style, photos follow the batik colour ---- */
+.inv-box{display:flex;flex-direction:column;--ibc:#F1E6D8;background:var(--ibc);border:1px solid rgba(255,255,255,.7);border-radius:30px;box-shadow:0 30px 60px -34px rgba(90,60,60,.45);transition:transform .35s,box-shadow .35s,background-color .9s}
+html[data-kw="sage"] .inv-box{--ibc:#DCE6D3}
+html[data-kw="lilac"] .inv-box{--ibc:#E6DAEF}
+html[data-kw="biru"] .inv-box{--ibc:#D9E4EF}
+.inv-box .ib-visual{height:auto;aspect-ratio:760/504;background-color:transparent;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%);transition:background-image .6s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.inv-box .ib-visual::before{display:none}
+.inv-box:hover .ib-visual{transform:scale(1.03)}
+.b2d .ib-visual{background-image:url(assets/inv2d-blush.jpg)}
+.b3d .ib-visual{background-image:url(assets/inv3d-blush.jpg)}
+html[data-kw="sage"] .b2d .ib-visual{background-image:url(assets/inv2d-sage.jpg)}
+html[data-kw="sage"] .b3d .ib-visual{background-image:url(assets/inv3d-sage.jpg)}
+html[data-kw="lilac"] .b2d .ib-visual{background-image:url(assets/inv2d-lilac.jpg)}
+html[data-kw="lilac"] .b3d .ib-visual{background-image:url(assets/inv3d-lilac.jpg)}
+html[data-kw="biru"] .b2d .ib-visual{background-image:url(assets/inv2d-biru.jpg)}
+html[data-kw="biru"] .b3d .ib-visual{background-image:url(assets/inv3d-biru.jpg)}
+.inv-box .ib-text{position:relative;margin-top:-2.6rem;padding:0 2.4rem 2.3rem;gap:.55rem}
+.inv-box .ib-tag{background:rgba(255,255,255,.92);color:#3E3236;letter-spacing:.2em;font-size:.7rem;min-width:52px;height:30px}
+.inv-box .ib-text h3{font-size:clamp(2.2rem,3.6vw,3rem);color:#3E3236;font-weight:500}
+.inv-box .ib-text p{color:#5A4E50;font-size:1.02rem}
+.inv-box .ib-meta{color:#9A7638}
+.inv-box .ib-chips span{background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.9)}
+.inv-box .more{color:#3E3236;border-bottom:1.5px solid #B8975A}
+@media(max-width:860px){.inv-box .ib-text{padding:0 1.5rem 1.8rem;margin-top:-1.8rem}}

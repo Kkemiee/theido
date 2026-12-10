@@ -339,8 +339,6 @@
     $('#feat-1').style.backgroundImage = bg('floral', '#F8F3FF', '#E9DDFB', '#9B8CFF');
     $('#feat-2').style.backgroundImage = bg('arch', '#FDF1F5', '#F2C4D5', '#FFFFFF');
     $('#feat-3').style.backgroundImage = bg('dots', '#9B8CFF', '#F0A3BF', '#FFFFFF');
-    var two = ['batik-kain', 'batik-nila'].map(getTemplate).filter(Boolean);
-    $('#ib-2d').innerHTML = two.map(function (t, i) { return '<div class="ib-card c' + i + '">' + renderInvitation(t, SAMPLE_INV) + '</div>'; }).join('');
     $('#ib-2d-count').textContent = TEMPLATES.length + ' designs, more coming';
     $('#home-cats').innerHTML = VENDOR_CATS.map(function (c, i) {
       return '<a class="cat-ic" href="vendors.html?cat=' + encodeURIComponent(c.name) + '"><span class="ci ci' + (i % 4) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_ICONS[c.name] || CAT_ICONS._) + '</svg></span><b>' + esc(c.name) + '</b></a>';
