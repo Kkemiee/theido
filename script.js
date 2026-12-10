@@ -574,22 +574,67 @@
     });
   }
   pages.vendorReg = function () {
-    var acc = vendorAccount();
-    if (!acc) { setTimeout(vendorSignup, 300); }
-    else {
-      if (acc.email) $('#r-email').value = acc.email;
-      var note = document.createElement('div'); note.className = 'alert'; note.style.marginBottom = '1.2rem';
-      note.innerHTML = '<b>Step 2 of 2.</b> Signed in as ' + esc(acc.username || acc.email) + '. Fill in your business details below.';
-      $('#vendor-form').parentNode.insertBefore(note, $('#vendor-form'));
-    }
+    var sb = window.sb, me = null, existing = null;
+    var form = $('#vendor-form');
     fillSelect($('#r-cat'), catNames(), 'Select category');
+
+    /* Step 1. Who is this? Only a logged-in vendor account can register a business */
+    function lockForm(html) {
+      form.style.display = 'none';
+      var box = document.createElement('div'); box.className = 'form-card center'; box.id = 'vr-gate';
+      box.innerHTML = html;
+      form.parentNode.insertBefore(box, form);
+    }
+    function note(html) {
+      var n = document.createElement('div'); n.className = 'alert'; n.style.marginBottom = '1.2rem'; n.innerHTML = html;
+      form.parentNode.insertBefore(n, form);
+    }
+    form.style.visibility = 'hidden';
+    (window.THEIDO_auth ? THEIDO_auth.profile() : Promise.resolve(null)).then(function (p) {
+      me = p;
+      if (!p) { form.style.visibility = ''; setTimeout(vendorSignup, 300); return null; }
+      if (p.role !== 'vendor') {
+        lockForm('<h3>This is a ' + esc(p.role) + ' account</h3><p style="margin:.6rem 0 1.2rem">To list a business, log out and create a separate vendor account with a different email.</p><a class="btn btn-primary" href="#" id="vr-out">Log Out</a>');
+        $('#vr-out').addEventListener('click', function (e) { e.preventDefault(); THEIDO_auth.signOut(); });
+        return null;
+      }
+      return sb.from('vendors').select('*').eq('owner_id', p.id).maybeSingle().then(function (r) {
+        existing = r.data || null;
+        if (existing && existing.status !== 'pending') {
+          lockForm('<h3>' + esc(existing.name) + ' is already registered</h3><p style="margin:.6rem 0 1.2rem">Status: <b>' + esc(existing.status) + '</b>. You can manage it from your vendor dashboard.</p><a class="btn btn-primary" href="vendor-dashboard.html">Go to Vendor Dashboard</a>');
+          return;
+        }
+        form.style.visibility = '';
+        $('#r-email').value = p.email || '';
+        if (existing) {
+          note('<b>Edit your registration.</b> ' + esc(existing.name) + ' is waiting for review. Any changes you save here replace the earlier details.');
+          fill(existing);
+        } else {
+          note('<b>Step 2 of 2.</b> Signed in as ' + esc(p.username) + '. Fill in your business details below.');
+        }
+      });
+    });
+
+    function fill(v) {
+      var set = function (id, val) { if (val != null) $(id).value = val; };
+      set('#r-name', v.name); set('#r-person', v.contact_person); set('#r-email', v.email); set('#r-phone', v.phone);
+      set('#r-cat', v.category); set('#r-addr', v.address); set('#r-desc', v.description); set('#r-wa', v.whatsapp);
+      set('#r-ig', v.instagram); set('#r-fb', v.facebook); set('#r-tt', v.tiktok); set('#r-web', v.website);
+      if (v.plan === 'trial') { trialDone = true; $('#r-code').disabled = true; $('#r-apply').disabled = true; $('#code-msg').textContent = 'Free trial already active until ' + v.trial_end + '.'; }
+      sb.from('vendor_areas').select('state, district').eq('vendor_id', v.id).then(function (r) {
+        (r.data || []).forEach(function (a) { (areas[a.state] = areas[a.state] || []).push(a.district); });
+        $$('input', stBox).forEach(function (c) { c.checked = !!areas[c.value]; });
+        drawAreas(); showFee();
+      });
+    }
+
     /* service areas: many states, and many districts inside each state */
     var areas = {};
     var stBox = $('#r-states'), arBox = $('#r-areas');
     stBox.innerHTML = Object.keys(MY_DISTRICTS).map(function (st) { return '<label class="area-st"><input type="checkbox" value="' + esc(st) + '"><span>' + esc(st) + '</span></label>'; }).join('');
     function drawAreas() {
       arBox.innerHTML = Object.keys(areas).map(function (st) {
-        var all = MY_DISTRICTS[st], picked = areas[st];
+        var all = MY_DISTRICTS[st] || [], picked = areas[st];
         return '<div class="area-block" data-st="' + esc(st) + '"><div class="area-head"><b>' + esc(st) + '</b><span>' + picked.length + ' of ' + all.length + ' districts</span>' +
           '<button type="button" class="area-all">' + (picked.length === all.length ? 'Clear all' : 'Select all') + '</button></div><div class="area-dists">' +
           all.map(function (d) { return '<label class="area-d"><input type="checkbox" value="' + esc(d) + '"' + (picked.indexOf(d) > -1 ? ' checked' : '') + '><span>' + esc(d) + '</span></label>'; }).join('') + '</div></div>';
@@ -614,48 +659,81 @@
       areas[st] = areas[st].length === MY_DISTRICTS[st].length ? [] : MY_DISTRICTS[st].slice();
       drawAreas();
     });
+
+    /* Fees and trial codes. Codes are checked by the database, never in the browser */
     $('#fee-rows').innerHTML = VENDOR_CATS.map(function (c) { return '<tr><td>' + esc(c.name) + '</td><td style="text-align:right"><b>' + rm(feeFor(c.name)) + '</b> / year</td></tr>'; }).join('');
-    var trial = null;
-    function fmtLong(dt) { return dt.toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }); }
-    function addMonths(dt, m) { var x = new Date(dt.getTime()); var day = x.getDate(); x.setMonth(x.getMonth() + m); if (x.getDate() < day) x.setDate(0); return x; }
-    function usedCodes() { try { return JSON.parse(localStorage.getItem('theido_used_codes') || '[]'); } catch (e) { return []; } }
+    var TRIAL_MONTHS = 6, trialCode = null, trialDone = false;
     function showFee() {
-      var c = $('#r-cat').value;
-      $('#fee-line').innerHTML = trial ? '<b>Free ' + TRIAL_MONTHS + '-month trial</b> applied' + (c ? ' for ' + esc(c) + '. Regular fee after the trial: <b>' + rm(feeFor(c)) + '</b> per year.' : '.') : (c ? 'Annual listing fee for <b>' + esc(c) + '</b>: <b>' + rm(feeFor(c)) + '</b> per year' : 'Select a category to see your annual listing fee.');
-      $('#r-btn').textContent = trial ? 'Start Free ' + TRIAL_MONTHS + '-Month Trial' : 'Continue to Payment';
+      var c = $('#r-cat').value, t = trialCode || trialDone;
+      $('#fee-line').innerHTML = t ? '<b>Free ' + TRIAL_MONTHS + '-month trial</b> applied' + (c ? ' for ' + esc(c) + '. Regular fee after the trial: <b>' + rm(feeFor(c)) + '</b> per year.' : '.') : (c ? 'Annual listing fee for <b>' + esc(c) + '</b>: <b>' + rm(feeFor(c)) + '</b> per year' : 'Select a category to see your annual listing fee.');
+      $('#r-btn').textContent = t ? (trialDone ? 'Save Changes' : 'Start Free ' + TRIAL_MONTHS + '-Month Trial') : 'Submit for Review';
     }
     $('#r-apply').addEventListener('click', function () {
-      var raw = $('#r-code').value, msg = $('#code-msg');
-      if (!raw.trim()) { msg.textContent = 'Enter your invitation code first.'; return; }
-      var h = trialHash(raw);
-      if (TRIAL_HASHES.indexOf(h) < 0) { trial = null; msg.textContent = 'This code was not recognised. Please check it and try again.'; showFee(); return; }
-      if (usedCodes().indexOf(h) > -1) { trial = null; msg.textContent = 'This code has already been used.'; showFee(); return; }
-      trial = h; msg.textContent = 'Code accepted. You get a free ' + TRIAL_MONTHS + '-month trial.'; showFee();
+      var raw = $('#r-code').value.trim(), msg = $('#code-msg'), btn = $('#r-apply');
+      if (!raw) { msg.textContent = 'Enter your invitation code first.'; return; }
+      if (!me) { msg.textContent = 'Please create your vendor account first.'; return; }
+      btn.disabled = true; msg.textContent = 'Checking…';
+      sb.rpc('check_trial_code', { p_code: raw }).then(function (r) {
+        btn.disabled = false;
+        if (r.error) { trialCode = null; msg.textContent = 'Could not check the code right now. Please try again.'; }
+        else if (r.data !== true) { trialCode = null; msg.textContent = 'This code is not valid or has already been used.'; }
+        else { trialCode = raw; msg.textContent = 'Code accepted. You get a free ' + TRIAL_MONTHS + '-month trial.'; }
+        showFee();
+      });
     });
-    $('#r-code').addEventListener('input', function () { if (trial) { trial = null; $('#code-msg').textContent = 'Code changed. Press Apply to check it.'; showFee(); } });
+    $('#r-code').addEventListener('input', function () { if (trialCode) { trialCode = null; $('#code-msg').textContent = 'Code changed. Press Apply to check it.'; showFee(); } });
     $('#r-cat').addEventListener('change', showFee); showFee();
     $$('input[type=file]').forEach(function (f) {
-      f.addEventListener('change', function () { var h = f.parentNode.querySelector('.hint'); if (h) h.textContent = f.files[0] ? 'Selected: ' + f.files[0].name + ' (not uploaded – demo only)' : h.getAttribute('data-orig'); });
+      f.addEventListener('change', function () { var h = f.parentNode.querySelector('.hint'); if (h) h.textContent = f.files[0] ? 'Selected: ' + f.files[0].name + ' (photo upload is coming soon)' : h.getAttribute('data-orig'); });
       var h = f.parentNode.querySelector('.hint'); if (h) h.setAttribute('data-orig', h.textContent);
     });
-    $('#vendor-form').addEventListener('submit', function (e) {
+
+    /* Save to the database */
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
+      if (!me) { vendorSignup(); return; }
       var sts = Object.keys(areas);
       if (!sts.length) { toast('Please choose at least one state you serve.'); $('#r-states').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       var empty = sts.filter(function (k) { return !areas[k].length; });
       if (empty.length) { toast('Please tick at least one district in ' + empty.join(', ') + '.'); arBox.querySelector('[data-st="' + empty[0] + '"]').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-      try { localStorage.setItem('theido_vendor_areas', JSON.stringify(areas)); } catch (err) {}
-      var cat = $('#r-cat').value, f = feeFor(cat), name = $('#r-name').value;
-      function finish() { $('#vendor-form').style.display = 'none'; $('#vendor-done').style.display = 'block'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      if (trial) {
-        var start = new Date(), end = addMonths(start, TRIAL_MONTHS), u = usedCodes(); u.push(trial);
-        try { localStorage.setItem('theido_used_codes', JSON.stringify(u)); localStorage.setItem('theido_trial', JSON.stringify({ name: name, cat: cat, end: end.toISOString() })); } catch (err) {}
-        $('#done-paid').style.display = 'none'; $('#done-trial').style.display = 'block';
-        $('#trial-name').textContent = name; $('#trial-end').textContent = fmtLong(end); finish(); return;
-      }
-      demoCheckout({ title: 'Annual Vendor Listing', desc: name + ' · ' + cat, amount: f, onPaid: function (ref) {
-        $('#done-name').textContent = name; $('#done-fee').textContent = rm(f); $('#done-ref').textContent = ref; finish();
-      } });
+      var v = function (id) { var x = $(id).value.trim(); return x || null; };
+      var row = {
+        name: v('#r-name'), contact_person: v('#r-person'), email: v('#r-email'), phone: v('#r-phone'),
+        category: v('#r-cat'), address: v('#r-addr'), description: v('#r-desc'), whatsapp: v('#r-wa'),
+        instagram: v('#r-ig'), facebook: v('#r-fb'), tiktok: v('#r-tt'), website: v('#r-web')
+      };
+      var btn = $('#r-btn'), label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Saving…';
+      function stop(msg) { btn.disabled = false; btn.textContent = label; toast(msg); }
+      try {
+        var r = existing
+          ? await sb.from('vendors').update(row).eq('id', existing.id).select().single()
+          : await sb.from('vendors').insert(row).select().single();
+        if (r.error) return stop('Could not save your business. ' + r.error.message);
+        existing = r.data;
+        var del = await sb.from('vendor_areas').delete().eq('vendor_id', existing.id);
+        if (del.error) return stop('Could not save your service areas. Please try again.');
+        var list = [];
+        sts.forEach(function (st) { areas[st].forEach(function (d) { list.push({ vendor_id: existing.id, state: st, district: d }); }); });
+        var ins = await sb.from('vendor_areas').insert(list);
+        if (ins.error) return stop('Could not save your service areas. Please try again.');
+        var trialEnd = null;
+        if (trialCode) {
+          var t = await sb.rpc('redeem_trial_code', { p_code: trialCode });
+          if (t.error) { trialCode = null; showFee(); $('#code-msg').textContent = t.error.message; return stop('Your business is saved, but the trial code did not work. ' + t.error.message); }
+          trialEnd = t.data; trialDone = true;
+        }
+        try { localStorage.setItem('theido_vendor_areas', JSON.stringify(areas)); } catch (err) {}
+        var name = existing.name;
+        if (trialEnd || existing.plan === 'trial') {
+          $('#done-paid').style.display = 'none'; $('#done-trial').style.display = 'block';
+          $('#trial-name').textContent = name;
+          $('#trial-end').textContent = new Date(trialEnd || existing.trial_end).toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+        } else {
+          $('#done-paid').innerHTML = 'Thank you. <b>' + esc(name) + '</b> has been submitted for review. Our team will check your details and contact you about the ' + rm(feeFor(row.category)) + ' yearly listing fee before your listing goes live.';
+        }
+        form.style.display = 'none'; $('#vendor-done').style.display = 'block'; window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) { stop('Something went wrong. Please check your connection and try again.'); }
     });
   };
 
