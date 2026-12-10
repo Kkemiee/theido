@@ -64,7 +64,7 @@
       '<p class="vs-err" id="vs-err" role="alert"></p>' +
       '<button class="btn btn-primary btn-block" type="submit">Create Account &amp; Continue</button></form>' +
       '<p class="hint center" style="margin-top:.9rem">Step 2 is your business details. Already have an account? <a href="login.html?as=vendor&amp;next=vendor-registration" style="color:var(--gold-t);font-weight:600">Log in</a></p>' +
-      '<p class="hint center" style="margin-top:.3rem">Demo only. No real account is created and the password is not stored.</p></div>');
+      '</div>');
     var f = $('#vs-form'), err = $('#vs-err');
     setTimeout(function () { $('#vs-email').focus(); }, 50);
     f.addEventListener('submit', function (e) {
@@ -74,10 +74,16 @@
       if (usernameProblem(un)) { err.textContent = usernameProblem(un); return; }
       if (p1.length < 8) { err.textContent = 'Your password needs at least 8 characters.'; return; }
       if (p1 !== p2) { err.textContent = 'The passwords do not match.'; return; }
-      saveVendorAccount(em, un);
-      err.textContent = '';
-      f.innerHTML = '<div class="center"><div style="font-size:2.2rem;color:var(--gold-t)">&#10003;</div><h3>Account created</h3><p>Taking you to your business details&hellip;</p></div>';
-      setTimeout(function () { location.href = 'vendor-registration.html'; }, 1100);
+      if (!window.THEIDO_auth || !THEIDO_auth.ready) { err.textContent = 'Accounts are unavailable right now. Please try again later.'; return; }
+      var btn = f.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = 'Creating account…'; err.textContent = '';
+      THEIDO_auth.signUp({ email: em, username: un, password: p1, role: 'vendor' }).then(function (r) {
+        if (!r.ok) { err.textContent = r.error; btn.disabled = false; btn.textContent = 'Create Account & Continue'; return; }
+        saveVendorAccount(em, un);
+        if (r.needsConfirm) { f.innerHTML = '<div class="center"><div style="font-size:2.2rem;color:var(--gold-t)">&#10003;</div><h3>Check your email</h3><p>We sent a link to ' + esc(em) + '. Confirm your email, then log in to add your business details.</p></div>'; return; }
+        f.innerHTML = '<div class="center"><div style="font-size:2.2rem;color:var(--gold-t)">&#10003;</div><h3>Account created</h3><p>Taking you to your business details&hellip;</p></div>';
+        setTimeout(function () { location.href = 'vendor-registration.html'; }, 1100);
+      });
     });
   }
   window.THEIDO_vendorSignup = vendorSignup;
@@ -705,34 +711,48 @@
     }
     af.addEventListener('submit', function (e) {
       e.preventDefault();
-      var f = e.target;
-      if (mode === 'register' && usernameProblem(f.elements.username.value.trim())) { toast(usernameProblem(f.elements.username.value.trim())); return; }
-      if (mode === 'register' && f.elements.role.value === 'vendor') {
+      var f = e.target, btn = f.querySelector('button[type=submit]'), label = btn.textContent;
+      if (!window.THEIDO_auth || !THEIDO_auth.ready) { toast('Accounts are unavailable right now. Please try again later.'); return; }
+      function busy(on, text) { btn.disabled = on; btn.textContent = on ? text : label; }
+
+      if (mode === 'register') {
+        var un = f.elements.username.value.trim(), isVendor = f.elements.role.value === 'vendor';
+        if (usernameProblem(un)) { toast(usernameProblem(un)); return; }
         if (f.elements.password.value.length < 8) { toast('Your password needs at least 8 characters.'); return; }
         if (f.elements.password.value !== f.elements.confirm.value) { toast('Passwords do not match.'); return; }
-        saveVendorAccount(f.elements.email.value.trim(), f.elements.username.value.trim()); toast('Account created. Now add your business details.');
-        setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return;
+        var em = f.elements.email.value.trim(), nm = isVendor ? '' : f.elements.name.value.trim();
+        busy(true, 'Creating account…');
+        THEIDO_auth.signUp({ email: em, username: un, password: f.elements.password.value, role: isVendor ? 'vendor' : 'couple', fullName: nm }).then(function (r) {
+          if (!r.ok) { busy(false); toast(r.error); return; }
+          if (r.needsConfirm) {
+            busy(false);
+            modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Check your email</h3><p style="margin:.6rem 0 1.2rem">We sent a link to ' + esc(em) + '. Confirm your email, then log in.</p><a class="btn btn-primary" href="login.html">Go to Log In</a></div>');
+            return;
+          }
+          if (isVendor) {
+            saveVendorAccount(em, un); toast('Account created. Now add your business details.');
+            setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return;
+          }
+          var db = TD.db(); db.session.role = 'couple';
+          db.me.name = nm; db.me.first = nm.split(' ')[0]; db.me.email = em; db.wedding = TD.blankWedding(nm, '', em);
+          TD.save();
+          modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Welcome to THEIDO</h3><p style="margin:.6rem 0 1.2rem">Your account is ready, ' + esc(nm.split(' ')[0] || un) + '.</p><a class="btn btn-primary" href="couple-dashboard.html">Go to My Dashboard</a></div>');
+        });
+        return;
       }
-      if (mode === 'register') {
-        if (f.elements.password.value !== f.elements.confirm.value) { toast('Passwords do not match.'); return; }
-        var role = f.elements.role.value, db = TD.db();
-        db.session.role = role === 'vendor' ? 'vendor' : 'couple';
-        if (role !== 'vendor') { var nm = f.elements.name.value.trim(); db.me.name = nm; db.me.first = nm.split(' ')[0]; db.me.email = f.elements.email.value.trim(); db.wedding = TD.blankWedding(nm, '', db.me.email); }
-        TD.save();
-        modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Demo registration complete</h3><p style="margin:.6rem 0 1.2rem">No account was created and no password was stored. Continue to the demo dashboard.</p><a class="btn btn-primary" href="' + (role === 'vendor' ? 'vendor-dashboard.html' : 'couple-dashboard.html') + '">Continue</a></div>');
-      } else {
-        var who = f.elements.email.value.trim(), as = f.elements.as.value;
-        /* THEIDO team usernames are ADMIN + two digits + _ + name (for example ADMIN01_MARYAM, ADMIN02_AISYAH)
-           and open the admin dashboard. Demo only: a real launch must check the admin role on the server, never the name alone. */
-        if (who.indexOf('@') < 0 && /^ADMIN\d{2}_[A-Z]+$/i.test(who)) as = 'admin';
-        else if (who.indexOf('@') < 0 && /^ADMIN/i.test(who)) { toast('This admin username is not recognised.'); return; }
-        else if (who.indexOf('@') < 0 && usernameProblem(who)) { toast('Please enter your email or username.'); return; }
-        TD.db().session.role = as; TD.save();
-        if (as === 'vendor') { if (who.indexOf('@') > -1) saveVendorAccount(who); else saveVendorAccount('', who); }
-        if (as === 'vendor' && param('next') === 'vendor-registration') { toast('Logged in. Opening your business details…'); setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return; }
-        toast(as === 'admin' ? 'Welcome, THEIDO team. Opening the admin dashboard…' : 'Demo login – no real authentication. Redirecting…');
-        setTimeout(function () { location.href = as + '-dashboard.html'; }, 900);
-      }
+
+      /* Log in with email or username. The role comes from the database, never from the username */
+      var who = f.elements.email.value.trim();
+      busy(true, 'Logging in…');
+      THEIDO_auth.signIn(who, f.elements.password.value).then(function (r) {
+        if (!r.ok) { busy(false); toast(r.error); return; }
+        var p = r.profile;
+        THEIDO_auth.syncDemo(p);
+        if (p.role === 'vendor') saveVendorAccount(p.email, p.username);
+        if (p.role === 'vendor' && param('next') === 'vendor-registration') { toast('Logged in. Opening your business details…'); setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return; }
+        toast(p.role === 'admin' ? 'Welcome, THEIDO team. Opening the admin dashboard…' : 'Welcome back, ' + (p.full_name ? p.full_name.split(' ')[0] : p.username) + '.');
+        setTimeout(function () { location.href = THEIDO_auth.dashboardFor(p.role); }, 900);
+      });
     });
   };
 

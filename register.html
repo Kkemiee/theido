@@ -16,15 +16,15 @@
     <div class="form-card">
       <div class="tabs"><a href="login.html">Log In</a><a class="on" href="register.html">Register</a></div>
       <h2 style="font-size:2rem;margin-bottom:.4rem">Create Your Account</h2>
-      <p style="margin-bottom:1.4rem">Demo only. No account is created and no password is stored.</p>
+      <p style="margin-bottom:1.4rem">Free for couples. It takes less than a minute.</p>
       <form id="auth-form">
         <input type="hidden" name="role" value="couple">
-        <div class="alert" id="vendor-note" hidden>Step 1: create your vendor account. Your email is your username and is used to recover your account. Step 2: add your business details.</div>
+        <div class="alert" id="vendor-note" hidden>Step 1: create your vendor account. Your email is used to recover your account. Step 2: add your business details.</div>
         <div class="field"><label for="name">Full name</label><input id="name" name="name" required></div>
         <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
         <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="none" pattern="[A-Za-z0-9_]{4,20}" maxlength="20" required><div class="hint">4 to 20 letters, numbers or _. You can log in with this or your email.</div></div>
-        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="6" required></div>
-        <div class="field"><label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" minlength="6" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><div class="hint">At least 8 characters.</div></div>
+        <div class="field"><label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required></div>
         <button class="btn btn-primary btn-block" type="submit">Create Account</button>
       </form>
       <p class="hint center" style="margin-top:.6rem">Wedding vendor? <a href="vendor-registration.html" style="color:var(--gold-t);font-weight:600">Join as a vendor</a></p>
@@ -33,6 +33,9 @@
   </div>
 </main>
 <div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth.js"></script>
 <script src="data.js"></script>
 <script src="store.js"></script>
 <script src="script.js"></script>
