@@ -1749,3 +1749,9 @@ section:has(#home-cats) .sec-head h2::after{background:var(--k-gold)}
 .feature:nth-child(2) p,.feature:nth-child(3) p{font-size:.95rem}
 .feature:first-child .body{padding-top:0}
 @media(max-width:860px){.trio{grid-template-columns:1fr}.trio .feature:first-child{min-height:0;padding-top:42%}#feat-1::before{height:auto}}
+/* real photos supplied by Aisyah (16:9) */
+#feat-1::before{aspect-ratio:1673/940;height:auto;background-size:cover;background-position:center 40%;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent 100%);mask-image:linear-gradient(180deg,#000 66%,transparent 100%)}
+#feat-2::before,#feat-3::before{aspect-ratio:auto;width:60%;background-size:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 40%);mask-image:linear-gradient(90deg,transparent 0%,#000 40%)}
+#feat-2::before{background-position:78% 60%}
+#feat-3::before{background-position:62% 50%}
+@media(max-width:860px){.trio .feature:first-child{padding-top:50%}#feat-2::before,#feat-3::before{width:56%}}
