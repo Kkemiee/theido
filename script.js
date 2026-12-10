@@ -267,7 +267,7 @@
     _: '<path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/>'
   };
   function articleCard(a) {
-    return '<article class="card"><div class="img" style="background-image:' + bg(a.motif, a.c1, a.c2) + '"></div><div class="body"><span class="tag">' + esc(a.cat) + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(a.excerpt) + '</p>' +
+    return '<article class="card' + (a.photo ? ' has-photo' : '') + '"><div class="img" style="' + (a.photo ? '--photo:url(' + a.photo + ')' : 'background-image:' + bg(a.motif, a.c1, a.c2)) + '"></div><div class="body"><span class="tag">' + esc(a.cat) + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(a.excerpt) + '</p>' +
       '<div class="actions"><a class="btn btn-sm" href="article.html?id=' + a.id + '">Read More</a></div></div></article>';
   }
   function fillSelect(sel, items, first) {
@@ -613,7 +613,7 @@
     var cur = 'All', q = $('#a-q'), chips = $('#a-chips');
     chips.innerHTML = ['All'].concat(ARTICLE_CATS).map(function (c) { return '<button class="chip' + (c === 'All' ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
     var f = ARTICLES[0];
-    $('#a-featured').innerHTML = '<div class="img" style="background-image:' + bg(f.motif, f.c1, f.c2) + '"></div><div class="body"><span class="tag">Featured &middot; ' + esc(f.cat) + '</span><h2 style="font-size:2.1rem">' + esc(f.title) + '</h2><p>' + esc(f.intro) + '</p><div><a class="btn btn-primary" href="article.html?id=' + f.id + '">Read Article</a></div></div>';
+    $('#a-featured').innerHTML = '<div class="img"' + (f.photo ? ' style="background:url(' + f.photo + ') center/cover no-repeat"' : ' style="background-image:' + bg(f.motif, f.c1, f.c2) + '"') + '></div><div class="body"><span class="tag">Featured &middot; ' + esc(f.cat) + '</span><h2 style="font-size:2.1rem">' + esc(f.title) + '</h2><p>' + esc(f.intro) + '</p><div><a class="btn btn-primary" href="article.html?id=' + f.id + '">Read Article</a></div></div>';
     function draw() {
       var term = q.value.trim().toLowerCase();
       var list = ARTICLES.filter(function (a) { return (cur === 'All' || a.cat === cur) && (!term || (a.title + a.excerpt + a.cat).toLowerCase().indexOf(term) > -1); });
@@ -627,7 +627,8 @@
     var a = getArticle(param('id')) || ARTICLES[0];
     document.title = a.title + ' – THEIDO';
     $('#ar-cat').textContent = a.cat; $('#ar-title').textContent = a.title;
-    $('#ar-cover').style.backgroundImage = bg(a.motif, a.c1, a.c2);
+    if (a.photo) $('#ar-cover').style.setProperty('--photo', 'url(' + a.photo + ')'); else $('#ar-cover').style.backgroundImage = bg(a.motif, a.c1, a.c2);
+    if (a.photo) $('#ar-cover').classList.add('has-photo');
     $('#ar-intro').textContent = a.intro;
     $('#ar-body').innerHTML = a.body.map(function (s) { return '<h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p>'; }).join('') +
       '<p><em>This is placeholder editorial content for the THEIDO prototype.</em></p>';

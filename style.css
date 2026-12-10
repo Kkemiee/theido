@@ -1785,3 +1785,12 @@ html[data-kw="biru"] .b3d .ib-visual{background-image:url(assets/inv3d-biru.jpg)
 .inv-box{--ibc:#F3DFDA}
 .inv-box .ib-visual{aspect-ratio:16/9}
 .inv-box .kick-row{display:flex;align-items:center;gap:.5rem;margin:0}
+/* article photos */
+.card.has-photo .img{background-size:cover!important;background-position:center!important}
+.card.has-photo .img::before{display:none}
+.hs-articles .card.has-photo .img{height:200px}
+#ar-cover.has-photo{background-size:cover!important;background-position:center 40%!important}
+#ar-cover.has-photo::before{display:none}
+@media(max-width:600px){.hs-articles .card.has-photo .img{height:180px}}
+.card.has-photo .img,#ar-cover.has-photo{background:var(--photo) center/cover no-repeat!important}
+#ar-cover.has-photo{background-position:center 40%!important}
