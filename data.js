@@ -111,7 +111,7 @@ var TEMPLATES = [
 function getTemplate(id) { for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === id) return TEMPLATES[i]; return TEMPLATES[0]; }
 
 var SAMPLE_INV = {
-  bride: 'Hawa', groom: 'Adam', parents: 'Hj. Rahman & Hjh. Salmah  •  Dato\' Faizal & Datin Noraini',
+  bride: 'Siti Hawa', groom: 'Muhammad Adam', parents: 'Hj. Rahman & Hjh. Salmah  •  Dato\' Faizal & Datin Noraini',
   type: 'Wedding Reception', date: '2027-03-20', time: '11:00 AM – 4:00 PM', venue: 'Dewan Seroja, Shah Alam',
   address: 'Persiaran Kayangan, Seksyen 7, 40000 Shah Alam, Selangor', map: '', message: 'With heartfelt gratitude, we warmly invite you to celebrate the wedding of our beloved children.',
   rsvp: '2027-03-10', phone: '012-000 0000', photo: ''
