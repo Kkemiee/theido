@@ -113,14 +113,13 @@
     }
 
     /* drag to scroll the template strip */
-    var strip = document.getElementById('home-templates');
-    if (strip) {
+    [].forEach.call(document.querySelectorAll('.hscroll'), function (strip) {
       var down = false, sx = 0, sl = 0, moved = false;
       strip.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = strip.scrollLeft; });
       addEventListener('pointermove', function (e) { if (!down) return; var d = e.clientX - sx; if (Math.abs(d) > 4) { moved = true; strip.classList.add('dragging'); } strip.scrollLeft = sl - d; });
       addEventListener('pointerup', function () { down = false; strip.classList.remove('dragging'); });
       strip.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-    }
+    });
 
     /* reveal, tilt and magnetic buttons, also for cards added later */
     var io = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(function (es) {

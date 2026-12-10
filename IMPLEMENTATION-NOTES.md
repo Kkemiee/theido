@@ -242,3 +242,25 @@ This softens the Batik theme into an exclusive pastel look. All the movement sta
 The hero now has a batik arch with a drifting bunga raya print, two bunga raya sprays that sway gently, and pastel petals that drift down the hero. The vendor call-to-action has a large bunga raya spray. The marquee bands are straight and quieter.
 
 Colourways: Blush (default), Sage, Lilac and Biru (powder blue). The batik invitation cards follow the chosen colour. The choice is saved under `theido_kw2`. The theme is the "THEME: PASTEL BATIK" block at the end of `style.css`.
+
+# Hero picture and music update (added 9 Dec)
+
+The hero picture stands out more. It has a soft white glow behind the arch, a deeper arch colour with a light shimmer that sweeps across it, a thicker gold frame, larger invitation cards with a fine gold edge, deeper-coloured bunga raya sprays and twinkling gold sparkles.
+
+Banner music keeps playing while the visitor scrolls the homepage. It fades out when they open another page, and pauses when they switch to another tab or app. Once the banner scrolls out of view, a small "Music" button appears at the bottom-right so visitors can still turn the music off or on.
+
+# Meeting fixes (10 Dec)
+
+From the review of the phone view:
+- Header and footer now show the THEIDO logo (cut from the original logo, `assets/theido-wordmark.png` and a light version for the footer).
+- "Free Digital Invitations" label is centred in the hero.
+- Homepage Digital Invitations is now two boxes, 2D Invitation Cards and 3D Animated E-Cards, each linking to its part of the Invitations page (`invitations.html#cards-2d` and `#cards-3d`). The Invitations page has the same two choices at the top.
+- Vendor categories are app-style icon buttons (4 per row on phones, 6 on computers).
+- Phones get an app-style tab bar at the bottom (Home, Invitations, Vendors, Ideas, Account).
+- Featured vendors work as paid advertising: one "Vendor of the Day" spotlight plus a sideways strip of featured vendors. The order rotates every day. Cards show only picture, category, name, location, starting price and View Profile.
+- Explore by Location is removed from the homepage. A "States" menu in the header lists all states and opens the vendor list for that state.
+- Inspiration is a sideways scrolling strip.
+- The vendor call-to-action is a bold dark panel with benefits, a sample vendor dashboard and two buttons (List Your Business, Vendor Log In). List Your Business opens the vendor registration page, now titled "Register as a Wedding Vendor".
+- Log In has three role cards (Couple, Wedding Vendor, Admin). Register has Couple and Wedding Vendor. Choosing Wedding Vendor sends the person to vendor registration. `login.html?as=vendor` preselects a role.
+
+New sample 3D e-cards: Ivory Rose (Classic) and Songket Diraja (Cultural, with a wau bulan and bunga manggar). Both support English and Bahasa Melayu. Designs can now carry their own sample names and wording (`sample` and `sampleText` in `ecard-data.js`).

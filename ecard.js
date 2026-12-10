@@ -261,7 +261,7 @@
 
   /* ---------- start ---------- */
   function sampleInvite(tid, lang) {
-    return { slug: 'sample', templateId: tid, templateVersion: 0, lang: lang, data: Object.assign(ecardDefaults(lang), { shortBride: 'Hawa', shortGroom: 'Adam' }), photos: [], gift: { enabled: false, qrs: [] }, music: ECARD_DEFAULT_MUSIC, rsvps: [], wishes: [] };
+    return { slug: 'sample', templateId: tid, templateVersion: 0, lang: lang, data: ecardDefaults(lang, tid), photos: [], gift: { enabled: false, qrs: [] }, music: ECARD_DEFAULT_MUSIC, rsvps: [], wishes: [] };
   }
   document.addEventListener('DOMContentLoaded', function () {
     root = $('#ec-app'); var q = new URLSearchParams(location.search);

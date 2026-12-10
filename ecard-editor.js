@@ -14,7 +14,7 @@
       tpl = ecardCatalogue().filter(function (t) { return t.id === q.get('t'); })[0] || ecardCatalogue()[0];
       var lang = 'en';
       inv = { slug: '', templateId: tpl.id, templateVersion: tpl.version, lang: lang, published: false,
-        data: Object.assign(ecardDefaults(lang), { shortBride: 'Hawa', shortGroom: 'Adam' }), photos: [], music: ECARD_DEFAULT_MUSIC,
+        data: ecardDefaults(lang, tpl.id), photos: [], music: ECARD_DEFAULT_MUSIC,
         gift: { enabled: false, qrs: [{ label: '', account: '', img: '' }, { label: '', account: '', img: '' }, { label: '', account: '', img: '' }] }, rsvps: [], wishes: [] };
     }
     var islamic = tpl.collection === 'islamic', unlocked = false;
@@ -49,7 +49,8 @@
     });
     form.elements.lang.addEventListener('change', function (e) {
       var old = inv.lang, nw = e.target.value; inv.lang = nw;
-      ['type', 'message', 'doa', 'programme'].forEach(function (k) { if (inv.data[k] === ECARD_DEFAULT_TEXT[old][k]) inv.data[k] = ECARD_DEFAULT_TEXT[nw][k]; });
+      var dOld = ecardDefaults(old, tpl.id), dNew = ecardDefaults(nw, tpl.id);
+      ['type', 'message', 'doa', 'programme'].forEach(function (k) { if (inv.data[k] === dOld[k]) inv.data[k] = dNew[k]; });
       fillForm(); push(); T.toast(nw === 'ms' ? 'Kad kini dalam Bahasa Melayu.' : 'The card is now in English.');
     });
 

@@ -4,8 +4,9 @@
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   document.addEventListener('DOMContentLoaded', function () {
     var host = document.getElementById('ec-catalogue'); if (!host) return;
-    var cur = 'all';
-    host.innerHTML = '<div class="ecat"><span class="eyebrow">New</span><h2>Animated E-Cards</h2><p>Interactive invitations that open like an envelope, with music, countdown, RSVP and more. Guests open them straight from a link on their phone. No app and no sign-up.</p>' +
+    var cur = new URLSearchParams(location.search).get('c') || 'all';
+    if (cur !== 'all' && !ECARD_COLLECTIONS.some(function (c) { return c.id === cur; })) cur = 'all';
+    host.innerHTML = '<div class="ecat"><span class="eyebrow">3D</span><h2>Animated E-Cards</h2><p>Interactive invitations that open like an envelope, with music, countdown, RSVP and more. Guests open them straight from a link on their phone. No app and no sign-up.</p>' +
       '<div class="chips" id="ec-chips"></div><div id="ec-list"></div></div>';
     var chips = document.getElementById('ec-chips'), list = document.getElementById('ec-list');
     function draw() {

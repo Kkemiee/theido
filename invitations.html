@@ -22,13 +22,20 @@
 <section style="padding-top:2.5rem">
   <div class="container">
     <div class="alert" style="margin-bottom:1.5rem">Creating an invitation is free. Optional add-on: <b>Digital Money Gift</b>, RM19.90 one-time. Guests scan your own 3 or more bank or e-wallet QR codes to send you a gift.</div>
-    <div id="ec-catalogue"></div>
-    <h2 style="font-size:clamp(1.5rem,3.5vw,2rem);margin-bottom:1rem">Static Invitation Designs</h2>
+    <div class="inv-switch" role="navigation" aria-label="Invitation types">
+      <a href="#cards-2d"><span class="ib-tag">2D</span><b>Invitation Cards</b><small>Flat cards, free to create</small></a>
+      <a href="#cards-3d"><span class="ib-tag">3D</span><b>Animated E-Cards</b><small>Islamic, Classic and Cultural</small></a>
+    </div>
+    <div id="cards-3d" class="inv-anchor"><div id="ec-catalogue"></div></div>
+    <div id="cards-2d" class="inv-anchor">
+    <span class="eyebrow">2D</span>
+    <h2 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:.6rem 0 1rem">Invitation Cards</h2>
     <div class="toolbar">
       <div class="chips" id="tpl-chips"></div>
       <input id="tpl-q" type="search" placeholder="Search templates" aria-label="Search templates" style="max-width:280px">
     </div>
     <div class="grid g3" id="tpl-grid"></div>
+    </div>
   </div>
 </section>
 </main>

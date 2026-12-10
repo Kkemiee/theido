@@ -48,21 +48,44 @@
     var h = $('#site-header');
     if (h) {
       h.className = 'header';
-      h.innerHTML = '<div class="container nav"><a class="logo" href="index.html" aria-label="THEIDO home">THEIDO</a>' +
+      var statesDD = (typeof STATES !== 'undefined') ? '<li class="has-dd"><button type="button" class="dd-btn" aria-expanded="false" aria-haspopup="true">States <span aria-hidden="true">&#9662;</span></button><div class="dd" role="menu">' +
+        Object.keys(STATES).map(function (st) { return '<a role="menuitem" href="vendors.html?state=' + encodeURIComponent(st) + '">' + esc(st) + '</a>'; }).join('') + '</div></li>' : '';
+      h.innerHTML = '<div class="container nav"><a class="logo logo-img" href="index.html" aria-label="THEIDO home"><img src="assets/theido-wordmark.png" alt="THEIDO" width="502" height="222"></a>' +
         '<button class="hamburger" aria-label="Menu" aria-expanded="false"><span></span></button>' +
-        '<ul class="nav-links">' + links.map(function (l) { return '<li><a href="' + l[0] + '"' + (nav === l[2] ? ' class="active"' : '') + '>' + l[1] + '</a></li>'; }).join('') +
+        '<ul class="nav-links">' + links.map(function (l, i) { return '<li><a href="' + l[0] + '"' + (nav === l[2] ? ' class="active"' : '') + '>' + l[1] + '</a></li>' + (i === 2 ? statesDD : ''); }).join('') +
         '<li><a class="btn btn-primary" href="invitations.html">Create Free Invitation</a></li></ul>' +
         '<div class="bell-wrap"><button class="bell" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-count" id="bell-count" hidden></span></button><div class="bell-drop" id="bell-drop" role="menu"></div></div></div>';
       setupBell();
       var hb = $('.hamburger', h), ul = $('.nav-links', h);
       hb.addEventListener('click', function () { var o = ul.classList.toggle('open'); hb.classList.toggle('open', o); hb.setAttribute('aria-expanded', o); });
       $$('a', ul).forEach(function (a) { a.addEventListener('click', function () { ul.classList.remove('open'); hb.classList.remove('open'); }); });
+      var dd = $('.has-dd', h);
+      if (dd) {
+        var ddb = $('.dd-btn', dd);
+        ddb.addEventListener('click', function (e) { e.stopPropagation(); var o = dd.classList.toggle('open'); ddb.setAttribute('aria-expanded', o); });
+        document.addEventListener('click', function (e) { if (!dd.contains(e.target)) { dd.classList.remove('open'); ddb.setAttribute('aria-expanded', 'false'); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dd.classList.remove('open'); ddb.setAttribute('aria-expanded', 'false'); } });
+      }
+      /* app-style tab bar for phones */
+      if (!document.body.classList.contains('no-tabbar') && !$('.side')) {
+        var ic = {
+          home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+          inv: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+          ven: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v3a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 15a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 12z"/><path d="M5.5 14v6h13v-6"/>',
+          ins: '<path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/>',
+          acc: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+        };
+        var tabs = [['index.html', 'Home', 'home', ic.home], ['invitations.html', 'Invitations', 'invitations', ic.inv], ['vendors.html', 'Vendors', 'vendors', ic.ven], ['inspiration.html', 'Ideas', 'inspiration', ic.ins], ['login.html', 'Account', 'login', ic.acc]];
+        var tb = document.createElement('nav'); tb.className = 'tabbar'; tb.setAttribute('aria-label', 'Main');
+        tb.innerHTML = tabs.map(function (t) { return '<a href="' + t[0] + '"' + (nav === t[2] || (t[2] === 'login' && nav === 'register') ? ' class="on" aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[3] + '</svg><span>' + t[1] + '</span></a>'; }).join('');
+        document.body.appendChild(tb); document.body.classList.add('has-tabbar');
+      }
     }
     var f = $('#site-footer');
     if (f) {
       f.className = 'footer';
       f.innerHTML = '<div class="container"><div class="foot-grid">' +
-        '<div><a class="logo" href="index.html">THEIDO</a><div class="tagline">Create. Discover. Celebrate.</div><p>A digital wedding platform for modern couples.</p>' +
+        '<div><a class="logo logo-img" href="index.html" aria-label="THEIDO home"><img src="assets/theido-wordmark-light.png" alt="THEIDO" width="502" height="222"></a><div class="tagline">Create. Discover. Celebrate.</div><p>A digital wedding platform for modern couples.</p>' +
         '<div class="socials"><a href="#" data-demo="Demo: social media link" aria-label="Instagram">IG</a><a href="#" data-demo="Demo: social media link" aria-label="Facebook">FB</a><a href="#" data-demo="Demo: social media link" aria-label="TikTok">TT</a><a href="#" data-demo="Demo: social media link" aria-label="YouTube">YT</a></div></div>' +
         '<div><h4>Explore</h4><ul><li><a href="invitations.html">Digital Invitations</a></li><li><a href="vendors.html">Wedding Vendors</a></li><li><a href="inspiration.html">Inspiration</a></li><li><a href="vendor-registration.html">Vendor Registration</a></li></ul></div>' +
         '<div><h4>Company</h4><ul><li><a href="info.html?p=about">About Us</a></li><li><a href="info.html?p=contact">Contact Us</a></li><li><a href="login.html">Log In</a></li><li><a href="register.html">Register</a></li></ul></div>' +
@@ -175,6 +198,28 @@
       '<span class="sample-note">Sample listing &ndash; fictional business</span>' +
       '<div class="actions"><a class="btn btn-sm btn-primary" href="vendor-profile.html?id=' + v.id + '">View Profile</a></div></div></article>';
   }
+  function vendorAd(v) {
+    var c = catStyle(v.cat);
+    return '<article class="card ad-card"><div class="img" style="background-image:' + bg(c.motif, c.c1, c.c2) + '"><span class="pill" style="position:absolute;top:12px;left:12px">Featured</span></div>' +
+      '<div class="body"><span class="tag">' + esc(v.cat) + '</span><h3>' + esc(v.name) + '</h3><div class="meta">&#9679; ' + esc(v.district) + ', ' + esc(v.state) + '</div>' +
+      '<div class="ad-price">From <b>' + rm(vendorFrom(v)) + '</b></div>' +
+      '<div class="actions"><a class="btn btn-sm btn-primary" href="vendor-profile.html?id=' + v.id + '">View Profile</a></div></div></article>';
+  }
+  var CAT_ICONS = {
+    'Wedding Planner': '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+    'Venue': '<path d="M3 21h18M5 21V11h14v10M4 11l8-6.5L20 11"/><path d="M9.5 21v-5a2.5 2.5 0 0 1 5 0v5"/>',
+    'Catering': '<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V9M10 9h4"/><path d="M4 21h16"/>',
+    'Decoration': '<circle cx="12" cy="6.6" r="2.6"/><circle cx="16.4" cy="9.8" r="2.6"/><circle cx="14.7" cy="14.9" r="2.6"/><circle cx="9.3" cy="14.9" r="2.6"/><circle cx="7.6" cy="9.8" r="2.6"/><circle cx="12" cy="11" r="1.1"/>',
+    'Photographer': '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    'Videographer': '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',
+    'Bridal Makeup': '<path d="M9 21h6v-8H9z"/><path d="M9 13V8.5L13 4l2 2.5V13"/><path d="M9 16.5h6"/>',
+    'Bridal Boutique': '<path d="M9.5 3l1 4-3 3.5 2 1.5L5 21h14l-4.5-9 2-1.5-3-3.5 1-4"/><path d="M10.5 7h3"/>',
+    'Wedding Attire': '<path d="M8 3l4 3.5L16 3l5 3-2 4.5-3-1.2V21H8V9.3l-3 1.2L3 6z"/><path d="M12 6.5V21"/>',
+    'Wedding Gifts': '<rect x="4" y="10" width="16" height="11" rx="1"/><path d="M3 10h18M12 10v11"/><path d="M12 10c-1.5-4-6-4.5-6-1.5S12 10 12 10zM12 10c1.5-4 6-4.5 6-1.5S12 10 12 10z"/>',
+    'Emcee': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>',
+    'Wedding Cake & Desserts': '<path d="M4 21h16M5 21v-6h14v6M7 15v-4h10v4"/><path d="M12 11V8"/><path d="M12 6.5c-.9-.9 0-2.3 0-3.5.9 1.2 1 2.6 0 3.5z"/>',
+    _: '<path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/>'
+  };
   function articleCard(a) {
     return '<article class="card"><div class="img" style="background-image:' + bg(a.motif, a.c1, a.c2) + '"></div><div class="body"><span class="tag">' + esc(a.cat) + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(a.excerpt) + '</p>' +
       '<div class="actions"><a class="btn btn-sm" href="article.html?id=' + a.id + '">Read More</a></div></div></article>';
@@ -248,10 +293,11 @@
     $('#feat-1').style.backgroundImage = bg('floral', '#F8F3FF', '#E9DDFB', '#9B8CFF');
     $('#feat-2').style.backgroundImage = bg('arch', '#FDF1F5', '#F2C4D5', '#FFFFFF');
     $('#feat-3').style.backgroundImage = bg('dots', '#9B8CFF', '#F0A3BF', '#FFFFFF');
-    $('#home-templates').innerHTML = TEMPLATES.map(templateCard).join('');
-    bindPreview($('#home-templates'));
-    $('#home-cats').innerHTML = VENDOR_CATS.map(function (c) {
-      return '<a class="cat" href="vendors.html?cat=' + encodeURIComponent(c.name) + '" style="background-image:' + bg(c.motif, c.c1, c.c2) + '"><span>' + esc(c.name) + '</span></a>';
+    var two = ['batik-kain', 'batik-nila'].map(getTemplate).filter(Boolean);
+    $('#ib-2d').innerHTML = two.map(function (t, i) { return '<div class="ib-card c' + i + '">' + renderInvitation(t, SAMPLE_INV) + '</div>'; }).join('');
+    $('#ib-2d-count').textContent = TEMPLATES.length + ' designs, more coming';
+    $('#home-cats').innerHTML = VENDOR_CATS.map(function (c, i) {
+      return '<a class="cat-ic" href="vendors.html?cat=' + encodeURIComponent(c.name) + '"><span class="ci ci' + (i % 4) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_ICONS[c.name] || CAT_ICONS._) + '</svg></span><b>' + esc(c.name) + '</b></a>';
     }).join('');
     fillSelect($('#hs-state'), Object.keys(STATES), 'All States');
     fillSelect($('#hs-cat'), catNames(), 'All Categories');
@@ -263,12 +309,16 @@
       if ($('#hs-cat').value) p.set('cat', $('#hs-cat').value);
       location.href = 'vendors.html?' + p.toString();
     });
-    $('#home-vendors').innerHTML = VENDORS.filter(function (v) { return v.featured; }).slice(0, 6).map(vendorCard).join('');
-    $('#home-states').innerHTML = Object.keys(STATES).map(function (s) {
-      var n = VENDORS.filter(function (v) { return v.state === s; }).length;
-      return '<a class="state" href="vendors.html?state=' + encodeURIComponent(s) + '"><strong>' + esc(s) + '</strong><small>' + n + ' sample listing' + (n === 1 ? '' : 's') + '</small></a>';
-    }).join('');
-    $('#home-articles').innerHTML = ARTICLES.slice(0, 5).map(articleCard).join('');
+    /* featured spots rotate daily: in a real launch these are the vendors who paid for that day */
+    var pool = VENDORS.slice(), day = Math.floor((Date.now() + 8 * 3600e3) / 864e5), start = day % pool.length;
+    var order = pool.slice(start).concat(pool.slice(0, start));
+    var spot = order[0], sc = catStyle(spot.cat);
+    $('#home-spot').innerHTML = '<a class="spot" href="vendor-profile.html?id=' + spot.id + '"><div class="spot-img" style="--c1:' + sc.c1 + ';--c2:' + sc.c2 + '"><span class="pill">Vendor of the Day</span></div>' +
+      '<div class="spot-body"><span class="tag">' + esc(spot.cat) + '</span><h3>' + esc(spot.name) + '</h3><div class="meta">&#9679; ' + esc(spot.district) + ', ' + esc(spot.state) + '</div>' +
+      '<div class="spot-price">From <b>' + rm(vendorFrom(spot)) + '</b></div><span class="btn btn-primary btn-sm">View Profile</span>' +
+      '<small class="spot-date">Featured on ' + new Date(day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '</small></div></a>';
+    $('#home-vendors').innerHTML = order.slice(1, 9).map(vendorAd).join('');
+    $('#home-articles').innerHTML = ARTICLES.map(articleCard).join('');
   };
 
   pages.invitations = function () {
@@ -537,9 +587,21 @@
   pages.auth = function () {
     var mode = document.body.getAttribute('data-mode');
     $('#auth-art').style.backgroundImage = bg('arch', '#2A2340', '#0D0B14', '#C9B8FF');
-    $('#auth-form').addEventListener('submit', function (e) {
+    var af = $('#auth-form'), want = param('as') || param('role');
+    if (want) { var r = af.querySelector('input[value="' + want + '"]'); if (r) r.checked = true; }
+    if (mode === 'register') {
+      var syncRole = function () {
+        var v = af.elements.role.value === 'vendor';
+        $('#vendor-note').hidden = !v;
+        ['name', 'email', 'password', 'confirm'].forEach(function (k) { af.elements[k].closest('.field').hidden = v; af.elements[k].required = !v; });
+        af.querySelector('button[type=submit]').textContent = v ? 'Continue to Vendor Registration' : 'Create Account';
+      };
+      $$('input[name=role]', af).forEach(function (r) { r.addEventListener('change', syncRole); }); syncRole();
+    }
+    af.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target;
+      if (mode === 'register' && f.elements.role.value === 'vendor') { location.href = 'vendor-registration.html'; return; }
       if (mode === 'register') {
         if (f.elements.password.value !== f.elements.confirm.value) { toast('Passwords do not match.'); return; }
         var role = f.elements.role.value, db = TD.db();
