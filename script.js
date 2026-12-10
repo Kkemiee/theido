@@ -44,14 +44,21 @@
   /* ---------- vendor account: register first, then the business form ---------- */
   var VACC = 'theido_vendor_account';
   function vendorAccount() { try { return JSON.parse(localStorage.getItem(VACC) || 'null'); } catch (e) { return null; } }
-  function saveVendorAccount(email) {
-    try { localStorage.setItem(VACC, JSON.stringify({ email: email, created: new Date().toISOString() })); } catch (e) {}
+  function usernameProblem(u) {
+    if (!/^[A-Za-z0-9_]{4,20}$/.test(u)) return 'Username must be 4 to 20 letters, numbers or _ (no spaces).';
+    if (/^ADMIN/i.test(u)) return 'Usernames starting with ADMIN are reserved for the THEIDO team.';
+    return '';
+  }
+  function saveVendorAccount(email, username) {
+    var old = vendorAccount() || {};
+    try { localStorage.setItem(VACC, JSON.stringify({ email: email || old.email || '', username: username || old.username || '', created: old.created || new Date().toISOString() })); } catch (e) {}
     if (window.TD) { var db = TD.db(); db.session.role = 'vendor'; TD.save(); }
   }
   function vendorSignup() {
     modal('<div class="vsign"><span class="eyebrow">Step 1 of 2</span><h3>Register first to list your business</h3>' +
-      '<p>Create your THEIDO vendor account. Your email is your username and is also used to recover your account.</p>' +
-      '<form id="vs-form" novalidate><div class="field"><label for="vs-email">Email (your username)</label><input id="vs-email" type="email" autocomplete="username" required></div>' +
+      '<p>Create your THEIDO vendor account. Your email is used to recover your account.</p>' +
+      '<form id="vs-form" novalidate><div class="field"><label for="vs-email">Email</label><input id="vs-email" type="email" autocomplete="email" required></div>' +
+      '<div class="field"><label for="vs-user">Create a username</label><input id="vs-user" autocomplete="username" autocapitalize="none" maxlength="20" required><div class="hint">4 to 20 letters, numbers or _. You can log in with this or your email.</div></div>' +
       '<div class="field"><label for="vs-pw">Password</label><input id="vs-pw" type="password" autocomplete="new-password" minlength="8" required><div class="hint">At least 8 characters.</div></div>' +
       '<div class="field"><label for="vs-pw2">Confirm password</label><input id="vs-pw2" type="password" autocomplete="new-password" minlength="8" required></div>' +
       '<p class="vs-err" id="vs-err" role="alert"></p>' +
@@ -62,11 +69,12 @@
     setTimeout(function () { $('#vs-email').focus(); }, 50);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var em = $('#vs-email').value.trim(), p1 = $('#vs-pw').value, p2 = $('#vs-pw2').value;
+      var em = $('#vs-email').value.trim(), un = $('#vs-user').value.trim(), p1 = $('#vs-pw').value, p2 = $('#vs-pw2').value;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = 'Please enter a valid email address.'; return; }
+      if (usernameProblem(un)) { err.textContent = usernameProblem(un); return; }
       if (p1.length < 8) { err.textContent = 'Your password needs at least 8 characters.'; return; }
       if (p1 !== p2) { err.textContent = 'The passwords do not match.'; return; }
-      saveVendorAccount(em);
+      saveVendorAccount(em, un);
       err.textContent = '';
       f.innerHTML = '<div class="center"><div style="font-size:2.2rem;color:var(--gold-t)">&#10003;</div><h3>Account created</h3><p>Taking you to your business details&hellip;</p></div>';
       setTimeout(function () { location.href = 'vendor-registration.html'; }, 1100);
@@ -555,9 +563,9 @@
     var acc = vendorAccount();
     if (!acc) { setTimeout(vendorSignup, 300); }
     else {
-      $('#r-email').value = acc.email;
+      if (acc.email) $('#r-email').value = acc.email;
       var note = document.createElement('div'); note.className = 'alert'; note.style.marginBottom = '1.2rem';
-      note.innerHTML = '<b>Step 2 of 2.</b> Signed in as ' + esc(acc.email) + '. Fill in your business details below.';
+      note.innerHTML = '<b>Step 2 of 2.</b> Signed in as ' + esc(acc.username || acc.email) + '. Fill in your business details below.';
       $('#vendor-form').parentNode.insertBefore(note, $('#vendor-form'));
     }
     fillSelect($('#r-cat'), catNames(), 'Select category');
@@ -640,7 +648,6 @@
         var v = af.elements.role.value === 'vendor';
         $('#vendor-note').hidden = !v;
         af.elements.name.closest('.field').hidden = v; af.elements.name.required = !v;
-        af.elements.email.previousElementSibling.textContent = v ? 'Email (your username)' : 'Email';
         af.querySelector('button[type=submit]').textContent = v ? 'Create Account & Continue' : 'Create Account';
       };
       $$('input[name=role]', af).forEach(function (r) { r.addEventListener('change', syncRole); }); syncRole();
@@ -648,10 +655,11 @@
     af.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target;
+      if (mode === 'register' && usernameProblem(f.elements.username.value.trim())) { toast(usernameProblem(f.elements.username.value.trim())); return; }
       if (mode === 'register' && f.elements.role.value === 'vendor') {
         if (f.elements.password.value.length < 8) { toast('Your password needs at least 8 characters.'); return; }
         if (f.elements.password.value !== f.elements.confirm.value) { toast('Passwords do not match.'); return; }
-        saveVendorAccount(f.elements.email.value.trim()); toast('Account created. Now add your business details.');
+        saveVendorAccount(f.elements.email.value.trim(), f.elements.username.value.trim()); toast('Account created. Now add your business details.');
         setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return;
       }
       if (mode === 'register') {
@@ -666,9 +674,10 @@
         /* THEIDO team usernames are ADMIN + two digits + _ + name (for example ADMIN01_MARYAM, ADMIN02_AISYAH)
            and open the admin dashboard. Demo only: a real launch must check the admin role on the server, never the name alone. */
         if (who.indexOf('@') < 0 && /^ADMIN\d{2}_[A-Z]+$/i.test(who)) as = 'admin';
-        else if (who.indexOf('@') < 0) { toast('Please log in with your email address.'); return; }
+        else if (who.indexOf('@') < 0 && /^ADMIN/i.test(who)) { toast('This admin username is not recognised.'); return; }
+        else if (who.indexOf('@') < 0 && usernameProblem(who)) { toast('Please enter your email or username.'); return; }
         TD.db().session.role = as; TD.save();
-        if (as === 'vendor') saveVendorAccount(f.elements.email.value.trim());
+        if (as === 'vendor') { if (who.indexOf('@') > -1) saveVendorAccount(who); else saveVendorAccount('', who); }
         if (as === 'vendor' && param('next') === 'vendor-registration') { toast('Logged in. Opening your business details…'); setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return; }
         toast(as === 'admin' ? 'Welcome, THEIDO team. Opening the admin dashboard…' : 'Demo login – no real authentication. Redirecting…');
         setTimeout(function () { location.href = as + '-dashboard.html'; }, 900);
