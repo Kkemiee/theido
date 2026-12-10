@@ -114,6 +114,23 @@
 
     /* drag to scroll the template strip */
     [].forEach.call(document.querySelectorAll('.hscroll'), function (strip) {
+      /* arrows so people can see the row scrolls sideways */
+      var wrap = document.createElement('div'); wrap.className = 'hs-wrap';
+      strip.parentNode.insertBefore(wrap, strip); wrap.appendChild(strip);
+      var chev = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>'; };
+      var prev = document.createElement('button'), next = document.createElement('button');
+      prev.type = next.type = 'button'; prev.className = 'hs-btn prev'; next.className = 'hs-btn next';
+      prev.setAttribute('aria-label', 'Scroll left'); next.setAttribute('aria-label', 'Scroll right');
+      prev.innerHTML = chev(-1); next.innerHTML = chev(1);
+      wrap.appendChild(prev); wrap.appendChild(next);
+      function step(d) { strip.scrollBy({ left: d * Math.max(220, strip.clientWidth * 0.8), behavior: reduce ? 'auto' : 'smooth' }); }
+      prev.addEventListener('click', function () { step(-1); }); next.addEventListener('click', function () { step(1); });
+      function upd() {
+        var max = strip.scrollWidth - strip.clientWidth - 4;
+        prev.disabled = strip.scrollLeft <= 12; next.disabled = strip.scrollLeft >= max - 8;
+        wrap.classList.toggle('more-r', strip.scrollLeft < max); wrap.classList.toggle('more-l', strip.scrollLeft > 12);
+      }
+      strip.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd(); setTimeout(upd, 600);
       var down = false, sx = 0, sl = 0, moved = false;
       strip.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = strip.scrollLeft; });
       addEventListener('pointermove', function (e) { if (!down) return; var d = e.clientX - sx; if (Math.abs(d) > 4) { moved = true; strip.classList.add('dragging'); } strip.scrollLeft = sl - d; });

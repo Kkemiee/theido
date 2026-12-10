@@ -41,6 +41,44 @@
 
 
   function rm(n) { n = Number(n); return 'RM' + (Math.round(n * 100) % 100 ? n.toFixed(2) : n.toFixed(0)); }
+  /* ---------- vendor account: register first, then the business form ---------- */
+  var VACC = 'theido_vendor_account';
+  function vendorAccount() { try { return JSON.parse(localStorage.getItem(VACC) || 'null'); } catch (e) { return null; } }
+  function saveVendorAccount(email) {
+    try { localStorage.setItem(VACC, JSON.stringify({ email: email, created: new Date().toISOString() })); } catch (e) {}
+    if (window.TD) { var db = TD.db(); db.session.role = 'vendor'; TD.save(); }
+  }
+  function vendorSignup() {
+    modal('<div class="vsign"><span class="eyebrow">Step 1 of 2</span><h3>Register first to list your business</h3>' +
+      '<p>Create your THEIDO vendor account. Your email is your username and is also used to recover your account.</p>' +
+      '<form id="vs-form" novalidate><div class="field"><label for="vs-email">Email (your username)</label><input id="vs-email" type="email" autocomplete="username" required></div>' +
+      '<div class="field"><label for="vs-pw">Password</label><input id="vs-pw" type="password" autocomplete="new-password" minlength="8" required><div class="hint">At least 8 characters.</div></div>' +
+      '<div class="field"><label for="vs-pw2">Confirm password</label><input id="vs-pw2" type="password" autocomplete="new-password" minlength="8" required></div>' +
+      '<p class="vs-err" id="vs-err" role="alert"></p>' +
+      '<button class="btn btn-primary btn-block" type="submit">Create Account &amp; Continue</button></form>' +
+      '<p class="hint center" style="margin-top:.9rem">Step 2 is your business details. Already have an account? <a href="login.html?as=vendor&amp;next=vendor-registration" style="color:var(--gold-t);font-weight:600">Log in</a></p>' +
+      '<p class="hint center" style="margin-top:.3rem">Demo only. No real account is created and the password is not stored.</p></div>');
+    var f = $('#vs-form'), err = $('#vs-err');
+    setTimeout(function () { $('#vs-email').focus(); }, 50);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = $('#vs-email').value.trim(), p1 = $('#vs-pw').value, p2 = $('#vs-pw2').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = 'Please enter a valid email address.'; return; }
+      if (p1.length < 8) { err.textContent = 'Your password needs at least 8 characters.'; return; }
+      if (p1 !== p2) { err.textContent = 'The passwords do not match.'; return; }
+      saveVendorAccount(em);
+      err.textContent = '';
+      f.innerHTML = '<div class="center"><div style="font-size:2.2rem;color:var(--gold-t)">&#10003;</div><h3>Account created</h3><p>Taking you to your business details&hellip;</p></div>';
+      setTimeout(function () { location.href = 'vendor-registration.html'; }, 1100);
+    });
+  }
+  window.THEIDO_vendorSignup = vendorSignup;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="vendor-registration.html"]');
+    if (!a || vendorAccount()) return;
+    e.preventDefault(); vendorSignup();
+  });
+
   /* ---------- header / footer ---------- */
   function renderChrome() {
     var nav = document.body.getAttribute('data-nav') || '';
@@ -514,6 +552,14 @@
     });
   }
   pages.vendorReg = function () {
+    var acc = vendorAccount();
+    if (!acc) { setTimeout(vendorSignup, 300); }
+    else {
+      $('#r-email').value = acc.email;
+      var note = document.createElement('div'); note.className = 'alert'; note.style.marginBottom = '1.2rem';
+      note.innerHTML = '<b>Step 2 of 2.</b> Signed in as ' + esc(acc.email) + '. Fill in your business details below.';
+      $('#vendor-form').parentNode.insertBefore(note, $('#vendor-form'));
+    }
     fillSelect($('#r-cat'), catNames(), 'Select category');
     fillSelect($('#r-state'), Object.keys(STATES), 'Select state');
     $('#r-state').addEventListener('change', function () { fillSelect($('#r-dist'), STATES[this.value] || [], 'Select district'); });
@@ -593,15 +639,21 @@
       var syncRole = function () {
         var v = af.elements.role.value === 'vendor';
         $('#vendor-note').hidden = !v;
-        ['name', 'email', 'password', 'confirm'].forEach(function (k) { af.elements[k].closest('.field').hidden = v; af.elements[k].required = !v; });
-        af.querySelector('button[type=submit]').textContent = v ? 'Continue to Vendor Registration' : 'Create Account';
+        af.elements.name.closest('.field').hidden = v; af.elements.name.required = !v;
+        af.elements.email.previousElementSibling.textContent = v ? 'Email (your username)' : 'Email';
+        af.querySelector('button[type=submit]').textContent = v ? 'Create Account & Continue' : 'Create Account';
       };
       $$('input[name=role]', af).forEach(function (r) { r.addEventListener('change', syncRole); }); syncRole();
     }
     af.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target;
-      if (mode === 'register' && f.elements.role.value === 'vendor') { location.href = 'vendor-registration.html'; return; }
+      if (mode === 'register' && f.elements.role.value === 'vendor') {
+        if (f.elements.password.value.length < 8) { toast('Your password needs at least 8 characters.'); return; }
+        if (f.elements.password.value !== f.elements.confirm.value) { toast('Passwords do not match.'); return; }
+        saveVendorAccount(f.elements.email.value.trim()); toast('Account created. Now add your business details.');
+        setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return;
+      }
       if (mode === 'register') {
         if (f.elements.password.value !== f.elements.confirm.value) { toast('Passwords do not match.'); return; }
         var role = f.elements.role.value, db = TD.db();
@@ -611,6 +663,8 @@
         modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Demo registration complete</h3><p style="margin:.6rem 0 1.2rem">No account was created and no password was stored. Continue to the demo dashboard.</p><a class="btn btn-primary" href="' + (role === 'vendor' ? 'vendor-dashboard.html' : 'couple-dashboard.html') + '">Continue</a></div>');
       } else {
         var as = f.elements.as.value; TD.db().session.role = as; TD.save();
+        if (as === 'vendor') saveVendorAccount(f.elements.email.value.trim());
+        if (as === 'vendor' && param('next') === 'vendor-registration') { toast('Logged in. Opening your business details…'); setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return; }
         toast('Demo login – no real authentication. Redirecting…');
         setTimeout(function () { location.href = as + '-dashboard.html'; }, 900);
       }
