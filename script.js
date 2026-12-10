@@ -662,10 +662,15 @@
         TD.save();
         modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Demo registration complete</h3><p style="margin:.6rem 0 1.2rem">No account was created and no password was stored. Continue to the demo dashboard.</p><a class="btn btn-primary" href="' + (role === 'vendor' ? 'vendor-dashboard.html' : 'couple-dashboard.html') + '">Continue</a></div>');
       } else {
-        var as = f.elements.as.value; TD.db().session.role = as; TD.save();
+        var who = f.elements.email.value.trim(), as = f.elements.as.value;
+        /* THEIDO team usernames are ADMIN + two digits + _ + name (for example ADMIN01_MARYAM, ADMIN02_AISYAH)
+           and open the admin dashboard. Demo only: a real launch must check the admin role on the server, never the name alone. */
+        if (who.indexOf('@') < 0 && /^ADMIN\d{2}_[A-Z]+$/i.test(who)) as = 'admin';
+        else if (who.indexOf('@') < 0) { toast('Please log in with your email address.'); return; }
+        TD.db().session.role = as; TD.save();
         if (as === 'vendor') saveVendorAccount(f.elements.email.value.trim());
         if (as === 'vendor' && param('next') === 'vendor-registration') { toast('Logged in. Opening your business details…'); setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return; }
-        toast('Demo login – no real authentication. Redirecting…');
+        toast(as === 'admin' ? 'Welcome, THEIDO team. Opening the admin dashboard…' : 'Demo login – no real authentication. Redirecting…');
         setTimeout(function () { location.href = as + '-dashboard.html'; }, 900);
       }
     });
