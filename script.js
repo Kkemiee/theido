@@ -168,12 +168,10 @@
     var d = $('#bell-drop'); if (!d) return;
     var role = db.session.role;
     d.innerHTML = '<div class="bd-head"><b>Notifications</b><button type="button" class="linkish" id="bd-all">Mark all read</button></div>' +
-      '<div class="bd-role">Viewing as <select id="bd-role" aria-label="Demo role"><option value="couple">Couple (Aisyah &amp; Hakim)</option><option value="vendor">Vendor (' + esc(TD.vendor(db.session.vendorId).name) + ')</option><option value="admin">Admin</option></select> <span class="sample-note">demo</span></div>' +
-      '<div class="bd-list">' + (list.length ? list.slice(0, 8).map(function (n) {
+            '<div class="bd-list">' + (list.length ? list.slice(0, 8).map(function (n) {
         return '<a href="' + esc(n.link || dashFor(role)) + '" class="bd-item' + (n.read ? '' : ' unread') + '" data-nid="' + n.id + '"><span class="bd-type">' + esc(n.type) + '</span><b>' + esc(n.title) + '</b>' + (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + ago(n.at) + '</small></a>';
       }).join('') : '<p class="hint" style="padding:1rem">No notifications yet.</p>') + '</div>' +
       '<a class="bd-foot" href="' + dashFor(role) + '#' + (role === 'vendor' ? 'v-notif' : role === 'admin' ? 'a-notif' : 'p-notif') + '">View all notifications</a>';
-    $('#bd-role').value = role;
   }
   function setupBell() {
     var b = $('#bell'), d = $('#bell-drop'); if (!b || !window.TD) { if (b) b.style.display = 'none'; return; }
@@ -750,8 +748,10 @@
         THEIDO_auth.syncDemo(p);
         if (p.role === 'vendor') saveVendorAccount(p.email, p.username);
         if (p.role === 'vendor' && param('next') === 'vendor-registration') { toast('Logged in. Opening your business details…'); setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return; }
+        var next = param('next') || '', go = THEIDO_auth.dashboardFor(p.role);
+        if (/^[a-z0-9-]+\.html([?#].*)?$/i.test(next)) go = next;
         toast(p.role === 'admin' ? 'Welcome, THEIDO team. Opening the admin dashboard…' : 'Welcome back, ' + (p.full_name ? p.full_name.split(' ')[0] : p.username) + '.');
-        setTimeout(function () { location.href = THEIDO_auth.dashboardFor(p.role); }, 900);
+        setTimeout(function () { location.href = go; }, 900);
       });
     });
   };

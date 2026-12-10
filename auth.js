@@ -121,6 +121,29 @@
     dashboardFor: function (role) { return DASH[role] || DASH.couple; }
   };
 
+  /* Lock pages to the right role. Each dashboard only opens for its own role.
+     Real data is still protected by the database rules, this just stops the wrong person seeing a page. */
+  var LOCK = { couple: 'couple', vendorDash: 'vendor', admin: 'admin', checkout: 'couple' };
+  var need = LOCK[document.body.getAttribute('data-page')];
+  if (need) {
+    document.body.style.visibility = 'hidden';
+    (async function () {
+      var p = null;
+      try { p = await profile(); } catch (e) {}
+      var here = location.pathname.split('/').pop() + location.search + location.hash;
+      if (!p) {
+        location.replace('login.html?' + (need === 'vendor' ? 'as=vendor&' : '') + 'next=' + encodeURIComponent(here));
+        return;
+      }
+      if (p.role !== need) {
+        location.replace(DASH[p.role] || 'index.html');
+        return;
+      }
+      syncDemo(p);
+      document.body.style.visibility = '';
+    })();
+  }
+
   if (sb) {
     if (document.readyState === 'complete') updateHeader();
     else window.addEventListener('load', updateHeader);
