@@ -241,13 +241,36 @@
       });
     });
   }
+  /* Live vendors can serve many states and districts */
+  function serves(v, st, di) {
+    if (!v.areas) return (!st || v.state === st) && (!di || v.district === di);
+    return v.areas.some(function (a) { return (!st || a.state === st) && (!di || a.district === di); });
+  }
+  function placeText(v) {
+    if (!v.areas) return v.district + ', ' + v.state;
+    var sts = []; v.areas.forEach(function (a) { if (sts.indexOf(a.state) < 0) sts.push(a.state); });
+    if (!sts.length) return 'Malaysia';
+    if (sts.length === 1) { var n = v.areas.length; return n === 1 ? v.district + ', ' + v.state : v.state + ' (' + n + ' districts)'; }
+    return 'Serves ' + sts.slice(0, 2).join(', ') + (sts.length > 2 ? ' +' + (sts.length - 2) + ' more' : '');
+  }
+  function socialUrl(k, val) {
+    if (!val) return '';
+    val = String(val).trim();
+    if (/^https?:\/\//i.test(val)) return val;
+    var h = val.replace(/^@/, '');
+    if (k === 'ig') return 'https://instagram.com/' + h;
+    if (k === 'tt') return 'https://www.tiktok.com/@' + h;
+    if (k === 'fb') return 'https://' + (/facebook\.com/i.test(h) ? h : 'facebook.com/' + h);
+    return 'https://' + h;
+  }
+
   function vendorCard(v) {
     var c = catStyle(v.cat);
     return '<article class="card"><div class="img" style="background-image:' + bg(c.motif, c.c1, c.c2) + '">' +
       (v.featured ? '<span class="pill" style="position:absolute;top:12px;left:12px;background:var(--gold)">Featured</span>' : '') + '</div>' +
-      '<div class="body"><span class="tag">' + esc(v.cat) + '</span><h3>' + esc(v.name) + '</h3><div class="meta">&#9679; ' + esc(v.district) + ', ' + esc(v.state) + '</div><p>' + esc(v.desc) + '</p>' +
+      '<div class="body"><span class="tag">' + esc(v.cat) + '</span><h3>' + esc(v.name) + '</h3><div class="meta">&#9679; ' + esc(placeText(v)) + '</div><p>' + esc(v.desc) + '</p>' +
       '<div class="meta"><b style="color:var(--ink)">From ' + rm(vendorFrom(v)) + '</b>' + (window.TD && TD.responseStats(v.id).label ? ' &middot; ' + esc(TD.responseStats(v.id).label) : '') + '</div>' +
-      '<span class="sample-note">Sample listing &ndash; fictional business</span>' +
+      (v.live ? '' : '<span class="sample-note">Sample listing &ndash; fictional business</span>') +
       '<div class="actions"><a class="btn btn-sm btn-primary" href="vendor-profile.html?id=' + v.id + '">View Profile</a></div></div></article>';
   }
   function vendorAd(v) {
@@ -482,15 +505,15 @@
     function draw() {
       var term = F.q.value.trim().toLowerCase();
       var list = VENDORS.filter(function (v) {
-        return (!F.cat.value || v.cat === F.cat.value) && (!F.state.value || v.state === F.state.value) && (!F.dist.value || v.district === F.dist.value) &&
+        return (!F.cat.value || v.cat === F.cat.value) && serves(v, F.state.value, F.dist.value) &&
           (!F.date.value || TD.isAvailable(v.id, F.date.value)) && inBudget(v) &&
-          (!term || (v.name + v.cat + v.desc + v.state + v.district).toLowerCase().indexOf(term) > -1);
+          (!term || (v.name + v.cat + v.desc + v.state + v.district + (v.areas ? v.areas.map(function (a) { return a.state + a.district; }).join('') : '')).toLowerCase().indexOf(term) > -1);
       });
       var s = F.sort.value;
       list.sort(function (a, b) {
         if (s === 'name') return a.name.localeCompare(b.name);
         if (s === 'location') return (a.state + a.district).localeCompare(b.state + b.district);
-        return (b.featured - a.featured) || a.name.localeCompare(b.name);
+        return (b.featured - a.featured) || ((b.live ? 1 : 0) - (a.live ? 1 : 0)) || a.name.localeCompare(b.name);
       });
       $('#v-count').textContent = list.length + ' vendor' + (list.length === 1 ? '' : 's') + ' found' + (F.date.value ? ' available on ' + TD.fmtLongDate(F.date.value) : '');
       $('#v-grid').innerHTML = list.length ? list.map(function (v) { return vendorCard(v).replace('View Profile', 'View Details').replace('vendor-profile.html?id=' + v.id, 'vendor-profile.html?id=' + v.id + (F.date.value ? '&amp;date=' + F.date.value : '')); }).join('') : '<div class="empty">No vendors match your filters yet. Try a different category or location.</div>';
@@ -516,15 +539,29 @@
       web: ['Website', slug + '.com.my', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3z"/>']
     };
     var keys = ['ig', 'fb', 'tt', 'web'];
+    if (v.live) {
+      keys = keys.filter(function (k) { return v[k]; });
+      keys.forEach(function (k) { SOC[k][1] = String(v[k]).replace(/^https?:\/\/(www\.)?/i, ''); SOC[k][3] = socialUrl(k, v[k]); });
+      var link = function (k, inner, cls, extra) { return '<a class="' + cls + '" href="' + esc(SOC[k][3]) + '" target="_blank" rel="noopener"' + (extra || '') + '>' + inner + '</a>'; };
+      $('#vp-socials').innerHTML = keys.map(function (k) { var x = SOC[k]; return link(k, '<span class="soc-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + x[2] + '</svg></span><span><b>' + x[0] + '</b><small>' + esc(x[1]) + '</small></span>', 'soc-card'); }).join('');
+      $('#vp-soc-mini').innerHTML = keys.map(function (k) { var x = SOC[k]; return link(k, '<svg viewBox="0 0 24 24" aria-hidden="true">' + x[2] + '</svg>', '', ' aria-label="' + x[0] + '" title="' + x[0] + '"'); }).join('');
+    } else {
     $('#vp-socials').innerHTML = keys.map(function (k) { var x = SOC[k]; return '<a class="soc-card" href="#" data-demo="Sample listing: social media links open the vendor\'s real accounts after launch."><span class="soc-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + x[2] + '</svg></span><span><b>' + x[0] + '</b><small>' + esc(x[1]) + '</small></span></a>'; }).join('');
-    $('#vp-soc-mini').innerHTML = keys.map(function (k) { var x = SOC[k]; return '<a href="#" data-demo="Sample listing: social media links open the vendor\'s real accounts after launch." aria-label="' + x[0] + '" title="' + x[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + x[2] + '</svg></a>'; }).join('');
-    $('#vp-loc').textContent = v.district + ', ' + v.state;
-    $('#vp-desc').textContent = v.desc + ' This is a fictional sample profile created for the THEIDO prototype.';
-    $('#vp-services').innerHTML = v.services.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    }
+    if (!v.live) $('#vp-soc-mini').innerHTML = keys.map(function (k) { var x = SOC[k]; return '<a href="#" data-demo="Sample listing: social media links open the vendor\'s real accounts after launch." aria-label="' + x[0] + '" title="' + x[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + x[2] + '</svg></a>'; }).join('');
+    $('#vp-loc').textContent = placeText(v);
+    $('#vp-desc').textContent = v.live ? v.desc : v.desc + ' This is a fictional sample profile created for the THEIDO prototype.';
+    if (v.live) {
+      var byState = {}; v.areas.forEach(function (a) { (byState[a.state] = byState[a.state] || []).push(a.district); });
+      var sv = $('#vp-services'); sv.previousElementSibling.textContent = 'Service Areas';
+      sv.innerHTML = Object.keys(byState).map(function (st) { return '<li><b>' + esc(st) + '</b>: ' + esc(byState[st].join(', ')) + '</li>'; }).join('');
+    } else {
+      $('#vp-services').innerHTML = v.services.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    }
     $('#vp-packages').innerHTML = pk.map(function (p) {
       return '<div class="pkg"><div><b>' + esc(p.name) + '</b><p>' + esc(p.desc) + '</p></div><div class="pkg-r"><strong>' + rm(p.price) + '</strong><button class="btn btn-sm" type="button" data-enq-pkg="' + esc(p.name) + '">Enquire</button></div></div>';
-    }).join('') + '<p class="hint">Sample prices. The vendor confirms the final price in a formal quotation.</p>';
-    $('#vp-address').textContent = v.district + ', ' + v.state + '. Full address is shared after booking.';
+    }).join('') + '<p class="hint">' + (v.live ? 'Typical prices for this category.' : 'Sample prices.') + ' The vendor confirms the final price in a formal quotation.</p>';
+    $('#vp-address').textContent = placeText(v) + '. Full address is shared after booking.';
     var motifs = ['floral', 'arch', 'dots', 'lines', 'leaf', 'diamond'];
     $('#vp-gallery').innerHTML = motifs.map(function (m, i) { return '<div style="background-image:' + bg(m, i % 2 ? c.c2 : c.c1, i % 2 ? c.c1 : c.c2) + '"></div>'; }).join('');
     $('#vp-from').textContent = rm(vendorFrom(v));
@@ -537,7 +574,7 @@
     dIn.addEventListener('change', avail); avail();
     $('#vp-enq').addEventListener('click', function () { enquiryModal(v, '', dIn.value); });
     $('#vp-packages').addEventListener('click', function (e) { var b = e.target.closest('[data-enq-pkg]'); if (b) enquiryModal(v, b.getAttribute('data-enq-pkg'), dIn.value); });
-    $('#vp-related').innerHTML = VENDORS.filter(function (x) { return x.id !== v.id && (x.cat === v.cat || x.state === v.state); }).slice(0, 3).map(vendorCard).join('');
+    $('#vp-related').innerHTML = VENDORS.filter(function (x) { return x.id !== v.id && (x.cat === v.cat || serves(x, v.state)); }).slice(0, 3).map(vendorCard).join('');
   };
 
   function enquiryModal(v, pkgName, date) {
@@ -866,6 +903,9 @@
     renderChrome();
     document.addEventListener('click', function (e) { if (e.target.closest('.inv-gift')) openGiftModal(); });
     var p = document.body.getAttribute('data-page');
-    if (p && pages[p]) pages[p]();
+    if (p && pages[p]) {
+      if (window.THEIDO_ready) window.THEIDO_ready.then(function () { pages[p](); });
+      else pages[p]();
+    }
   });
 })();
