@@ -40,29 +40,21 @@
     <section class="panel" id="a-dash" style="padding:0">
       <h1>Dashboard</h1>
       <div class="stats">
-        <div class="stat"><b>1,846</b><span>Registered couples</span></div>
-        <div class="stat"><b>312</b><span>Total vendors</span></div>
-        <div class="stat"><b id="ad-pend">3</b><span>Pending vendor approvals</span></div>
-        <div class="stat"><b>267</b><span>Active vendor listings</span></div>
+        <div class="stat"><b id="ad-couples">–</b><span>Registered couples</span></div>
+        <div class="stat"><b id="ad-vtotal">–</b><span>Total vendors</span></div>
+        <div class="stat"><b id="ad-pend">–</b><span>Pending vendor approvals</span></div>
+        <div class="stat"><b id="ad-active">–</b><span>Active vendor listings</span></div>
         <div class="stat"><b>6</b><span>Invitation templates</span></div>
         <div class="stat"><b>12</b><span>Vendor categories</span></div>
         <div class="stat"><b>8</b><span>Inspiration articles</span></div>
       </div>
       <h3 style="margin:.4rem 0 .2rem">Marketplace</h3><div class="stats" id="ad-mk"></div>
-      <div class="box"><h3>Pending Vendor Approvals (<span id="ad-pend2">3</span>)</h3><div class="tbl-wrap"><table>
-        <thead><tr><th>Business</th><th>Category</th><th>State</th><th>Status</th><th>Action</th></tr></thead><tbody>
-        <tr><td>Anggun Bridal Sample</td><td>Bridal Boutique</td><td>Selangor</td><td class="st"><span class="pill warn">Pending</span></td><td><button class="btn btn-sm approve">Approve</button> <button class="btn btn-sm reject">Reject</button></td></tr>
-        <tr><td>Rimba Events Sample</td><td>Wedding Planner</td><td>Pahang</td><td class="st"><span class="pill warn">Pending</span></td><td><button class="btn btn-sm approve">Approve</button> <button class="btn btn-sm reject">Reject</button></td></tr>
-        <tr><td>Kasih Cake Sample</td><td>Wedding Cake &amp; Desserts</td><td>Johor</td><td class="st"><span class="pill warn">Pending</span></td><td><button class="btn btn-sm approve">Approve</button> <button class="btn btn-sm reject">Reject</button></td></tr>
-        </tbody></table></div></div>
+      <div class="box"><h3>Pending Vendor Approvals (<span id="ad-pend2">–</span>)</h3><div class="tbl-wrap"><table>
+        <thead><tr><th>Business</th><th>Category</th><th>States</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="ad-pend-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
     </section>
 
     <section class="panel" id="a-couples" style="padding:0"><h1>Customer Accounts</h1>
-      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Couple</th><th>Email</th><th>Invitations</th><th>Joined</th></tr></thead><tbody>
-        <tr><td>Aisyah &amp; Hakim</td><td>demo1@example.com</td><td>2</td><td>Jan 2027</td></tr>
-        <tr><td>Farah &amp; Irfan</td><td>demo2@example.com</td><td>1</td><td>Feb 2027</td></tr>
-        <tr><td>Nabila &amp; Syafiq</td><td>demo3@example.com</td><td>3</td><td>Feb 2027</td></tr>
-      </tbody></table></div></div></section>
+      <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Couple</th><th>Username</th><th>Email</th><th>Joined</th></tr></thead><tbody id="ad-couple-rows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div></section>
 
     <section class="panel" id="a-vendors" style="padding:0"><h1>Vendor Accounts</h1>
       <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Business</th><th>Category</th><th>State</th><th>Avg response</th><th>WhatsApp</th><th>Status</th></tr></thead><tbody id="ad-vendors"></tbody></table></div></div></section>
@@ -140,6 +132,7 @@
 <script src="trial-codes.js"></script>
 <script src="script.js"></script>
 <script src="market.js"></script>
+<script src="admin-live.js"></script>
 <script src="batik.js"></script>
 </body>
 </html>
