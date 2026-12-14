@@ -603,6 +603,17 @@
       if (!g('eq-loc')) err.push('the wedding location');
       if (g('eq-msg').length < 10) err.push('a message (at least 10 characters)');
       if (err.length) { $('#eq-err').textContent = 'Please add ' + err.join(', ') + '.'; return; }
+      if (v.live) {
+        var L = window.THEIDO_live, btn = $('#enq-form button[type=submit]');
+        if (!L || !L.me) { location.href = 'login.html?next=' + encodeURIComponent('vendor-profile.html?id=' + v.id); return; }
+        if (L.me.role !== 'couple') { $('#eq-err').textContent = 'Please log in with a couple account to send enquiries.'; return; }
+        btn.disabled = true; btn.textContent = 'Sending…';
+        L.createEnquiry(v.id, { name: g('eq-name'), phone: g('eq-phone'), date: g('eq-date'), location: g('eq-loc'), service: g('eq-svc'), budget: g('eq-budget'), guests: g('eq-guests'), message: g('eq-msg') }).then(function (ref) {
+          modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Enquiry sent</h3><p style="margin:.6rem 0">Reference <b>' + esc(ref) + '</b>. ' + esc(v.name) + ' will reply in your Messages.</p><p class="hint">Replies, quotations and booking all happen in your dashboard.</p>' +
+            '<div class="btn-row" style="justify-content:center;margin-top:1rem"><a class="btn btn-primary" href="couple-dashboard.html#p-msg/' + esc(ref) + '">Open Conversation</a><button class="btn" type="button" onclick="document.querySelector(\'.modal-close\').click()">Keep Browsing</button></div></div>');
+        }, function (er) { btn.disabled = false; btn.textContent = 'Send Enquiry'; $('#eq-err').textContent = 'Could not send. ' + (er && er.message ? er.message : 'Please try again.'); });
+        return;
+      }
       var en = TD.createEnquiry({ vendorId: v.id, name: g('eq-name'), email: g('eq-email'), phone: g('eq-phone'), date: g('eq-date'), location: g('eq-loc'), service: g('eq-svc'), budget: g('eq-budget'), guests: g('eq-guests'), message: g('eq-msg') });
       refreshBell();
       var wa = TD.db().waLog[0], waLine = wa && wa.vendorId === v.id && wa.status !== 'Not sent' ? 'The vendor was notified by website, email and WhatsApp (simulated).' : 'The vendor was notified by website and email (simulated).';
@@ -904,7 +915,9 @@
     document.addEventListener('click', function (e) { if (e.target.closest('.inv-gift')) openGiftModal(); });
     var p = document.body.getAttribute('data-page');
     if (p && pages[p]) {
-      if (window.THEIDO_ready) window.THEIDO_ready.then(function () { pages[p](); });
+      var waits = (window.THEIDO_waits || []).slice();
+      if (window.THEIDO_ready) waits.push(window.THEIDO_ready);
+      if (waits.length) Promise.all(waits).then(function () { pages[p](); }, function () { pages[p](); });
       else pages[p]();
     }
   });

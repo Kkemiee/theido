@@ -83,7 +83,7 @@
         const q = TD.quote(t.dataset.qAccept);
         modal(`<h3>Accept quotation?</h3><p style="margin:.6rem 0">${esc(q.pkg)} for <b>${money(q.total)}</b>. You will be taken to secure checkout to pay ${q.deposit ? 'the deposit of ' + money(q.deposit) + ' or the full amount' : 'the full amount'}. The booking is confirmed only after payment is confirmed.</p><div class="btn-row"><button class="btn btn-primary" id="qa-yes">Accept and Continue</button><button class="btn" id="qa-no">Cancel</button></div>`);
         $('#qa-no').onclick = closeModal;
-        $('#qa-yes').onclick = () => { const b = TD.acceptQuote(q.id); if (!b) { toast('This quotation has expired. Ask the vendor for a new one.'); closeModal(); after(); return; } location.href = 'checkout.html?b=' + b.id; };
+        $('#qa-yes').onclick = () => { const b = TD.acceptQuote(q.id); if (b && b.pending) { closeModal(); return; } if (!b) { toast('This quotation has expired. Ask the vendor for a new one.'); closeModal(); after(); return; } location.href = 'checkout.html?b=' + b.id; };
       } else if (t.dataset.qChange) {
         modal(`<h3>Request changes</h3><div class="field"><label for="qc-n">What would you like changed?</label><textarea id="qc-n" rows="4"></textarea></div><button class="btn btn-primary" id="qc-go">Send Request</button>`);
         $('#qc-go').onclick = () => { const n = $('#qc-n').value.trim(); if (n.length < 5) { toast('Please describe the change.'); return; } TD.requestChange(t.dataset.qChange, n); closeModal(); toast('Change request sent to the vendor.'); after(); };
@@ -192,6 +192,7 @@
      ===================================================================== */
   H.pages.checkout = function () {
     const b = TD.booking(H.param('b')), type = H.param('type'), root = $('#co-root');
+    if (b && b.live) { root.innerHTML = `<div class="form-card center"><h2>Online payment is coming soon</h2><p style="margin:.8rem 0 1.4rem">Your booking with ${esc(TD.vendor(b.vendorId).name)} is saved and waiting for payment. The THEIDO team will contact you to arrange the deposit until online payment opens.</p><a class="btn btn-primary" href="couple-dashboard.html#p-vb">Back to My Vendors &amp; Bookings</a></div>`; return; }
     if (!b) { root.innerHTML = '<div class="empty">Booking not found. <a href="couple-dashboard.html#p-vb">Back to My Vendors &amp; Bookings</a></div>'; return; }
     const v = TD.vendor(b.vendorId), q = TD.quote(b.quoteId), out = TD.outstanding(b);
     if (out <= 0) { root.innerHTML = `<div class="form-card center"><h2>Nothing to pay</h2><p>Booking ${esc(b.ref || b.id)} is fully paid.</p><a class="btn btn-primary" href="couple-dashboard.html#p-vb/${b.enqId}">View Booking</a></div>`; return; }

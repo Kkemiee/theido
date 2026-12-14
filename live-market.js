@@ -1,0 +1,196 @@
+/* THEIDO marketplace, live data from Supabase.
+   Loads the logged-in couple's or vendor's real enquiries, messages, quotations and bookings
+   into the dashboard, and sends their actions to the database.
+   Load after store.js and before script.js. Needs supabase-config.js and auth.js. */
+(function () {
+  var sb = window.sb;
+  if (!sb || !window.TD) return;
+  var LIVE = { on: false, me: null, side: null, vendor: null };
+  window.THEIDO_live = LIVE;
+  var ORIG = {};
+  ['sendMessage', 'markRead', 'sendQuote', 'viewQuote', 'requestChange', 'declineQuote', 'acceptQuote', 'completeService', 'cancelBooking'].forEach(function (k) { ORIG[k] = TD[k]; });
+
+  function ms(t) { return t ? new Date(t).getTime() : null; }
+  function say(msg) { if (window.THEIDO && THEIDO.toast) THEIDO.toast(msg); }
+  function D() { return TD.db(); }
+
+  function mapVendor(v) {
+    var areas = (v.vendor_areas || []).slice().sort(function (a, b) { return (a.state + a.district).localeCompare(b.state + b.district); });
+    var f = areas[0] || { state: '', district: '' };
+    return { id: v.id, live: true, featured: 0, name: v.name, cat: v.category, desc: v.description || '', state: f.state, district: f.district, areas: areas,
+      services: [], address: v.address || '', phone: v.phone || '', ig: v.instagram, fb: v.facebook, tt: v.tiktok, web: v.website };
+  }
+  function addVendor(v) {
+    if (!v || !window.VENDORS) return;
+    var m = mapVendor(v);
+    for (var i = 0; i < VENDORS.length; i++) if (VENDORS[i].id === m.id) { VENDORS[i] = m; return; }
+    VENDORS.push(m);
+  }
+
+  /* ---------- load everything for this user ---------- */
+  async function pull() {
+    var p = window.THEIDO_auth ? await THEIDO_auth.profile() : null;
+    LIVE.me = p;
+    LIVE.on = !!p && (p.role === 'couple' || p.role === 'vendor');
+    if (!LIVE.on) return false;
+    LIVE.side = p.role === 'vendor' ? 'vendor' : 'customer';
+    var db = D(), meId = db.me.id;
+
+    if (p.role === 'vendor') {
+      var vr = await sb.from('vendors').select('*, vendor_areas(state, district)').eq('owner_id', p.id).maybeSingle();
+      LIVE.vendor = vr.data || null;
+      if (LIVE.vendor) { addVendor(LIVE.vendor); db.session.vendorId = LIVE.vendor.id; }
+    }
+
+    var er = await sb.from('enquiries').select('*, vendors(id, name, category, description, address, instagram, facebook, tiktok, website, vendor_areas(state, district))').order('created_at', { ascending: false });
+    if (er.error) throw er.error;
+    var ens = er.data || [], byDb = {}, ids = [];
+    ens.forEach(function (e) { byDb[e.id] = e.ref; ids.push(e.id); if (e.vendors) addVendor(e.vendors); });
+
+    var r = await Promise.all([
+      ids.length ? sb.from('messages').select('*').in('enquiry_id', ids).order('created_at') : { data: [] },
+      ids.length ? sb.from('quotes').select('*').in('enquiry_id', ids).order('created_at') : { data: [] },
+      ids.length ? sb.from('bookings').select('*').in('enquiry_id', ids).order('created_at') : { data: [] }
+    ]);
+    var bIds = (r[2].data || []).map(function (b) { return b.id; });
+    var pr = bIds.length ? await sb.from('payments').select('*').in('booking_id', bIds).order('created_at') : { data: [] };
+
+    var cid = function (e) { return LIVE.side === 'customer' ? meId : 'cust-' + e.customer_id; };
+    var enqById = {};
+    db.enquiries = ens.map(function (e) {
+      var x = { id: e.ref, dbId: e.id, live: true, customerId: cid(e), customer: { name: e.customer_name, email: '', phone: '' },
+        vendorId: e.vendor_id, date: e.event_date || '', location: e.location || '', service: e.service,
+        budget: e.budget == null ? '' : Number(e.budget), guests: e.guests == null ? '' : e.guests,
+        createdAt: ms(e.created_at), status: e.status, firstResponseAt: ms(e.first_response_at), vendorSeenAt: ms(e.vendor_seen_at), reminders: [] };
+      enqById[e.id] = x; return x;
+    });
+    var qRefById = {};
+    db.quotes = (r[1].data || []).map(function (q) {
+      qRefById[q.id] = q.ref;
+      return { id: q.ref, dbId: q.id, live: true, enqId: byDb[q.enquiry_id], vendorId: q.vendor_id, customerId: cid(q),
+        pkg: q.package, desc: q.description || '', date: q.event_date || '', location: q.location || '', total: Number(q.total), deposit: Number(q.deposit),
+        schedule: q.schedule || '', included: q.included || '', extras: q.extras || '', validUntil: q.valid_until || '', terms: q.terms || '',
+        status: q.status, at: ms(q.created_at), changeNote: q.change_note || '', declineNote: q.decline_note || '', acceptedAt: ms(q.accepted_at) };
+    });
+    db.messages = (r[0].data || []).map(function (m) {
+      var x = { id: 'M' + m.id, enqId: byDb[m.enquiry_id], from: m.sender_role, text: m.text, masked: m.masked, att: null, at: ms(m.created_at),
+        read: m.sender_role === 'system' || m.sender_role === LIVE.side || !!m.read_at };
+      var qm = m.sender_role === 'system' && /^Quotation (QT-\d+) sent/.exec(m.text);
+      if (qm) x.quoteId = qm[1];
+      return x;
+    });
+    db.bookings = (r[2].data || []).map(function (b) {
+      return { id: b.id, live: true, ref: b.ref, enqId: byDb[b.enquiry_id], quoteId: qRefById[b.quote_id], vendorId: b.vendor_id, cat: b.category,
+        customerId: cid(b), customerName: b.customer_name, pkg: b.package, date: b.event_date || '', location: b.location || '',
+        total: Number(b.total), deposit: Number(b.deposit), schedule: b.schedule || '', terms: b.terms || '', rate: Number(b.commission_rate),
+        status: b.status, createdAt: ms(b.created_at), confirmedAt: ms(b.confirmed_at), completedAt: ms(b.completed_at) };
+    });
+    db.payments = (pr.data || []).map(function (x) {
+      return { id: x.ref, dbId: x.id, live: true, bookingId: x.booking_id, type: x.type, method: x.method, amount: Number(x.amount), fee: Number(x.fee), charged: Number(x.charged), status: x.status, at: ms(x.created_at) };
+    });
+    /* Sample marketplace records are not shown to real accounts */
+    db.refunds = []; db.disputes = []; db.payouts = []; db.commissions = []; db.notifs = []; db.waLog = [];
+    TD.save();
+    return true;
+  }
+
+  /* ---------- redraw the open panel after a change ---------- */
+  var lastSig = '';
+  function sig() { var d = D(); return JSON.stringify([d.enquiries.map(function (e) { return e.id + e.status; }), d.messages.length, d.messages.filter(function (m) { return m.read; }).length, d.quotes.map(function (q) { return q.id + q.status; }), d.bookings.map(function (b) { return b.id + b.status; })]); }
+  function redraw(force) {
+    var s = sig(); if (!force && s === lastSig) return; lastSig = s;
+    var a = document.activeElement;
+    if (!force && a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') && a.value) return;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }
+  async function refresh(force) {
+    try { await pull(); redraw(force); } catch (e) { console.warn('THEIDO live refresh failed', e); }
+  }
+  LIVE.refresh = refresh;
+
+  function fail(prefix) { return function (r) { if (r && r.error) { say(prefix + ' ' + r.error.message); } refresh(true); }; }
+  function isLiveEnq(id) { var e = TD.enq(id); return e && e.live ? e : null; }
+  function liveQuote(qid) { var q = TD.quote(qid); return q && q.live ? q : null; }
+
+  /* ---------- actions ---------- */
+  TD.sendMessage = function (id, from, text, att) {
+    var e = isLiveEnq(id); if (!e) return ORIG.sendMessage.apply(TD, arguments);
+    if (att) say('File sharing is coming soon. Only your text was sent.');
+    if (!text || text === '(attachment)') return { masked: false };
+    var m = TD.isBooked(e) ? { text: text, masked: false } : TD.maskContacts(text);
+    var msg = { id: 'tmp' + Date.now(), enqId: id, from: from, text: m.text, masked: m.masked, at: Date.now(), read: true };
+    D().messages.push(msg);
+    sb.from('messages').insert({ enquiry_id: e.dbId, text: text }).then(fail('Message not sent.'));
+    return msg;
+  };
+  TD.markRead = function (id, viewer) {
+    var e = isLiveEnq(id); if (!e) return ORIG.markRead.apply(TD, arguments);
+    var ch = false;
+    TD.msgs(id).forEach(function (m) { if (!m.read && m.from !== viewer && m.from !== 'system') { m.read = true; ch = true; } });
+    if (viewer === 'vendor' && !e.vendorSeenAt) { e.vendorSeenAt = Date.now(); ch = true; }
+    if (ch) sb.rpc('mark_messages_read', { p_enquiry_id: e.dbId }).then(function () {});
+  };
+  TD.sendQuote = function (enqId, q) {
+    var e = isLiveEnq(enqId); if (!e) return ORIG.sendQuote.apply(TD, arguments);
+    sb.rpc('send_quote', { p_enquiry_id: e.dbId, p_package: q.pkg, p_total: Number(q.total), p_deposit: Number(q.deposit || 0),
+      p_description: q.desc || null, p_event_date: q.date || null, p_location: q.location || null, p_schedule: q.schedule || null,
+      p_included: q.included || null, p_extras: q.extras || null, p_valid_until: q.validUntil || null, p_terms: q.terms || null })
+      .then(fail('Quotation not sent.'));
+    q.id = 'sending'; return q;
+  };
+  TD.viewQuote = function (qid) {
+    var q = liveQuote(qid); if (!q) return ORIG.viewQuote.apply(TD, arguments);
+    if (q.status === 'Sent') { q.status = 'Viewed'; sb.rpc('view_quote', { p_quote_id: q.dbId }).then(function () {}); }
+  };
+  TD.requestChange = function (qid, note) {
+    var q = liveQuote(qid); if (!q) return ORIG.requestChange.apply(TD, arguments);
+    q.status = 'Changes Requested';
+    sb.rpc('request_quote_change', { p_quote_id: q.dbId, p_note: note }).then(fail('Change request not sent.'));
+  };
+  TD.declineQuote = function (qid, reason) {
+    var q = liveQuote(qid); if (!q) return ORIG.declineQuote.apply(TD, arguments);
+    q.status = 'Declined';
+    sb.rpc('decline_quote', { p_quote_id: q.dbId, p_reason: reason || null }).then(fail('Could not decline.'));
+  };
+  TD.acceptQuote = function (qid) {
+    var q = liveQuote(qid); if (!q) return ORIG.acceptQuote.apply(TD, arguments);
+    sb.rpc('accept_quote', { p_quote_id: q.dbId }).then(function (r) {
+      if (r.error) { say('Could not accept. ' + r.error.message); refresh(true); return; }
+      if (!r.data) { say('This quotation has expired. Ask the vendor for a new one.'); refresh(true); return; }
+      say('Quotation accepted. The vendor has been told.');
+      refresh(true);
+    });
+    return { pending: true };
+  };
+  TD.completeService = function (bid) {
+    var b = TD.booking(bid); if (!b || !b.live) return ORIG.completeService.apply(TD, arguments);
+    sb.rpc('complete_service', { p_booking_id: b.id }).then(fail('Could not update.'));
+  };
+  TD.cancelBooking = function (bid, by, reason) {
+    var b = TD.booking(bid); if (!b || !b.live) return ORIG.cancelBooking.apply(TD, arguments);
+    sb.rpc('cancel_booking', { p_booking_id: b.id, p_reason: reason }).then(fail('Could not cancel.'));
+  };
+
+  /* New enquiry from a vendor profile. Returns the reference, for example ENQ-1001 */
+  LIVE.createEnquiry = async function (vendorId, d) {
+    var r = await sb.from('enquiries').insert({
+      vendor_id: vendorId, customer_name: d.name, service: d.service, event_date: d.date || null,
+      location: d.location || null, budget: d.budget ? Number(d.budget) : null, guests: d.guests ? Number(d.guests) : null
+    }).select('id, ref').single();
+    if (r.error) throw r.error;
+    var m = await sb.from('messages').insert({ enquiry_id: r.data.id, text: d.message });
+    if (m.error) throw m.error;
+    if (d.phone && LIVE.me && !LIVE.me.phone) sb.from('profiles').update({ phone: d.phone }).eq('id', LIVE.me.id).then(function () {});
+    return r.data.ref;
+  };
+
+  /* ---------- start ---------- */
+  var page = document.body.getAttribute('data-page');
+  var dash = page === 'couple' || page === 'vendorDash';
+  var first = pull().then(function (on) {
+    lastSig = sig();
+    if (on && page === 'vendorDash') { var sw = document.getElementById('v-switch'); if (sw) (sw.closest('label') || sw).style.display = 'none'; var bar = document.querySelector('.demo-bar'); if (bar) bar.firstChild.textContent = 'Your real enquiries, quotations and bookings. Online payment and WhatsApp alerts are coming soon. '; }
+    if (on && dash) setInterval(function () { if (!document.hidden) refresh(false); }, 15000);
+  }).catch(function (e) { console.warn('THEIDO live load failed', e); });
+  (window.THEIDO_waits = window.THEIDO_waits || []).push(Promise.race([first, new Promise(function (r) { setTimeout(r, 6000); })]));
+})();

@@ -78,6 +78,7 @@
   async function signOut() {
     if (sb) await sb.auth.signOut();
     try { localStorage.removeItem('theido_vendor_account'); } catch (e) {}
+    try { if (window.TD) TD.reset(); } catch (e) {}
     location.href = 'index.html';
   }
 
