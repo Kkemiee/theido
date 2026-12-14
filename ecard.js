@@ -236,8 +236,15 @@
       if (wishOnly && !msg) { err.textContent = t.wishReq; f.msg.focus(); return; }
       var rec = { name: name, at: new Date().toISOString() }, kind;
       if (wishOnly) { rec.text = msg; kind = 'wishes'; } else { rec.attending = f.att.value === '1'; rec.guests = rec.attending ? n : 0; rec.message = msg; kind = 'rsvps'; }
+      if (state.invite.live && !state.preview) {
+        var sendBtn = f.querySelector('button[type=submit]'); if (sendBtn) sendBtn.disabled = true;
+        window.ECardLive.respond(state.invite, kind, rec).then(done, function () { if (sendBtn) sendBtn.disabled = false; err.textContent = state.invite.lang === 'ms' ? 'Tidak dapat dihantar. Sila cuba lagi.' : 'Could not send. Please try again.'; });
+        return;
+      }
       if (state.preview || state.sample) state.session[kind].push(rec);
       else { ECardStore.addResponse(state.invite.slug, kind, rec); (state.invite[kind] = state.invite[kind] || []).push(rec); }
+      done();
+      function done() {
       var box = $('#ec-rs', root), d = state.invite.data, r = responses();
       var att = r.rsvps.filter(function (x) { return x.attending; }).reduce(function (a, x) { return a + (+x.guests || 1); }, 0), nat = r.rsvps.filter(function (x) { return !x.attending; }).length;
       var wl = r.wishes.concat(r.rsvps.filter(function (x) { return x.message; }).map(function (x) { return { name: x.name, text: x.message, at: x.at }; })).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
@@ -245,6 +252,7 @@
       sheet('<div class="ec-tick">' + icon('tick') + '</div><h3>' + t.thanks + ', ' + esc(name) + '</h3><p>' + (wishOnly ? '' : (rec.attending ? t.thanksYes : t.thanksNo)) + '</p>' +
         (!wishOnly && rec.attending ? '<p class="ec-small">' + rec.guests + ' · ' + esc(fmtLong(d.date, t.locale)) + '<br>' + esc(d.time) + '<br>' + esc(d.venue) + '</p><div class="ec-row"><button class="ec-btn solid" data-act="cal">' + icon('cal') + t.addCal + '</button></div>' : '') +
         '<div class="ec-row"><button class="ec-btn" data-act="close">' + t.close + '</button></div>');
+      }
     });
     setTimeout(function () { if (f.name) f.name.focus({ preventScroll: true }); }, 500);
   }
@@ -263,13 +271,14 @@
   function sampleInvite(tid, lang) {
     return { slug: 'sample', templateId: tid, templateVersion: 0, lang: lang, data: ecardDefaults(lang, tid), photos: [], gift: { enabled: false, qrs: [] }, music: ECARD_DEFAULT_MUSIC, rsvps: [], wishes: [] };
   }
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', function () { (window.ECARD_READY || Promise.resolve()).then(start, start); });
+  function start() {
     root = $('#ec-app'); var q = new URLSearchParams(location.search);
     state.preview = q.get('preview') === '1'; state.sample = state.preview && q.get('sample') === '1';
     var inv = null;
     if (state.preview) inv = sampleInvite(q.get('t') || ECARD_TEMPLATES[0].id, q.get('lang') === 'ms' ? 'ms' : 'en');
-    else { inv = ECardStore.get(q.get('i') || ''); if (inv && inv.published === false && q.get('draft') !== '1') inv = null; }
-    if (!inv) { root.innerHTML = '<div class="ec-missing"><h2>Invitation not found</h2><p>This link may be wrong, or the invitation has not been published.<br>(Demo note: invitations are stored in this browser only.)</p><a href="index.html">THEIDO home</a></div>'; return; }
+    else { inv = window.ECARD_PRELOAD || ECardStore.get(q.get('i') || ''); if (inv && inv.published === false && q.get('draft') !== '1') inv = null; }
+    if (!inv) { root.innerHTML = '<div class="ec-missing"><h2>Invitation not found</h2><p>This link may be wrong, or the invitation has not been published.</p><a href="index.html">THEIDO home</a></div>'; return; }
     state.invite = inv; root.addEventListener('click', onClick);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     render(false);
@@ -281,5 +290,5 @@
       });
       if (window.parent !== window) window.parent.postMessage({ theido: 'ecard', type: 'ready' }, location.origin);
     }
-  });
+  }
 })();

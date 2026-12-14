@@ -285,7 +285,25 @@
       },
 
       'p-msg'(id) { M().inbox($('#pm-root'), myEnq(), 'customer', id, (nid) => { location.hash = 'p-msg' + (nid ? '/' + nid : ''); }); R._badges(); },
-      'p-inv'() {},
+      'p-inv'() {
+        /* Real accounts: list their saved e-cards */
+        const L = window.THEIDO_live, body = $('#pi-rows');
+        if (!L || !L.on || !body || !window.sb) return;
+        const head = body.parentNode.querySelector('thead tr'); if (head) head.innerHTML = '<th>Invitation</th><th>Template</th><th>Status</th><th>Replies</th><th>Actions</th>';
+        body.innerHTML = '<tr><td colspan="5">Loading…</td></tr>';
+        sb.from('invitations').select('id, slug, template_id, template_version, published, data, updated_at, rsvps(count), wishes(count)').eq('owner_id', L.me.id).order('updated_at', { ascending: false }).then((r) => {
+          const rows = r.data || [];
+          if (!rows.length) { body.innerHTML = '<tr><td colspan="5">No invitations yet. Create your first e-card below.</td></tr>'; return; }
+          body.innerHTML = rows.map((x) => {
+            const f = (x.data && x.data.fields) || {}, tp = typeof ecardGetTemplate === 'function' ? ecardGetTemplate(x.template_id, x.template_version) : null;
+            const n = ((x.rsvps && x.rsvps[0] && x.rsvps[0].count) || 0), w = ((x.wishes && x.wishes[0] && x.wishes[0].count) || 0);
+            const link = 'ecard.html?i=' + encodeURIComponent(x.slug) + (x.published ? '' : '&draft=1');
+            return `<tr><td><b>${esc((f.groom || '') + (f.groom && f.bride ? ' & ' : '') + (f.bride || '')) || esc(x.slug)}</b><br><small>${esc(x.slug)}</small></td><td>${esc(tp ? tp.name : x.template_id)}</td>` +
+              `<td>${x.published ? '<span class="pill ok">Published</span>' : '<span class="pill warn">Draft</span>'}</td><td>${n} RSVP · ${w} wishes</td>` +
+              `<td><a class="btn btn-sm" href="ecard-editor.html?i=${encodeURIComponent(x.slug)}">Edit</a> <a class="btn btn-sm" href="${link}" target="_blank" rel="noopener">Open</a></td></tr>`;
+          }).join('');
+        });
+      },
       'p-notif'() { M().notifList($('#pn-root'), 'customer:' + D().me.id); },
       'p-set'() { settings($('#ps-root')); }
     };

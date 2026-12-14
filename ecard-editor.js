@@ -6,9 +6,11 @@
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var T = window.THEIDO;
 
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', function () { (window.ECARD_READY || Promise.resolve()).then(start, start); });
+  function start() {
     var q = new URLSearchParams(location.search), form = $('#ec-form'), frame = $('#ec-frame'), ready = false, timer = null;
-    var inv = q.get('i') ? ECardStore.get(q.get('i')) : null, tpl;
+    var L = window.ECardLive || {};
+    var inv = window.ECARD_PRELOAD || (q.get('i') ? ECardStore.get(q.get('i')) : null), tpl;
     if (inv) tpl = ecardGetTemplate(inv.templateId, inv.templateVersion);
     else {
       tpl = ecardCatalogue().filter(function (t) { return t.id === q.get('t'); })[0] || ecardCatalogue()[0];
@@ -17,7 +19,7 @@
         data: ecardDefaults(lang, tpl.id), photos: [], music: ECARD_DEFAULT_MUSIC,
         gift: { enabled: false, qrs: [{ label: '', account: '', img: '' }, { label: '', account: '', img: '' }, { label: '', account: '', img: '' }] }, rsvps: [], wishes: [] };
     }
-    var islamic = tpl.collection === 'islamic', unlocked = false;
+    var islamic = tpl.collection === 'islamic', unlocked = !!(inv.gift && inv.gift.enabled);
     try { unlocked = sessionStorage.getItem('theido_gift') === '1'; } catch (e) {}
     $('#tpl-name').textContent = tpl.name + ' (' + ECARD_COLLECTIONS.filter(function (c) { return c.id === tpl.collection; })[0].name + ', version ' + tpl.version + ')';
         $('#hijri-box').style.display = islamic ? '' : 'none';
@@ -161,23 +163,55 @@
       return true;
     }
     function linkFor() { return new URL('ecard.html?i=' + encodeURIComponent(inv.slug), location.href).href; }
-    $('#btn-save').addEventListener('click', function () { if (save(false)) T.toast('Draft saved in this browser.'); });
+    /* Logged in: save to the account. Logged out: keep a draft in this browser and ask to log in */
+    var busy = false;
+    function saveLive(publish) {
+      if (busy) return Promise.reject(new Error('busy')); busy = true;
+      var btn = $(publish ? '#btn-publish' : '#btn-save'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+      return L.save(inv, publish).then(function () {
+        busy = false; btn.disabled = false; btn.textContent = label;
+        if (history.replaceState) history.replaceState(null, '', 'ecard-editor.html?i=' + encodeURIComponent(inv.slug));
+        drawPhotos(); drawGift(); push();
+      }, function (e) {
+        busy = false; btn.disabled = false; btn.textContent = label;
+        T.toast('Could not save. ' + (e && e.message ? e.message : 'Please try again.')); throw e;
+      });
+    }
+    function needLogin() {
+      save(false);
+      T.modal('<div class="center"><h3>Log in to save your e-card</h3><p style="margin:.6rem 0 1.2rem">Your draft is kept in this browser. Log in or create a free account to save it and get a link for your guests.</p>' +
+        '<div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="login.html?next=' + encodeURIComponent('ecard-editor.html?i=' + inv.slug) + '">Log In</a><a class="btn" href="register.html">Create Account</a></div></div>');
+    }
+    $('#btn-save').addEventListener('click', function () {
+      if (!L.me) { if (save(false)) T.toast('Draft saved in this browser. Log in to save it to your account.'); return; }
+      saveLive(false).then(function () { T.toast('Draft saved to your account.'); }, function () {});
+    });
     $('#btn-publish').addEventListener('click', function () {
-      if (!save(true)) return; var link = linkFor();
-      T.modal('<div class="center"><div style="font-size:2.6rem;color:var(--sage-d)">&#10003;</div><h3>Your e-card is published (demo)</h3>' +
-        '<p style="margin:.6rem 0">Share this link with your guests. In this prototype it works only in this browser. With the online backend it will work on any phone.</p>' +
+      var d = inv.data;
+      if (!d.bride.trim() || !d.groom.trim()) { T.toast('Please enter the bride\'s and groom\'s full names first.'); return; }
+      if (!L.me) { needLogin(); return; }
+      saveLive(true).then(published, function () {});
+    });
+    function published() {
+      var link = linkFor();
+      T.modal('<div class="center"><div style="font-size:2.6rem;color:var(--sage-d)">&#10003;</div><h3>Your e-card is published</h3>' +
+        '<p style="margin:.6rem 0">Share this link with your guests. It opens on any phone.</p>' +
         '<div class="demo-link">' + esc(link) + '</div>' +
         '<div class="btn-row" style="justify-content:center;margin-top:1rem"><button class="btn btn-primary" id="copy-link" type="button">Copy Link</button><a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener">Open Invitation</a></div></div>');
       $('#copy-link').addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { T.toast('Link copied.'); }, function () { T.toast('Copy the link from the box above.'); }); });
-    });
+    }
     $('#btn-resp').addEventListener('click', function () {
+      if (inv.dbId && L.responses) { L.responses(inv).then(showResp, function () { T.toast('Could not load replies.'); }); return; }
       var s = inv.slug ? ECardStore.get(inv.slug) : null;
       if (!s) { T.toast('Save or publish first. Guest replies are linked to your saved invitation.'); return; }
+      showResp(s);
+    });
+    function showResp(s) {
       var r = s.rsvps || [], w = s.wishes || [];
       var att = r.filter(function (x) { return x.attending; }).reduce(function (a, x) { return a + (+x.guests || 1); }, 0);
       T.modal('<h3>RSVP responses</h3><p class="hint">' + att + ' guests attending &middot; ' + r.filter(function (x) { return !x.attending; }).length + ' not attending &middot; ' + w.length + ' wishes</p>' +
         (r.length ? '<table class="ec-resp"><thead><tr><th>Name</th><th>Reply</th><th>Guests</th><th>Message</th></tr></thead><tbody>' + r.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + (x.attending ? 'Attending' : 'Not attending') + '</td><td>' + (x.guests || '-') + '</td><td>' + esc(x.message || '') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>No replies yet.</p>') +
         (w.length ? '<h3 style="margin-top:1.2rem">Wishes</h3>' + w.map(function (x) { return '<p><b>' + esc(x.name) + '</b>: ' + esc(x.text) + '</p>'; }).join('') : ''));
-    });
-  });
+    }
+  }
 })();
