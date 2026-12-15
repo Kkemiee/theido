@@ -9,6 +9,7 @@
     if (/already registered|already been registered|already exists/i.test(m)) return 'An account with this email already exists. Please log in instead.';
     if (/invalid login credentials/i.test(m)) return 'Wrong username, email or password.';
     if (/email not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox.';
+    if (/should be different from the old/i.test(m)) return 'Please choose a password you have not used before.';
     if (/password should be at least|weak password/i.test(m)) return 'Please choose a stronger password with at least 8 characters.';
     if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
     if (/unable to validate email|invalid email/i.test(m)) return 'Please enter a valid email address.';
@@ -99,6 +100,8 @@
     var p = await profile();
     if (!p) return;
     syncDemo(p);
+    /* Real accounts do not get the sample notifications */
+    try { if (window.TD) { var db = TD.db(); if (db.notifs && db.notifs.length) { db.notifs = []; db.waLog = []; TD.save(); if (window.THEIDO && THEIDO.refreshBell) THEIDO.refreshBell(); } } } catch (e) {}
     var link = document.querySelector('#site-header .nav-links a[href="login.html"]');
     if (link) {
       link.textContent = 'My Account';
@@ -110,6 +113,59 @@
     }
     var tab = document.querySelector('.tabbar a[href="login.html"]');
     if (tab) tab.setAttribute('href', DASH[p.role] || DASH.couple);
+  }
+
+  /* Forgot password. Always shows the same message, so nobody can test which accounts exist */
+  async function sendReset(identifier) {
+    var who = (identifier || '').trim(), email = who;
+    if (!sb || !who) return;
+    if (who.indexOf('@') < 0) {
+      var r = await sb.rpc('email_for_login', { p_username: who });
+      email = r.data || null;
+    }
+    if (email) await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/reset-password.html' });
+  }
+  function forgotModal() {
+    var T = window.THEIDO; if (!T) return;
+    var pre = (document.getElementById('email') || {}).value || '';
+    T.modal('<h3>Reset your password</h3><p style="margin:.4rem 0 1rem">Enter your email or username. We will email you a link to set a new password.</p>' +
+      '<form id="fp-form"><div class="field"><label for="fp-who">Email or username</label><input id="fp-who" type="text" autocapitalize="none" required value="' + T.esc(pre) + '"></div>' +
+      '<button class="btn btn-primary btn-block" type="submit">Send Reset Link</button></form>');
+    document.getElementById('fp-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Sending…';
+      sendReset(document.getElementById('fp-who').value).catch(function () {}).then(function () {
+        T.modal('<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#9993;</div><h3>Check your email</h3><p style="margin:.6rem 0">If that account exists, a reset link is on its way. Check your Spam folder too.</p><p class="hint">The link works once and expires after a short time.</p></div>');
+      });
+    });
+  }
+  var fl = document.getElementById('forgot-link');
+  if (fl) fl.addEventListener('click', function (e) { e.preventDefault(); forgotModal(); });
+
+  /* Reset page. The link from the email logs the person in for this one purpose */
+  if (document.body.getAttribute('data-page') === 'reset') {
+    var form = document.getElementById('reset-form'), note = document.getElementById('reset-note'), shown = false;
+    var show = function () { if (shown) return; shown = true; note.textContent = 'Choose a new password for your THEIDO account.'; form.style.display = ''; };
+    if (sb) {
+      sb.auth.onAuthStateChange(function (ev, session) { if ((ev === 'PASSWORD_RECOVERY' || ev === 'SIGNED_IN') && session) show(); });
+      setTimeout(function () {
+        sb.auth.getSession().then(function (s) {
+          if (s.data && s.data.session) show();
+          else if (!shown) note.innerHTML = 'This reset link is not valid or has expired. <a href="login.html" style="color:var(--gold-t);font-weight:600">Request a new one</a> from the log in page.';
+        });
+      }, 1500);
+    } else note.textContent = 'Password reset is unavailable right now. Please try again later.';
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var p1 = form.password.value, p2 = form.confirm.value, err = document.getElementById('reset-err'), b = form.querySelector('button');
+      if (p1.length < 8) { err.textContent = 'Your password needs at least 8 characters.'; return; }
+      if (p1 !== p2) { err.textContent = 'The passwords do not match.'; return; }
+      b.disabled = true; b.textContent = 'Saving…'; err.textContent = '';
+      var r = await sb.auth.updateUser({ password: p1 });
+      if (r.error) { b.disabled = false; b.textContent = 'Save New Password'; err.textContent = friendly(r.error); return; }
+      var p = await profile();
+      document.getElementById('reset-card').innerHTML = '<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3>Password updated</h3><p style="margin:.6rem 0 1.2rem">You are now logged in with your new password.</p><a class="btn btn-primary" href="' + (p ? (DASH[p.role] || 'index.html') : 'login.html') + '">Continue</a></div>';
+    });
   }
 
   window.THEIDO_auth = {
