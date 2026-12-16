@@ -6,7 +6,7 @@
   async function load() {
     if (!sb || !window.VENDORS) return;
     var r = await sb.from('vendors')
-      .select('id, name, category, description, address, instagram, facebook, tiktok, website, created_at, vendor_areas(state, district)')
+      .select('id, name, category, description, address, instagram, facebook, tiktok, website, logo_url, cover_url, created_at, vendor_areas(state, district)')
       .eq('status', 'approved')
       .order('created_at', { ascending: false });
     if (r.error || !r.data) return;
@@ -19,7 +19,7 @@
         name: v.name, cat: v.category, desc: v.description || '',
         state: first.state, district: first.district, areas: areas,
         services: [], address: v.address || '',
-        ig: v.instagram, fb: v.facebook, tt: v.tiktok, web: v.website
+        ig: v.instagram, fb: v.facebook, tt: v.tiktok, web: v.website, logo: v.logo_url, cover: v.cover_url
       });
     });
   }

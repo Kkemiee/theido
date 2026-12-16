@@ -266,7 +266,8 @@
 
   function vendorCard(v) {
     var c = catStyle(v.cat);
-    return '<article class="card"><div class="img" style="background-image:' + bg(c.motif, c.c1, c.c2) + '">' +
+    var pic = v.cover ? 'url(&quot;' + esc(v.cover) + '&quot;)' : bg(c.motif, c.c1, c.c2);
+    return '<article class="card"><div class="img" style="background-image:' + pic + ';background-size:cover;background-position:center">' +
       (v.featured ? '<span class="pill" style="position:absolute;top:12px;left:12px;background:var(--gold)">Featured</span>' : '') + '</div>' +
       '<div class="body"><span class="tag">' + esc(v.cat) + '</span><h3>' + esc(v.name) + '</h3><div class="meta">&#9679; ' + esc(placeText(v)) + '</div><p>' + esc(v.desc) + '</p>' +
       '<div class="meta"><b style="color:var(--ink)">From ' + rm(vendorFrom(v)) + '</b>' + (window.TD && TD.responseStats(v.id).label ? ' &middot; ' + esc(TD.responseStats(v.id).label) : '') + '</div>' +
@@ -528,8 +529,12 @@
   pages.vendorProfile = function () {
     var v = getVendor(param('id')) || VENDORS[0], c = catStyle(v.cat), pk = vendorPackages(v), rs = TD.responseStats(v.id);
     document.title = v.name + ' – THEIDO';
-    $('#vp-cover').style.backgroundImage = bg(c.motif, c.c1, c.c2);
-    var logo = $('#vp-logo'); logo.style.backgroundImage = bg('dots', c.c2, c.c1); logo.textContent = initials(v.name);
+    var cov = $('#vp-cover');
+    if (v.cover) { cov.style.backgroundImage = 'url("' + v.cover + '")'; cov.style.backgroundSize = 'cover'; cov.style.backgroundPosition = 'center'; }
+    else cov.style.backgroundImage = bg(c.motif, c.c1, c.c2);
+    var logo = $('#vp-logo');
+    if (v.logo) { logo.style.backgroundImage = 'url("' + v.logo + '")'; logo.style.backgroundSize = 'cover'; logo.style.backgroundPosition = 'center'; logo.textContent = ''; }
+    else { logo.style.backgroundImage = bg('dots', c.c2, c.c1); logo.textContent = initials(v.name); }
     $('#vp-name').textContent = v.name; $('#vp-cat').textContent = v.cat;
     /* social media builds trust. Sample handles only: the links do not open real accounts in the demo */
     var slug = v.name.toLowerCase().replace(/[^a-z0-9]+/g, ''), SOC = {
@@ -668,6 +673,9 @@
       set('#r-name', v.name); set('#r-person', v.contact_person); set('#r-email', v.email); set('#r-phone', v.phone);
       set('#r-cat', v.category); set('#r-addr', v.address); set('#r-desc', v.description); set('#r-wa', v.whatsapp);
       set('#r-ig', v.instagram); set('#r-fb', v.facebook); set('#r-tt', v.tiktok); set('#r-web', v.website);
+      [['#r-logo', v.logo_url, 'logo'], ['#r-cover', v.cover_url, 'cover image']].forEach(function (x) {
+        var h = $(x[0]).parentNode.querySelector('.hint'); if (h && x[1]) { h.textContent = 'Current ' + x[2] + ' saved. Choose a new file only to replace it.'; h.setAttribute('data-orig', h.textContent); }
+      });
       if (v.plan === 'trial') { trialDone = true; $('#r-code').disabled = true; $('#r-apply').disabled = true; $('#code-msg').textContent = 'Free trial already active until ' + v.trial_end + '.'; }
       sb.from('vendor_areas').select('state, district').eq('vendor_id', v.id).then(function (r) {
         (r.data || []).forEach(function (a) { (areas[a.state] = areas[a.state] || []).push(a.district); });
@@ -732,9 +740,38 @@
     $('#r-code').addEventListener('input', function () { if (trialCode) { trialCode = null; $('#code-msg').textContent = 'Code changed. Press Apply to check it.'; showFee(); } });
     $('#r-cat').addEventListener('change', showFee); showFee();
     $$('input[type=file]').forEach(function (f) {
-      f.addEventListener('change', function () { var h = f.parentNode.querySelector('.hint'); if (h) h.textContent = f.files[0] ? 'Selected: ' + f.files[0].name + ' (photo upload is coming soon)' : h.getAttribute('data-orig'); });
+      f.addEventListener('change', function () {
+        var h = f.parentNode.querySelector('.hint'), file = f.files[0];
+        if (file && !/^image\/(jpeg|png|webp)$/.test(file.type)) { toast('Please choose a JPG, PNG or WEBP picture.'); f.value = ''; file = null; }
+        if (h) h.textContent = file ? 'Selected: ' + file.name : h.getAttribute('data-orig');
+      });
       var h = f.parentNode.querySelector('.hint'); if (h) h.setAttribute('data-orig', h.textContent);
     });
+
+    /* Make pictures smaller before upload (faster pages, stays under the 2 MB limit) */
+    function shrink(file, max) {
+      return new Promise(function (res, rej) {
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+          var k = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+          var png = file.type === 'image/png', cx = cv.getContext('2d');
+          if (!png) { cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height); }
+          cx.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+          cv.toBlob(function (b) { b ? res(b) : rej(new Error('Could not read the picture.')); }, png ? 'image/png' : 'image/jpeg', 0.85);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Could not read the picture.')); };
+        img.src = url;
+      });
+    }
+    async function uploadPic(input, kind, max) {
+      var file = input.files && input.files[0]; if (!file) return null;
+      var blob = await shrink(file, max), ext = blob.type === 'image/png' ? 'png' : 'jpg';
+      var path = me.id + '/' + kind + '-' + Date.now().toString(36) + '.' + ext;
+      var up = await sb.storage.from('vendors').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
+      if (up.error) throw up.error;
+      return sb.storage.from('vendors').getPublicUrl(path).data.publicUrl;
+    }
 
     /* Save to the database */
     form.addEventListener('submit', async function (e) {
@@ -765,6 +802,11 @@
         sts.forEach(function (st) { areas[st].forEach(function (d) { list.push({ vendor_id: existing.id, state: st, district: d }); }); });
         var ins = await sb.from('vendor_areas').insert(list);
         if (ins.error) return stop('Could not save your service areas. Please try again.');
+        try {
+          var logoUrl = await uploadPic($('#r-logo'), 'logo', 600), coverUrl = await uploadPic($('#r-cover'), 'cover', 1600), pics = {};
+          if (logoUrl) pics.logo_url = logoUrl; if (coverUrl) pics.cover_url = coverUrl;
+          if (logoUrl || coverUrl) { var pu = await sb.from('vendors').update(pics).eq('id', existing.id); if (pu.error) throw pu.error; }
+        } catch (picErr) { toast('Your business is saved, but a picture did not upload. ' + (picErr.message || '') + ' You can try again by editing.'); }
         var trialEnd = null;
         if (trialCode) {
           var t = await sb.rpc('redeem_trial_code', { p_code: trialCode });

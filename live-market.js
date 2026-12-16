@@ -18,7 +18,7 @@
     var areas = (v.vendor_areas || []).slice().sort(function (a, b) { return (a.state + a.district).localeCompare(b.state + b.district); });
     var f = areas[0] || { state: '', district: '' };
     return { id: v.id, live: true, featured: 0, name: v.name, cat: v.category, desc: v.description || '', state: f.state, district: f.district, areas: areas,
-      services: [], address: v.address || '', phone: v.phone || '', ig: v.instagram, fb: v.facebook, tt: v.tiktok, web: v.website };
+      services: [], address: v.address || '', phone: v.phone || '', ig: v.instagram, fb: v.facebook, tt: v.tiktok, web: v.website, logo: v.logo_url, cover: v.cover_url };
   }
   function addVendor(v) {
     if (!v || !window.VENDORS) return;
@@ -42,7 +42,7 @@
       if (LIVE.vendor) { addVendor(LIVE.vendor); db.session.vendorId = LIVE.vendor.id; }
     }
 
-    var er = await sb.from('enquiries').select('*, vendors(id, name, category, description, address, instagram, facebook, tiktok, website, vendor_areas(state, district))').order('created_at', { ascending: false });
+    var er = await sb.from('enquiries').select('*, vendors(id, name, category, description, address, instagram, facebook, tiktok, website, logo_url, cover_url, vendor_areas(state, district))').order('created_at', { ascending: false });
     if (er.error) throw er.error;
     var ens = er.data || [], byDb = {}, ids = [];
     ens.forEach(function (e) { byDb[e.id] = e.ref; ids.push(e.id); if (e.vendors) addVendor(e.vendors); });

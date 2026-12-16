@@ -59,7 +59,9 @@
     var areas = {};
     (v.vendor_areas || []).forEach(function (a) { (areas[a.state] = areas[a.state] || []).push(a.district); });
     var row = function (k, val) { return val ? '<tr><th style="text-align:left;padding-right:1rem">' + k + '</th><td>' + esc(val) + '</td></tr>' : ''; };
-    var html = '<h3>' + esc(v.name) + '</h3><div class="tbl-wrap" style="margin:.8rem 0"><table>' +
+    var pics = (v.logo_url ? '<img src="' + esc(v.logo_url) + '" alt="Logo" style="width:72px;height:72px;object-fit:cover;border-radius:50%;margin-right:.6rem">' : '') +
+      (v.cover_url ? '<img src="' + esc(v.cover_url) + '" alt="Cover" style="height:72px;max-width:220px;object-fit:cover;border-radius:10px">' : '');
+    var html = '<h3>' + esc(v.name) + '</h3>' + (pics ? '<div style="display:flex;align-items:center;margin:.6rem 0">' + pics + '</div>' : '<p class="hint">No logo or cover uploaded.</p>') + '<div class="tbl-wrap" style="margin:.8rem 0"><table>' +
       row('Category', v.category) + row('Contact person', v.contact_person) + row('Email', v.email) + row('Phone', v.phone) + row('WhatsApp', v.whatsapp) +
       row('Address', v.address) + row('Instagram', v.instagram) + row('Facebook', v.facebook) + row('TikTok', v.tiktok) + row('Website', v.website) +
       row('Plan', v.plan === 'trial' ? 'Free trial until ' + day(v.trial_end) : 'Yearly fee not paid yet') + row('Registered', day(v.created_at)) +
