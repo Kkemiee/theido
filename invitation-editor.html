@@ -42,7 +42,7 @@
           <div class="field"><label for="rsvp">RSVP deadline</label><input id="rsvp" name="rsvp" type="date"></div>
           <div class="field"><label for="phone">Contact number</label><input id="phone" name="phone" type="tel"></div>
         </div>
-        <div class="field"><label for="photo">Photo (optional)</label><input id="photo" name="photo" type="file" accept="image/*"><div class="hint">Stays in your browser only. Nothing is uploaded.</div></div>
+        <div class="field"><label for="photo">Photo (optional)</label><input id="photo" name="photo" type="file" accept="image/*"><div class="hint" id="photo-hint">Stays in your browser only. Nothing is uploaded.</div><button type="button" class="btn btn-sm" id="photo-rm" style="display:none;margin-top:.4rem">Remove photo</button></div>
         <h3 style="margin-top:1.4rem">Money Gift <span class="pill warn">Add-on &middot; RM19.90</span></h3>
         <div id="gift-locked" class="gift-box">
           <b>Let guests send you a money gift.</b>
@@ -62,10 +62,12 @@
         <div class="editor-actions">
           <a class="btn" href="invitations.html">Back to Templates</a>
           <button class="btn" id="btn-preview" type="button">Preview Invitation</button>
+          <button class="btn" id="btn-save" type="button" style="display:none">Save Draft</button>
           <button class="btn btn-primary" id="btn-publish" type="button">Publish Invitation</button>
         </div>
         <p class="hint" id="addon-total" style="text-align:center;font-weight:600"></p>
-        <p class="hint" style="text-align:center;max-width:380px">Demo only: publishing shows a sample link and does not create a permanent public invitation.</p>
+        <p class="hint" id="pub-note" style="text-align:center;max-width:380px">Demo only: publishing shows a sample link and does not create a permanent public invitation.</p>
+        <div id="live-box" style="text-align:center"></div>
       </div>
     </div>
   </div>
@@ -78,6 +80,7 @@
 <script src="data.js"></script>
 <script src="store.js"></script>
 <script src="script.js"></script>
+<script src="invite-live.js"></script>
 <script src="batik.js"></script>
 </body>
 </html>

@@ -1886,3 +1886,9 @@ html[data-kw="biru"] .b3d .ib-visual{background-image:url(assets/inv3d-biru.jpg)
 /* Home page: batik button hides while scrolling, returns when the page is still (all screen sizes) */
 body[data-page="home"].scrolled .bk-kw:not(.open){opacity:1;pointer-events:auto;transform:none}
 body[data-page="home"].is-scrolling .bk-kw:not(.open){opacity:0;pointer-events:none;transform:translateY(12px)}
+/* 2D invitation guest page */
+.iv-card{max-width:440px;margin:0 auto 1.6rem}
+.iv-box{max-width:440px;margin:0 auto 1.2rem}
+.iv-box h3{font-size:1.4rem;margin-bottom:.8rem}
+.iv-wish{border-top:1px solid rgba(0,0,0,.08);padding:.7rem 0}
+.iv-wish p{margin:.2rem 0 0}

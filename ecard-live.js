@@ -9,11 +9,25 @@
   var LIVE = { me: null };
   window.ECardLive = LIVE;
 
+  /* Only pictures and links that cannot run code are put on the page */
+  var STORE = 'https://wsetdywuqcztpxquyetk.supabase.co/storage/v1/object/public/invites/';
+  function safeImg(u) {
+    u = String(u || '');
+    if (u.indexOf(STORE) === 0 && /^[^"'<>\s\\]+$/.test(u)) return u;
+    if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) return u;
+    if (/^data:image\/svg\+xml;utf8,[^"'<>\s\\]+$/.test(u)) return u;
+    return '';
+  }
+  function safeLink(u) { u = String(u || '').trim(); return /^https?:\/\/[^\s"'<>\\]+$/i.test(u) ? u : ''; }
   function toInv(row) {
-    var d = row.data || {};
+    var d = row.data || {}, fields = {}, src = d.fields || {}, g = d.gift || {};
+    Object.keys(src).forEach(function (k) { var v = src[k]; fields[k] = v == null ? '' : typeof v === 'object' ? v : String(v); });
+    if ('map' in fields) fields.map = safeLink(fields.map);
+    var photos = (Array.isArray(d.photos) ? d.photos : []).map(safeImg).filter(Boolean);
+    var qrs = (Array.isArray(g.qrs) ? g.qrs : []).slice(0, 5).map(function (x) { x = x || {}; return { label: String(x.label || ''), account: String(x.account || ''), img: safeImg(x.img) }; });
     return { slug: row.slug, dbId: row.id, ownerId: row.owner_id, live: true, templateId: row.template_id, templateVersion: row.template_version,
-      lang: row.lang, published: row.published, data: d.fields || {}, photos: d.photos || [], gift: d.gift || { enabled: false, qrs: [] },
-      music: d.music, rsvps: [], wishes: [], feed: null };
+      lang: row.lang, published: row.published, data: fields, photos: photos, gift: { enabled: !!g.enabled, qrs: qrs },
+      music: typeof d.music === 'string' ? d.music : undefined, rsvps: [], wishes: [], feed: null };
   }
   /* Guests only see totals and wishes. Turn the totals into the shape ecard.js already draws */
   function applyFeed(inv, f) {
@@ -28,6 +42,7 @@
     if (!sb || !slug || q.get('preview') === '1') return;
     var r = await sb.from('invitations').select('*').eq('slug', slug).maybeSingle();
     if (!r.data) return;
+    if (r.data.type === '2d') { location.replace('invite.html?i=' + encodeURIComponent(slug)); return; }
     var inv = toInv(r.data);
     if (inv.published) { var f = await sb.rpc('invitation_feed', { p_slug: slug }); applyFeed(inv, f.data); }
     window.ECARD_PRELOAD = inv;

@@ -208,6 +208,16 @@
     var x = new Date(iso + 'T00:00:00'); if (isNaN(x)) return iso;
     return x.toLocaleDateString(L.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
+  /* Only pictures and links that cannot run code are put on the page */
+  function safeImg(u) {
+    u = String(u || '');
+    if (/^https:\/\/[a-z0-9.-]+\/[^"'<>\s\\]*$/i.test(u) && /\.supabase\.co\/storage\/v1\/object\//.test(u)) return u;
+    if (/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)) return u;
+    if (/^data:image\/svg\+xml;utf8,[^"'<>\s\\]+$/.test(u)) return u;
+    if (/^[a-z0-9_\/-]+\.(png|jpe?g|webp|svg)$/i.test(u)) return u;
+    return '';
+  }
+  function safeLink(u) { u = String(u || '').trim(); return /^https?:\/\/[^\s"'<>\\]+$/i.test(u) ? u : ''; }
   function renderInvitation(t, d) {
     var L = INV_L[d.lang === 'ms' ? 'ms' : 'en'];
     var style = '--inv-bg:' + t.bg + ';--inv-ink:' + t.ink + ';--inv-accent:' + t.ac + ';';
@@ -215,13 +225,13 @@
     var names = '<span>' + esc(d.bride || L.bride) + '</span><i>&amp;</i><span>' + esc(d.groom || L.groom) + '</span>';
     return '<div class="inv ' + t.cls + '" style="' + style + '">' + (t.deco || '') + '<div class="inv-inner">' +
       '<div class="inv-kicker">' + esc(d.type || L.kicker) + '</div>' +
-      (d.photo ? '<img class="inv-photo" src="' + d.photo + '" alt="Couple photo">' : '') +
+      (safeImg(d.photo) ? '<img class="inv-photo" src="' + esc(safeImg(d.photo)) + '" alt="Couple photo">' : '') +
       (d.parents ? '<div class="inv-parents">' + esc(d.parents) + '</div>' : '') +
       '<h2 class="inv-names">' + names + '</h2>' +
       (d.message ? '<div class="inv-msg">' + esc(d.message) + '</div>' : '') +
       '<div class="inv-date">' + esc(invDate(d.date, L) || L.tbc) + (d.time ? '<br><small style="font-size:.65em;font-weight:400">' + esc(d.time) + '</small>' : '') + '</div>' +
       '<div class="inv-venue"><b>' + esc(d.venue || L.venue) + '</b>' + esc(d.address || '') + '</div>' +
-      (d.map ? '<a class="inv-map" href="' + esc(d.map) + '" target="_blank" rel="noopener">' + L.map + '</a>' : '') +
+      (safeLink(d.map) ? '<a class="inv-map" href="' + esc(safeLink(d.map)) + '" target="_blank" rel="noopener">' + L.map + '</a>' : '') +
       '<div class="inv-rsvp">' + (d.rsvp ? L.rsvp + esc(invDate(d.rsvp, L)) : L.rsvpTbc) + (d.phone ? '<br>' + esc(d.phone) : '') + '</div>' +
       (d.gift ? '<button type="button" class="inv-gift">' + L.gift + '</button>' : '') +
       '</div></div>';
@@ -338,7 +348,7 @@
   function openGiftModal() {
     var g = window.THEIDO_GIFT || { qrs: [] };
     modal('<h3>Send a Money Gift</h3><p style="margin:.4rem 0">Scan any QR code below with your banking or e-wallet app. Your gift goes directly to the couple. THEIDO does not process or hold gift money.</p>' +
-      '<div class="qr-grid">' + (g.qrs.length ? g.qrs.map(function (q) { return '<div class="qr-card"><img src="' + q.img + '" alt="QR code"><b>' + esc(q.label || 'QR code') + '</b><span>' + esc(q.account || '') + '</span></div>'; }).join('') : '<p>No QR codes added yet.</p>') + '</div>' +
+      '<div class="qr-grid">' + (g.qrs.length ? g.qrs.map(function (q) { return '<div class="qr-card"><img src="' + esc(safeImg(q.img)) + '" alt="QR code"><b>' + esc(q.label || 'QR code') + '</b><span>' + esc(q.account || '') + '</span></div>'; }).join('') : '<p>No QR codes added yet.</p>') + '</div>' +
       '<p class="hint">Demo: sample QR codes are placeholders and cannot be scanned.</p>');
   }
   /* Demo checkout. In production, replace the body of pay() with a redirect to the
@@ -413,17 +423,32 @@
   };
 
   pages.editor = function () {
-    var t = getTemplate(param('t') || 'minimalist');
+    var IL = window.InviteLive, pre = IL && IL.preload, live = !!IL;
+    var t = getTemplate(pre ? pre.templateId : (param('t') || 'minimalist'));
     var form = $('#inv-form'), prev = $('#inv-preview'), photo = '', unlocked = false;
     try { unlocked = sessionStorage.getItem('theido_gift') === '1'; } catch (e) {}
     var qrs = []; for (var n = 0; n < MONEY_GIFT.minSlots; n++) qrs.push({ label: '', account: '', img: '' });
+    /* Live: the invitation saved in the couple's account, or the unsaved work kept while they logged in */
+    var inv = pre ? { dbId: pre.dbId, slug: pre.slug, templateId: pre.templateId, lang: pre.lang, published: pre.published } : { templateId: t.id, lang: 'en', published: false };
+    var saved = pre ? pre.data : null;
+    if (!saved && live) { try { var kept = JSON.parse(sessionStorage.getItem('theido_2d_draft') || 'null'); if (kept && kept.templateId === t.id) { saved = kept.data; inv.lang = kept.lang; } } catch (e) {} }
+    if (saved) {
+      photo = saved.photo || '';
+      if (saved.gift) { if (saved.gift.enabled) unlocked = true; saved.gift.qrs.forEach(function (x, i) { qrs[i] = { label: x.label, account: x.account, img: x.img }; }); }
+    }
+    if (live && IL.notFound && param('i')) setTimeout(function () { toast('That invitation was not found in your account. You are starting a new one.'); }, 400);
     $('#tpl-name').textContent = t.name + ' (' + t.style + ')';
     var defaults = { bride: SAMPLE_INV.bride, groom: SAMPLE_INV.groom, parents: SAMPLE_INV.parents, type: SAMPLE_INV.type, date: SAMPLE_INV.date, time: SAMPLE_INV.time, venue: SAMPLE_INV.venue, address: SAMPLE_INV.address, map: '', message: SAMPLE_INV.message, rsvp: SAMPLE_INV.rsvp, phone: SAMPLE_INV.phone };
     function fillTypes(lang, cur) {
       var list = INV_TYPES[lang].slice(); if (cur && list.indexOf(cur) < 0) list.unshift(cur);
       form.elements.type.innerHTML = list.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
     }
-    fillTypes('en', defaults.type);
+    if (saved) Object.keys(defaults).forEach(function (k) { if (saved.fields[k] != null) defaults[k] = saved.fields[k]; });
+    else if (live && IL.me && IL.me.role === 'couple' && window.TD) { try { var w = TD.db().wedding; if (w && w.setupDone && w.email === IL.me.email) { defaults.bride = w.bride || defaults.bride; defaults.groom = w.groom || defaults.groom; } } catch (e) {} }
+    form.elements.lang.value = inv.lang === 'ms' ? 'ms' : 'en';
+    fillTypes(form.elements.lang.value, defaults.type);
+    /* Real accounts start a new invitation with empty details; the sample wording is shown as a grey example */
+    if (live && !saved) ['parents', 'date', 'time', 'venue', 'address', 'rsvp', 'phone'].forEach(function (k) { var el = form.elements[k]; if (el && el.type !== 'date') el.placeholder = 'e.g. ' + String(defaults[k] || '').replace(/\n/g, ' '); defaults[k] = ''; });
     Object.keys(defaults).forEach(function (k) { if (form.elements[k]) form.elements[k].value = defaults[k]; });
     form.elements.lang.addEventListener('change', function () {
       var nw = form.elements.lang.value, old = nw === 'ms' ? 'en' : 'ms', ti = INV_TYPES[old].indexOf(form.elements.type.value);
@@ -453,7 +478,9 @@
     });
     $('#qr-list').addEventListener('change', function (e) {
       if (e.target.getAttribute('data-f') !== 'file' || !e.target.files[0]) return;
-      var i = +e.target.closest('.qr-slot').getAttribute('data-i'), r = new FileReader();
+      var i = +e.target.closest('.qr-slot').getAttribute('data-i');
+      if (live) { IL.shrink(e.target.files[0], true).then(function (u) { qrs[i].img = u; renderGift(); draw(); }, function (er) { toast(er.message); }); return; }
+      var r = new FileReader();
       r.onload = function () { qrs[i].img = r.result; renderGift(); draw(); };
       r.readAsDataURL(e.target.files[0]);
     });
@@ -468,14 +495,19 @@
       } });
     });
     $('#gift-reset').addEventListener('click', function () { unlocked = false; try { sessionStorage.removeItem('theido_gift'); } catch (e) {} renderGift(); draw(); toast('Demo reset: add-on locked again.'); });
+    function photoBtn() { $('#photo-rm').style.display = photo ? '' : 'none'; }
     form.elements.photo.addEventListener('change', function (e) {
-      var f = e.target.files[0]; if (!f) { photo = ''; draw(); return; }
-      var r = new FileReader(); r.onload = function () { photo = r.result; draw(); }; r.readAsDataURL(f);
+      var f = e.target.files[0]; if (!f) { photo = ''; draw(); photoBtn(); return; }
+      if (live) { IL.shrink(f).then(function (u) { photo = u; draw(); photoBtn(); }, function (er) { toast(er.message); }); return; }
+      var r = new FileReader(); r.onload = function () { photo = r.result; draw(); photoBtn(); }; r.readAsDataURL(f);
     });
+    $('#photo-rm').addEventListener('click', function () { photo = ''; form.elements.photo.value = ''; draw(); photoBtn(); });
+    photoBtn();
     renderGift(); draw();
     $('#btn-preview').addEventListener('click', function () {
       modal('<h3 style="margin-bottom:1rem">Invitation Preview</h3><div style="max-width:360px;margin:0 auto;font-size:.95rem">' + renderInvitation(t, data()) + '</div>');
     });
+    if (live) { liveEditor(); return; }
     $('#btn-publish').addEventListener('click', function () {
       var d = data();
       if (!d.bride.trim() || !d.groom.trim()) { toast('Please enter the bride\'s and groom\'s names first.'); return; }
@@ -492,6 +524,81 @@
         toast('Demo link copied.');
       });
     });
+
+    /* ---------- live: save to the couple's account ---------- */
+    function liveEditor() {
+      $('#photo-hint').textContent = 'Resized automatically and uploaded when you save. Guests will see it on your invitation.';
+      $('#btn-save').style.display = '';
+      function record() {
+        var d = data();
+        var fields = {}; Object.keys(defaults).forEach(function (k) { fields[k] = d[k]; });
+        return { fields: fields, photo: photo, gift: { enabled: unlocked && filled().length > 0, qrs: qrs.map(function (q) { return { label: q.label, account: q.account, img: q.img }; }) } };
+      }
+      function status() {
+        $('#pub-note').innerHTML = !inv.dbId ? 'Not saved yet. Save a draft to keep working later, or publish to get a link for your guests.'
+          : inv.published ? '<span class="pill ok">Published</span> Guests can open your link. Changes show after you click Publish again.'
+          : '<span class="pill warn">Draft</span> Only you can see this until you publish.';
+        $('#btn-publish').textContent = inv.published ? 'Update Published Invitation' : 'Publish Invitation';
+        $('#live-box').innerHTML = inv.dbId ? '<div class="btn-row" style="justify-content:center;margin-top:.4rem">' +
+          (inv.published ? '<button class="btn btn-sm" type="button" id="lv-link">Share Link</button>' : '') +
+          '<button class="btn btn-sm" type="button" id="lv-resp">Guest Replies</button>' +
+          (inv.published ? '<button class="btn btn-sm" type="button" id="lv-unpub">Unpublish</button>' : '') + '</div>' : '';
+        var l = $('#lv-link'); if (l) l.onclick = share;
+        var rp = $('#lv-resp'); if (rp) rp.onclick = replies;
+        var up = $('#lv-unpub'); if (up) up.onclick = function () {
+          if (!window.confirm('Unpublish this invitation? Guests will no longer be able to open the link.')) return;
+          IL.unpublish(inv).then(function () { toast('Invitation unpublished.'); status(); }, function (er) { toast(er.message); });
+        };
+      }
+      function share() {
+        var url = IL.linkFor(inv.slug), d = data();
+        var msg = (d.lang === 'ms' ? 'Assalamualaikum. Dengan segala hormatnya kami menjemput anda ke majlis perkahwinan kami. Sila buka jemputan di sini: ' : 'Assalamualaikum. You are warmly invited to our wedding. Please open the invitation here: ') + url;
+        modal('<div class="center"><div style="font-size:2.6rem;color:var(--sage-d)">&#10003;</div><h3>Your invitation is live</h3><p style="margin:.6rem 0">Share this link with your guests. They can RSVP and leave wishes, and you will see the replies here and in your dashboard.</p>' +
+          '<div class="demo-link">' + esc(url) + '</div>' +
+          '<div class="btn-row" style="justify-content:center;margin-top:1rem"><button class="btn" id="lv-copy">Copy Link</button><a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">Send on WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">Open</a></div></div>');
+        $('#lv-copy').addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied.'); }, function () { toast('Please copy the link above.'); }); });
+      }
+      function replies() {
+        modal('<h3>Guest Replies</h3><p class="hint">Loading…</p>', true);
+        IL.responses(inv).then(function (r) {
+          var going = r.rsvps.filter(function (x) { return x.attending; }), pax = going.reduce(function (a, x) { return a + (x.pax || 0); }, 0);
+          var when = function (x) { return new Date(x.created_at).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }); };
+          modal('<h3>Guest Replies</h3><p style="margin:.4rem 0 1rem"><b>' + pax + '</b> guests attending from ' + going.length + ' replies. ' + (r.rsvps.length - going.length) + ' cannot attend.</p>' +
+            (r.rsvps.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Reply</th><th>Guests</th><th>Message</th><th>Date</th></tr></thead><tbody>' +
+              r.rsvps.map(function (x) { return '<tr><td>' + esc(x.guest_name) + '</td><td>' + (x.attending ? '<span class="pill ok">Attending</span>' : '<span class="pill">Not attending</span>') + '</td><td>' + (x.attending ? x.pax : '-') + '</td><td>' + esc(x.message || '') + '</td><td>' + when(x) + '</td></tr>'; }).join('') +
+              '</tbody></table></div>' : '<p class="hint">No RSVPs yet.</p>') +
+            (r.wishes.length ? '<h4 style="margin:1.2rem 0 .4rem">Wishes</h4>' + r.wishes.map(function (x) { return '<p><b>' + esc(x.guest_name) + '</b>: ' + esc(x.message) + '</p>'; }).join('') : ''), true);
+        }, function (er) { modal('<h3>Guest Replies</h3><p>' + esc(er.message) + '</p>'); });
+      }
+      function needLogin() {
+        try { sessionStorage.setItem('theido_2d_draft', JSON.stringify({ templateId: t.id, lang: form.elements.lang.value, data: record() })); } catch (e) { }
+        var next = 'invitation-editor.html?t=' + encodeURIComponent(t.id);
+        modal('<div class="center"><h3>Log in to save your invitation</h3><p style="margin:.6rem 0 1.2rem">Your invitation is saved to your THEIDO couple account so you can edit it later and see guest replies. Your work on this page is kept while you log in.</p>' +
+          '<div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="login.html?next=' + encodeURIComponent(next) + '">Log In</a><a class="btn" href="register.html">Create Account</a></div></div>');
+      }
+      async function go(publish, btn) {
+        var d = data();
+        if (!IL.me) { needLogin(); return; }
+        if (IL.me.role !== 'couple') { toast('Please log in with a couple account to save invitations.'); return; }
+        if (!d.bride.trim() || !d.groom.trim()) { toast('Please enter the bride\'s and groom\'s names first.'); return; }
+        if (d.map && !IL.safeLink(d.map)) { toast('The Google Maps link must start with https://'); return; }
+        var label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+          inv.lang = d.lang; inv.data = record();
+          await IL.save(inv, publish);
+          photo = inv.data.photo; inv.data.gift.qrs.forEach(function (x, i) { qrs[i].img = x.img; });
+          try { sessionStorage.removeItem('theido_2d_draft'); } catch (e) { }
+          if (history.replaceState) history.replaceState(null, '', 'invitation-editor.html?i=' + encodeURIComponent(inv.slug));
+          status();
+          if (publish) share(); else toast('Draft saved to your account.');
+        } catch (er) { toast('Could not save. ' + (er.message || er)); }
+        btn.disabled = false; btn.textContent = inv.published ? 'Update Published Invitation' : label;
+        if (btn.id === 'btn-save') btn.textContent = 'Save Draft';
+      }
+      $('#btn-save').addEventListener('click', function () { go(false, $('#btn-save')); });
+      $('#btn-publish').addEventListener('click', function () { go(true, $('#btn-publish')); });
+      status();
+    }
   };
 
   pages.vendors = function () {
