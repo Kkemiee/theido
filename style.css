@@ -1862,3 +1862,7 @@ html[data-kw="biru"] .b3d .ib-visual{background-image:url(assets/inv3d-biru.jpg)
 .hero-stats>div{min-width:0}
 .hero-stats span{white-space:nowrap}
 @media (max-width:520px){.hero-stats{grid-template-columns:repeat(3,1fr)}.hero-stats span{white-space:normal}}
+
+/* Real vendor photos (logo and cover uploaded by the vendor) */
+.card .img.photo,.vend-cover.photo,.logo-circle.photo{background:var(--ph) center/cover no-repeat!important}
+.card .img.photo::before,.vend-cover.photo::before{display:none}

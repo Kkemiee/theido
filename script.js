@@ -266,8 +266,8 @@
 
   function vendorCard(v) {
     var c = catStyle(v.cat);
-    var pic = v.cover ? 'url(&quot;' + esc(v.cover) + '&quot;)' : bg(c.motif, c.c1, c.c2);
-    return '<article class="card"><div class="img" style="background-image:' + pic + ';background-size:cover;background-position:center">' +
+    var imgDiv = v.cover ? '<div class="img photo" style="--ph:url(&quot;' + esc(v.cover) + '&quot;)">' : '<div class="img" style="background-image:' + bg(c.motif, c.c1, c.c2) + '">';
+    return '<article class="card">' + imgDiv +
       (v.featured ? '<span class="pill" style="position:absolute;top:12px;left:12px;background:var(--gold)">Featured</span>' : '') + '</div>' +
       '<div class="body"><span class="tag">' + esc(v.cat) + '</span><h3>' + esc(v.name) + '</h3><div class="meta">&#9679; ' + esc(placeText(v)) + '</div>' +
       '<div class="meta"><b style="color:var(--ink)">From ' + rm(vendorFrom(v)) + '</b>' + (window.TD && TD.responseStats(v.id).label ? ' &middot; ' + esc(TD.responseStats(v.id).label) : '') + '</div>' +
@@ -530,10 +530,11 @@
     var v = getVendor(param('id')) || VENDORS[0], c = catStyle(v.cat), pk = vendorPackages(v), rs = TD.responseStats(v.id);
     document.title = v.name + ' – THEIDO';
     var cov = $('#vp-cover');
-    if (v.cover) { cov.style.backgroundImage = 'url("' + v.cover + '")'; cov.style.backgroundSize = 'cover'; cov.style.backgroundPosition = 'center'; }
+    if (v.cover) { cov.style.setProperty('--ph', 'url("' + v.cover + '")'); cov.classList.add('photo'); }
     else cov.style.backgroundImage = bg(c.motif, c.c1, c.c2);
     var logo = $('#vp-logo');
-    if (v.logo) { logo.style.backgroundImage = 'url("' + v.logo + '")'; logo.style.backgroundSize = 'cover'; logo.style.backgroundPosition = 'center'; logo.textContent = ''; }
+    if (v.live) { var sn = document.querySelector('.vend-head .sample-note'); if (sn) { if (sn.previousSibling && sn.previousSibling.nodeType === 3) sn.previousSibling.textContent = ' '; sn.remove(); } }
+    if (v.logo) { logo.style.setProperty('--ph', 'url("' + v.logo + '")'); logo.classList.add('photo'); logo.textContent = ''; }
     else { logo.style.backgroundImage = bg('dots', c.c2, c.c1); logo.textContent = initials(v.name); }
     $('#vp-name').textContent = v.name; $('#vp-cat').textContent = v.cat;
     /* social media builds trust. Sample handles only: the links do not open real accounts in the demo */
