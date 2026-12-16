@@ -978,6 +978,15 @@
     /* Phones: the floating batik button hides while scrolling so it never covers text */
     var onScroll = function () { document.body.classList.toggle('scrolled', window.scrollY > 120); };
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    /* Home page: hide while scrolling, show again after 1.2 seconds of no movement */
+    if (document.body.getAttribute('data-page') === 'home') {
+      var idle = null;
+      window.addEventListener('scroll', function () {
+        document.body.classList.add('is-scrolling');
+        clearTimeout(idle);
+        idle = setTimeout(function () { document.body.classList.remove('is-scrolling'); }, 1200);
+      }, { passive: true });
+    }
     var p = document.body.getAttribute('data-page');
     if (p && pages[p]) {
       var waits = (window.THEIDO_waits || []).slice();

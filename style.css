@@ -1882,3 +1882,7 @@ html[data-kw="biru"] .b3d .ib-visual{background-image:url(assets/inv3d-biru.jpg)
   body.has-vp-sticky{padding-bottom:160px}
   body.has-vp-sticky .bk-kw{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
+
+/* Home page: batik button hides while scrolling, returns when the page is still (all screen sizes) */
+body[data-page="home"].scrolled .bk-kw:not(.open){opacity:1;pointer-events:auto;transform:none}
+body[data-page="home"].is-scrolling .bk-kw:not(.open){opacity:0;pointer-events:none;transform:translateY(12px)}
