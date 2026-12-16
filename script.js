@@ -938,8 +938,10 @@
         if (p.role === 'vendor' && param('next') === 'vendor-registration') { toast('Logged in. Opening your business details…'); setTimeout(function () { location.href = 'vendor-registration.html'; }, 900); return; }
         var next = param('next') || '', go = THEIDO_auth.dashboardFor(p.role);
         if (/^[a-z0-9-]+\.html([?#].*)?$/i.test(next)) go = next;
-        toast(p.role === 'admin' ? 'Welcome, THEIDO team. Opening the admin dashboard…' : 'Welcome back, ' + (p.full_name ? p.full_name.split(' ')[0] : p.username) + '.');
-        setTimeout(function () { location.href = go; }, 900);
+        THEIDO_auth.greetName(p).then(function (nm) {
+          toast(p.role === 'admin' ? 'Welcome, THEIDO team. Opening the admin dashboard…' : 'Welcome back, ' + nm + '.');
+          setTimeout(function () { location.href = go; }, 900);
+        });
       });
     });
   };

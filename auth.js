@@ -168,7 +168,25 @@
     });
   }
 
+  /* Name for greetings. Couples: the preferred names from their wedding plan, e.g. "Aimy & Aiman" */
+  async function greetName(p) {
+    var first = function (full, pref) { return String(pref || '').trim() || String(full || '').trim().split(/\s+/)[0] || ''; };
+    if (p && p.role === 'couple' && sb) {
+      try {
+        var r = await sb.from('planners').select('data').eq('owner_id', p.id).maybeSingle();
+        var w = r.data && r.data.data;
+        if (w && w.setupDone && (w.bride || w.groom)) {
+          var b = first(w.bride, w.brideShort), g = first(w.groom, w.groomShort);
+          if (b && g) return b + ' & ' + g;
+          if (b || g) return b || g;
+        }
+      } catch (e) {}
+    }
+    return p ? (first(p.full_name) || p.username) : '';
+  }
+
   window.THEIDO_auth = {
+    greetName: greetName,
     ready: !!sb,
     signUp: signUp,
     signIn: signIn,
