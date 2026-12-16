@@ -269,7 +269,7 @@
     var pic = v.cover ? 'url(&quot;' + esc(v.cover) + '&quot;)' : bg(c.motif, c.c1, c.c2);
     return '<article class="card"><div class="img" style="background-image:' + pic + ';background-size:cover;background-position:center">' +
       (v.featured ? '<span class="pill" style="position:absolute;top:12px;left:12px;background:var(--gold)">Featured</span>' : '') + '</div>' +
-      '<div class="body"><span class="tag">' + esc(v.cat) + '</span><h3>' + esc(v.name) + '</h3><div class="meta">&#9679; ' + esc(placeText(v)) + '</div><p>' + esc(v.desc) + '</p>' +
+      '<div class="body"><span class="tag">' + esc(v.cat) + '</span><h3>' + esc(v.name) + '</h3><div class="meta">&#9679; ' + esc(placeText(v)) + '</div>' +
       '<div class="meta"><b style="color:var(--ink)">From ' + rm(vendorFrom(v)) + '</b>' + (window.TD && TD.responseStats(v.id).label ? ' &middot; ' + esc(TD.responseStats(v.id).label) : '') + '</div>' +
       (v.live ? '' : '<span class="sample-note">Sample listing &ndash; fictional business</span>') +
       '<div class="actions"><a class="btn btn-sm btn-primary" href="vendor-profile.html?id=' + v.id + '">View Profile</a></div></div></article>';
