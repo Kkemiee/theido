@@ -748,25 +748,36 @@
       var h = f.parentNode.querySelector('.hint'); if (h) h.setAttribute('data-orig', h.textContent);
     });
 
-    /* Make pictures smaller before upload (faster pages, stays under the 2 MB limit) */
-    function shrink(file, max) {
+    /* Make pictures smaller before upload (faster pages, always under the 2 MB limit).
+       Covers are always saved as JPG. A PNG logo keeps its see-through background unless it is still too big. */
+    function shrink(file, max, keepPng) {
       return new Promise(function (res, rej) {
         var img = new Image(), url = URL.createObjectURL(file);
         img.onload = function () {
+          URL.revokeObjectURL(url);
           var k = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas');
-          cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-          var png = file.type === 'image/png', cx = cv.getContext('2d');
-          if (!png) { cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height); }
-          cx.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-          cv.toBlob(function (b) { b ? res(b) : rej(new Error('Could not read the picture.')); }, png ? 'image/png' : 'image/jpeg', 0.85);
+          cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+          var cx = cv.getContext('2d'), LIMIT = 1800000;
+          function jpg(q) {
+            cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = 'source-over';
+            cv.toBlob(function (b) {
+              if (!b) return rej(new Error('Could not read the picture.'));
+              if (b.size > LIMIT && q > 0.45) return jpg(q - 0.15);
+              res(b);
+            }, 'image/jpeg', q);
+          }
+          cx.drawImage(img, 0, 0, cv.width, cv.height);
+          if (keepPng && file.type === 'image/png') {
+            cv.toBlob(function (b) { if (b && b.size <= 900000) res(b); else jpg(0.85); }, 'image/png');
+          } else jpg(0.85);
         };
-        img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Could not read the picture.')); };
+        img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Could not read the picture. Please use a JPG or PNG.')); };
         img.src = url;
       });
     }
     async function uploadPic(input, kind, max) {
       var file = input.files && input.files[0]; if (!file) return null;
-      var blob = await shrink(file, max), ext = blob.type === 'image/png' ? 'png' : 'jpg';
+      var blob = await shrink(file, max, kind === 'logo'), ext = blob.type === 'image/png' ? 'png' : 'jpg';
       var path = me.id + '/' + kind + '-' + Date.now().toString(36) + '.' + ext;
       var up = await sb.storage.from('vendors').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
       if (up.error) throw up.error;
