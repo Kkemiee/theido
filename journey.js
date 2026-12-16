@@ -440,6 +440,23 @@
         <div class="row2" style="grid-template-columns:1fr 1fr 1fr"><div class="field"><label for="wz-cb">From bride (optional)</label><input id="wz-cb" type="number" min="0" value="${esc(draft.cb || '')}"></div><div class="field"><label for="wz-cg">From groom (optional)</label><input id="wz-cg" type="number" min="0" value="${esc(draft.cg || '')}"></div><div class="field"><label for="wz-cf">Family (optional)</label><input id="wz-cf" type="number" min="0" value="${esc(draft.cf || '')}"></div></div>`;
       root.innerHTML = `<div class="form-card wizard">${head}<form id="wz" novalidate>${body}<div id="wz-err" class="form-err"></div><div class="btn-row" style="margin-top:1.2rem">${step > 1 ? '<button type="button" class="btn" id="wz-back">Back</button>' : ''}${step === 2 ? '<button type="button" class="btn" id="wz-skip">Skip for now</button>' : ''}<button class="btn btn-primary" type="submit">${step === 3 ? 'Create My Wedding Plan' : 'Continue'}</button></div></form></div>`;
       $$('.ev-block', root).forEach(bindEventBlock);
+      /* Step 3: add up who is paying, and help the total match */
+      if (step === 3) {
+        const tot = $('#wz-t'), ids = ['#wz-cb', '#wz-cg', '#wz-cf'];
+        const row = ids.map((x) => $(x)).filter(Boolean)[0].closest('.row2');
+        const sum = document.createElement('div'); sum.className = 'hint'; sum.style.margin = '-.4rem 0 .6rem'; row.after(sum);
+        let typed = false; tot.addEventListener('input', () => { typed = true; show(); });
+        const show = () => {
+          const c = ids.reduce((t, x) => t + (+($(x) || {}).value || 0), 0), t = +tot.value || 0;
+          if (!c) { sum.innerHTML = ''; return; }
+          if (!t && !typed) { tot.value = c; }
+          const t2 = +tot.value || 0, diff = c - t2;
+          sum.innerHTML = 'Contributions add up to <b>' + money(c) + '</b>.' + (diff === 0 ? ' This matches your total budget.' :
+            ' This is ' + money(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than your total budget. <a href="#" id="wz-use" style="color:var(--gold-t);font-weight:600">Use ' + money(c) + ' as total</a>');
+          const u = $('#wz-use'); if (u) u.onclick = (ev) => { ev.preventDefault(); tot.value = c; typed = true; show(); };
+        };
+        ids.forEach((x) => $(x) && $(x).addEventListener('input', show)); show();
+      }
       const saveEvents = () => { if (step === 2) draft.events = $$('.ev-block', root).map((b) => readEventBlock(b, {})); };
       const go = (n) => { w._wizStep = n; TD.save(); wizard(root); };
       if ($('#wz-back')) $('#wz-back').onclick = () => { saveEvents(); go(step - 1); };
