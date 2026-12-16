@@ -189,7 +189,26 @@
   var dash = page === 'couple' || page === 'vendorDash';
   var first = pull().then(function (on) {
     lastSig = sig();
-    if (on && page === 'vendorDash') { var sw = document.getElementById('v-switch'); if (sw) (sw.closest('label') || sw).style.display = 'none'; var bar = document.querySelector('.demo-bar'); if (bar) bar.firstChild.textContent = 'Your real enquiries, quotations and bookings. Online payment and WhatsApp alerts are coming soon. '; }
+    if (on && page === 'vendorDash') {
+      /* A vendor account without a business goes to the registration form, never to the sample business */
+      if (!LIVE.vendor) { location.replace('vendor-registration.html'); return; }
+      var sw = document.getElementById('v-switch'); if (sw) (sw.closest('label') || sw).style.display = 'none';
+      var st = { pending: 'Your listing is waiting for review by the THEIDO team.', approved: 'Your listing is live.', rejected: 'Your listing was not approved. Please contact THEIDO.' }[LIVE.vendor.status] || '';
+      var bar = document.querySelector('.demo-bar'); if (bar) bar.firstChild.textContent = st + ' Online payment and WhatsApp alerts are coming soon. ';
+      /* Business Profile panel: edit on the registration form, which saves to the database */
+      var pf = document.getElementById('profile-form');
+      if (pf) {
+        pf.style.display = 'none';
+        var box = document.createElement('div'); box.className = 'form-card'; box.style.cssText = 'margin-top:1.2rem;max-width:760px';
+        var v = LIVE.vendor, e = window.THEIDO ? THEIDO.esc : function (x) { return x; };
+        box.innerHTML = (v.cover_url ? '<div style="height:140px;border-radius:12px;background:url(&quot;' + e(v.cover_url) + '&quot;) center/cover;margin-bottom:1rem"></div>' : '') +
+          '<h3>' + e(v.name) + '</h3><p class="hint" style="margin:.2rem 0 1rem">' + e(v.category) + ' &middot; Status: <b>' + e(v.status) + '</b>' + (v.plan === 'trial' ? ' &middot; Free trial until ' + e(v.trial_end) : '') + '</p>' +
+          '<p style="white-space:pre-wrap;margin-bottom:1.2rem">' + e(v.description || '') + '</p>' +
+          (v.status === 'rejected' ? '<p class="hint">Please contact THEIDO to update a listing that was not approved.</p>' : '<a class="btn btn-primary" href="vendor-registration.html">Edit Business Details</a>') +
+          ' <a class="btn" href="vendor-profile.html?id=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">View Public Profile</a>';
+        pf.parentNode.insertBefore(box, pf);
+      }
+    }
     if (on && dash) setInterval(function () { if (!document.hidden) refresh(false); }, 15000);
   }).catch(function (e) { console.warn('THEIDO live load failed', e); });
   (window.THEIDO_waits = window.THEIDO_waits || []).push(Promise.race([first, new Promise(function (r) { setTimeout(r, 6000); })]));

@@ -653,14 +653,14 @@
       }
       return sb.from('vendors').select('*').eq('owner_id', p.id).maybeSingle().then(function (r) {
         existing = r.data || null;
-        if (existing && existing.status !== 'pending') {
-          lockForm('<h3>' + esc(existing.name) + ' is already registered</h3><p style="margin:.6rem 0 1.2rem">Status: <b>' + esc(existing.status) + '</b>. You can manage it from your vendor dashboard.</p><a class="btn btn-primary" href="vendor-dashboard.html">Go to Vendor Dashboard</a>');
+        if (existing && existing.status === 'rejected') {
+          lockForm('<h3>' + esc(existing.name) + ' was not approved</h3><p style="margin:.6rem 0 1.2rem">Please contact the THEIDO team at hellotheido@gmail.com to update your listing.</p><a class="btn btn-primary" href="vendor-dashboard.html">Go to Vendor Dashboard</a>');
           return;
         }
         form.style.visibility = '';
         $('#r-email').value = p.email || '';
         if (existing) {
-          note('<b>Edit your registration.</b> ' + esc(existing.name) + ' is waiting for review. Any changes you save here replace the earlier details.');
+          note('<b>Edit your business details.</b> ' + esc(existing.name) + (existing.status === 'approved' ? ' is live. Changes show on your public profile straight away.' : ' is waiting for review. Any changes you save here replace the earlier details.') + ' <a href="vendor-dashboard.html" style="color:var(--gold-t);font-weight:600">Back to dashboard</a>');
           fill(existing);
         } else {
           note('<b>Step 2 of 2.</b> Signed in as ' + esc(p.username) + '. Fill in your business details below.');
@@ -787,7 +787,7 @@
         category: v('#r-cat'), address: v('#r-addr'), description: v('#r-desc'), whatsapp: v('#r-wa'),
         instagram: v('#r-ig'), facebook: v('#r-fb'), tiktok: v('#r-tt'), website: v('#r-web')
       };
-      var btn = $('#r-btn'), label = btn.textContent;
+      var btn = $('#r-btn'), label = btn.textContent, wasSaved = !!existing;
       btn.disabled = true; btn.textContent = 'Saving…';
       function stop(msg) { btn.disabled = false; btn.textContent = label; toast(msg); }
       try {
@@ -815,7 +815,10 @@
         }
         try { localStorage.setItem('theido_vendor_areas', JSON.stringify(areas)); } catch (err) {}
         var name = existing.name;
-        if (trialEnd || existing.plan === 'trial') {
+        if (wasSaved && !trialEnd) {
+          $('#done-trial').style.display = 'none'; $('#done-paid').style.display = 'block';
+          $('#done-paid').innerHTML = 'Your changes to <b>' + esc(name) + '</b> are saved' + (existing.status === 'approved' ? ' and live on your public profile.' : '. Our team will review your listing soon.');
+        } else if (trialEnd || existing.plan === 'trial') {
           $('#done-paid').style.display = 'none'; $('#done-trial').style.display = 'block';
           $('#trial-name').textContent = name;
           $('#trial-end').textContent = new Date(trialEnd || existing.trial_end).toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' });
