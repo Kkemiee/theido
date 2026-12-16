@@ -31,9 +31,10 @@
   async function pull() {
     var p = window.THEIDO_auth ? await THEIDO_auth.profile() : null;
     LIVE.me = p;
-    LIVE.on = !!p && (p.role === 'couple' || p.role === 'vendor');
+    var adminPage = document.body.getAttribute('data-page') === 'admin';
+    LIVE.on = !!p && (p.role === 'couple' || p.role === 'vendor' || (p.role === 'admin' && adminPage));
     if (!LIVE.on) return false;
-    LIVE.side = p.role === 'vendor' ? 'vendor' : 'customer';
+    LIVE.side = p.role === 'vendor' ? 'vendor' : p.role === 'admin' ? 'admin' : 'customer';
     var db = D(), meId = db.me.id;
 
     if (p.role === 'vendor') {
@@ -55,12 +56,24 @@
     }
 
     var r = await Promise.all([
-      ids.length ? sb.from('messages').select('*').in('enquiry_id', ids).order('created_at') : { data: [] },
+      ids.length ? sb.from('messages').select('*').in('enquiry_id', ids).order('created_at').limit(5000) : { data: [] },
       ids.length ? sb.from('quotes').select('*').in('enquiry_id', ids).order('created_at') : { data: [] },
       ids.length ? sb.from('bookings').select('*').in('enquiry_id', ids).order('created_at') : { data: [] }
     ]);
     var bIds = (r[2].data || []).map(function (b) { return b.id; });
     var pr = bIds.length ? await sb.from('payments').select('*').in('booking_id', bIds).order('created_at') : { data: [] };
+    /* Admin only: refunds, disputes, payouts, commissions, rates and settings */
+    var ad = null;
+    if (LIVE.side === 'admin') {
+      ad = await Promise.all([
+        sb.from('refunds').select('*').order('created_at', { ascending: false }),
+        sb.from('disputes').select('*').order('created_at', { ascending: false }),
+        sb.from('payouts').select('*').order('created_at', { ascending: false }),
+        sb.from('commissions').select('*').order('created_at'),
+        sb.from('commission_rates').select('*'),
+        sb.from('platform_settings').select('*').eq('id', 1).maybeSingle()
+      ]);
+    }
 
     var cid = function (e) { return LIVE.side === 'customer' ? meId : 'cust-' + e.customer_id; };
     var enqById = {};
@@ -93,7 +106,7 @@
         status: b.status, createdAt: ms(b.created_at), confirmedAt: ms(b.confirmed_at), completedAt: ms(b.completed_at) };
     });
     db.payments = (pr.data || []).map(function (x) {
-      return { id: x.ref, dbId: x.id, live: true, bookingId: x.booking_id, type: x.type, method: x.method, amount: Number(x.amount), fee: Number(x.fee), charged: Number(x.charged), status: x.status, at: ms(x.created_at) };
+      return { id: x.ref, dbId: x.id, live: true, bookingId: x.booking_id, type: x.type, method: x.method, amount: Number(x.amount), fee: Number(x.fee), charged: Number(x.charged), status: x.status, providerRef: x.provider_ref || '', at: ms(x.created_at) };
     });
     /* Couple planner: load once per page, then the page keeps it and saves changes back */
     if (LIVE.side === 'customer' && !LIVE.plannerLoaded) {
@@ -109,6 +122,17 @@
     }
     /* Sample marketplace records are not shown to real accounts */
     db.refunds = []; db.disputes = []; db.payouts = []; db.commissions = []; db.notifs = []; db.waLog = [];
+    if (ad) {
+      var by = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
+      db.refunds = (ad[0].data || []).map(function (x) { return { id: x.ref, dbId: x.id, live: true, bookingId: x.booking_id, amount: Number(x.amount), reason: x.reason || '', by: by(x.requested_by), status: x.status, at: ms(x.created_at) }; });
+      db.disputes = (ad[1].data || []).map(function (x) { return { id: x.ref, dbId: x.id, live: true, bookingId: x.booking_id, raisedBy: by(x.raised_by), summary: x.summary, status: x.status, resolution: x.resolution || '', at: ms(x.created_at), notes: [] }; });
+      db.payouts = (ad[2].data || []).map(function (x) { return { id: x.ref, dbId: x.id, live: true, vendorId: x.vendor_id, bookingId: x.booking_id, paymentId: x.payment_id, amount: Number(x.amount), status: x.status, scheduledFor: x.scheduled_for, paidAt: ms(x.paid_at) }; });
+      db.commissions = (ad[3].data || []).map(function (x) { return { id: 'COM-' + x.id, live: true, bookingId: x.booking_id, paymentId: x.payment_id, vendorId: x.vendor_id, cat: x.category, base: Number(x.base), rate: Number(x.rate), commission: Number(x.commission), fee: Number(x.fee), feeBearer: x.fee_bearer, vendorNet: Number(x.vendor_net), type: x.type, at: ms(x.created_at) }; });
+      db.rates = db.rates || {};
+      (window.VENDOR_CATS || []).forEach(function (c) { db.rates[c.name] = window.SAMPLE_COMMISSION_RATE || 10; });
+      (ad[4].data || []).forEach(function (x) { db.rates[x.category] = Number(x.rate); });
+      if (ad[5].data) { db.settings.feeBearer = ad[5].data.fee_bearer; db.settings.depositDefault = ad[5].data.deposit_default; }
+    }
     TD.save();
     return true;
   }
@@ -208,6 +232,28 @@
     sb.rpc('cancel_booking', { p_booking_id: b.id, p_reason: reason }).then(fail('Could not cancel.'));
   };
 
+  /* ---------- admin actions ---------- */
+  var ORIG_REFUND = TD.processRefund;
+  TD.processRefund = function (rid, ok) {
+    var rf = D().refunds.filter(function (x) { return x.id === rid; })[0];
+    if (!rf || !rf.live) return ORIG_REFUND.apply(TD, arguments);
+    rf.status = ok ? 'Refunded' : 'Rejected';
+    sb.rpc('process_refund', { p_refund_id: rf.dbId, p_approve: !!ok }).then(fail('Refund not processed.'));
+  };
+  LIVE.resolveDispute = function (d, text) {
+    return sb.rpc('resolve_dispute', { p_dispute_id: d.dbId, p_resolution: text || 'Resolved' }).then(fail('Dispute not saved.'));
+  };
+  LIVE.markPayoutPaid = function (p) {
+    return sb.rpc('mark_payout_paid', { p_payout_id: p.dbId }).then(fail('Payout not updated.'));
+  };
+  LIVE.saveRates = function (rates) {
+    var rows = Object.keys(rates).map(function (k) { return { category: k, rate: rates[k], updated_at: new Date().toISOString() }; });
+    return sb.from('commission_rates').upsert(rows).then(fail('Rates not saved.'));
+  };
+  LIVE.saveSettings = function (o) {
+    return sb.from('platform_settings').update({ fee_bearer: o.feeBearer, deposit_default: o.depositDefault, updated_at: new Date().toISOString() }).eq('id', 1).then(fail('Settings not saved.'));
+  };
+
   /* New enquiry from a vendor profile. Returns the reference, for example ENQ-1001 */
   LIVE.createEnquiry = async function (vendorId, d) {
     var r = await sb.from('enquiries').insert({
@@ -223,7 +269,7 @@
 
   /* ---------- start ---------- */
   var page = document.body.getAttribute('data-page');
-  var dash = page === 'couple' || page === 'vendorDash';
+  var dash = page === 'couple' || page === 'vendorDash' || page === 'admin';
   var first = pull().then(function (on) {
     lastSig = sig();
     if (on && page === 'vendorDash') {
