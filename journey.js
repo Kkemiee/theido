@@ -13,6 +13,8 @@
   const ACTIVE_BK = ['Booking Confirmed', 'Service Completed', 'Refund Pending'];
 
   /* ---------- core helpers ---------- */
+  /* Name used in greetings: the preferred name, or the first word of the full name */
+  const nick = (full, pref) => (pref || '').trim() || String(full || '').trim().split(/\s+/)[0] || '';
   function who() { const w = W(); return w.actingAs === 'Groom' ? (w.groom || 'Groom') : (w.bride || 'Bride'); }
   function log(what) { W().activity.unshift({ at: TD.now(), who: who(), what: what }); if (W().activity.length > 80) W().activity.length = 80; }
   function commit(what) { if (what) log(what); TD.save(); }
@@ -113,7 +115,7 @@
       /* ---------------- Overview ---------------- */
       'p-over'() {
         const w = W(), root = $('#po-root'); acting();
-        $('#po-title').textContent = w.setupDone ? `Welcome, ${(w.bride || '').split(' ').pop()} & ${(w.groom || '').split(' ').pop()}` : 'Welcome to THEIDO';
+        $('#po-title').textContent = w.setupDone ? `Welcome, ${nick(w.bride, w.brideShort)} & ${nick(w.groom, w.groomShort)}` : 'Welcome to THEIDO';
         if (needSetup(root)) return;
         const me = mainEvent(), t = totals(), p = progress(), st = currentStage(), od = overdue(), up = upcomingTasks(5), pays = upcomingPayments().slice(0, 4);
         const appts = W().calendar.filter((c) => c.date >= today()).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 4);
@@ -431,7 +433,8 @@
       const steps = ['Couple', 'Wedding events', 'Budget'];
       const head = `<div class="wiz-head"><span class="eyebrow">My Wedding Journey setup</span><h2>Let's plan your wedding together</h2><ol class="wiz-steps">${steps.map((s, i) => `<li class="${i + 1 === step ? 'cur' : i + 1 < step ? 'done' : ''}">${i + 1}. ${s}</li>`).join('')}</ol></div>`;
       let body = '';
-      if (step === 1) body = `<div class="row2"><div class="field"><label for="wz-b">Bride's name</label><input id="wz-b" value="${esc(w.bride)}"></div><div class="field"><label for="wz-g">Groom's name</label><input id="wz-g" value="${esc(w.groom)}"></div></div>
+      if (step === 1) body = `<div class="row2"><div class="field"><label for="wz-b">Bride's full name</label><input id="wz-b" value="${esc(w.bride)}"></div><div class="field"><label for="wz-g">Groom's full name</label><input id="wz-g" value="${esc(w.groom)}"></div></div>
+        <div class="row2"><div class="field"><label for="wz-bn">Bride's preferred name</label><input id="wz-bn" placeholder="e.g. Aimy" value="${esc(w.brideShort || '')}"></div><div class="field"><label for="wz-gn">Groom's preferred name</label><input id="wz-gn" placeholder="e.g. Aiman" value="${esc(w.groomShort || '')}"><div class="hint">Used in greetings. Leave blank to use the first name.</div></div></div>
         <div class="field"><label for="wz-e">Contact email</label><input id="wz-e" type="email" value="${esc(w.email)}"></div>
         <div class="field"><label for="wz-p">Invite your partner (optional)</label><input id="wz-p" type="email" placeholder="partner@email.com" value="${esc(w.partner.email)}"><div class="hint">They will see and edit the same plan. You can do this later in Account Settings.</div></div>`;
       if (step === 2) body = `<p class="hint" style="margin-bottom:1rem">Add each event separately, for example the nikah, the reception and a family reception. Each gets its own date, location and budget.</p>${draft.events.map((e, i) => `<div class="ev-block" data-evi="${i}"><div class="toolbar" style="margin-bottom:.4rem"><b>Event ${i + 1}</b>${draft.events.length > 1 ? `<button type="button" class="linkish" data-evrm="${i}">Remove</button>` : ''}</div>${eventFields(e)}</div>`).join('')}<button type="button" class="btn btn-sm" id="wz-addev">+ Add another event</button>`;
@@ -465,7 +468,7 @@
       $$('[data-evrm]', root).forEach((b) => b.onclick = () => { saveEvents(); draft.events.splice(+b.getAttribute('data-evrm'), 1); wizard(root); });
       $('#wz').onsubmit = (e) => {
         e.preventDefault(); const err = $('#wz-err');
-        if (step === 1) { const b = $('#wz-b').value.trim(), g = $('#wz-g').value.trim(); if (!b || !g) { err.textContent = 'Please add both names.'; return; } w.bride = b; w.groom = g; w.email = $('#wz-e').value.trim(); const p = $('#wz-p').value.trim(); if (p) w.partner = { email: p, status: 'Invited' }; go(2); return; }
+        if (step === 1) { const b = $('#wz-b').value.trim(), g = $('#wz-g').value.trim(); if (!b || !g) { err.textContent = 'Please add both names.'; return; } w.bride = b; w.groom = g; w.brideShort = $('#wz-bn').value.trim(); w.groomShort = $('#wz-gn').value.trim(); w.email = $('#wz-e').value.trim(); const p = $('#wz-p').value.trim(); if (p) w.partner = { email: p, status: 'Invited' }; go(2); return; }
         if (step === 2) { saveEvents(); draft.events = draft.events.filter((x) => x.name || x.date); if (draft.events.some((x) => x.date && x.date < today())) { err.textContent = 'Event dates should be in the future.'; return; } go(3); return; }
         draft.total = +$('#wz-t').value || 0;
         w.events = draft.events.map((x) => { x.id = x.id || 'EV' + TD.uid('').slice(1); return x; });
@@ -528,7 +531,8 @@
     function settings(root) {
       const w = W(), me = D().me, pr = w.notifPrefs;
       root.innerHTML = `<div class="set-grid"><form class="form-card" id="st-prof"><h3 style="font-size:1.3rem;margin-bottom:1rem">My profile</h3>
-        <div class="row2"><div class="field"><label for="st-b">Bride's name</label><input id="st-b" value="${esc(w.bride)}"></div><div class="field"><label for="st-g">Groom's name</label><input id="st-g" value="${esc(w.groom)}"></div></div>
+        <div class="row2"><div class="field"><label for="st-b">Bride's full name</label><input id="st-b" value="${esc(w.bride)}"></div><div class="field"><label for="st-g">Groom's full name</label><input id="st-g" value="${esc(w.groom)}"></div></div>
+        <div class="row2"><div class="field"><label for="st-bn">Bride's preferred name</label><input id="st-bn" value="${esc(w.brideShort || '')}"></div><div class="field"><label for="st-gn">Groom's preferred name</label><input id="st-gn" value="${esc(w.groomShort || '')}"></div></div>
         <div class="row2"><div class="field"><label for="st-e">Email</label><input id="st-e" type="email" value="${esc(me.email)}"></div><div class="field"><label for="st-p">Phone</label><input id="st-p" value="${esc(me.phone)}"></div></div><button class="btn btn-primary" type="submit">Save Profile</button></form>
         <div class="form-card"><h3 style="font-size:1.3rem;margin-bottom:1rem">Partner access</h3><p style="margin-bottom:.8rem">Status: ${M().pill(w.partner.status)} ${esc(w.partner.email)}</p>
           <div class="field"><label for="st-pe">Partner's email</label><input id="st-pe" type="email" value="${esc(w.partner.email)}"></div>
@@ -540,7 +544,7 @@
           <div class="field" style="margin-top:.8rem"><label for="st-rd">RSVP deadline</label><input id="st-rd" type="date" value="${esc(w.rsvpDeadline)}"></div>
           <p class="hint">WhatsApp reminders for couples may be added later, with your consent.</p><button class="btn btn-primary" type="submit">Save Preferences</button></form>
         <div class="form-card"><h3 style="font-size:1.3rem;margin-bottom:1rem">Demo controls</h3><p class="hint" style="margin-bottom:.8rem">Try the setup wizard as a new couple, or restore the sample data.</p><div class="btn-row"><button class="btn btn-sm" id="st-new">Start a new wedding plan</button><button class="btn btn-sm" id="st-reset">Reset all demo data</button></div></div></div>`;
-      $('#st-prof').onsubmit = (e) => { e.preventDefault(); w.bride = $('#st-b').value.trim(); w.groom = $('#st-g').value.trim(); me.email = $('#st-e').value.trim(); me.phone = $('#st-p').value.trim(); commit('updated the couple profile'); toast('Profile saved.'); };
+      $('#st-prof').onsubmit = (e) => { e.preventDefault(); w.bride = $('#st-b').value.trim(); w.groom = $('#st-g').value.trim(); w.brideShort = $('#st-bn').value.trim(); w.groomShort = $('#st-gn').value.trim(); me.email = $('#st-e').value.trim(); me.phone = $('#st-p').value.trim(); commit('updated the couple profile'); toast('Profile saved.'); };
       $('#st-inv').onclick = () => { const e = $('#st-pe').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { toast('Enter a valid email.'); return; } w.partner = { email: e, status: 'Invited' }; commit('invited partner ' + e); toast('Invitation email simulated.'); settings(root); };
       const a = $('#st-acc'); if (a) a.onclick = () => { w.partner.status = 'Joined'; W().activity.unshift({ at: TD.now(), who: w.groom || 'Partner', what: 'joined the wedding workspace' }); TD.save(); settings(root); };
       const rmv = $('#st-rm'); if (rmv) rmv.onclick = () => { w.partner.status = 'Not invited'; commit('removed partner access'); settings(root); };
