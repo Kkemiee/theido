@@ -591,15 +591,22 @@
   function enquiryModal(v, pkgName, date) {
     var db = TD.db(), me = db.me, w = db.wedding || {}, ev = (w.events || [])[0] || {};
     var pk = vendorPackages(v);
+    /* Real accounts: use their own details, never the sample ones */
+    var L = window.THEIDO_live, real = L && L.me;
+    var myEmail = real ? (L.me.email || '') : me.email, myPhone = real ? (L.me.phone || '') : me.phone;
+    var myName = w.bride || (real ? (L.me.full_name || '') : me.first);
+    /* Suggest the budget set aside for this kind of vendor in the couple's plan */
+    var bcat = (window.VENDOR_TO_BUDGET || {})[v.cat], bc = (w.cats || []).filter(function (c) { return c.name === bcat; })[0];
+    var myBudget = bc && +bc.alloc ? Math.round(+bc.alloc) : '';
     modal('<h3>Enquire with ' + esc(v.name) + '</h3><p class="hint" style="margin:.3rem 0 1rem">Your enquiry and all replies stay inside THEIDO. The vendor gets a notification and replies in your Messages.</p>' +
       '<form id="enq-form" novalidate>' +
-      '<div class="row2"><div class="field"><label for="eq-name">Name</label><input id="eq-name" required value="' + esc(w.bride || me.first) + '"></div>' +
-      '<div class="field"><label for="eq-email">Email</label><input id="eq-email" type="email" required value="' + esc(me.email) + '"></div></div>' +
-      '<div class="row2"><div class="field"><label for="eq-phone">Contact number</label><input id="eq-phone" type="tel" required value="' + esc(me.phone) + '"><div class="hint">Not shown to the vendor before booking.</div></div>' +
+      '<div class="row2"><div class="field"><label for="eq-name">Name</label><input id="eq-name" required value="' + esc(myName) + '"></div>' +
+      '<div class="field"><label for="eq-email">Email</label><input id="eq-email" type="email" required value="' + esc(myEmail) + '"></div></div>' +
+      '<div class="row2"><div class="field"><label for="eq-phone">Contact number</label><input id="eq-phone" type="tel" required value="' + esc(myPhone) + '"><div class="hint">Not shown to the vendor before booking.</div></div>' +
       '<div class="field"><label for="eq-date">Wedding date</label><input id="eq-date" type="date" required min="' + TD.isoDay(TD.now()) + '" value="' + esc(date || ev.date || '') + '"></div></div>' +
       '<div class="field"><label for="eq-loc">Wedding location</label><input id="eq-loc" required placeholder="e.g. Shah Alam, Selangor" value="' + esc(ev.district ? ev.district + ', ' + ev.state : '') + '"></div>' +
       '<div class="field"><label for="eq-svc">Service required</label><select id="eq-svc" required>' + pk.map(function (p) { return '<option' + (p.name === pkgName ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '<option>Other / not sure yet</option></select></div>' +
-      '<div class="row2"><div class="field"><label for="eq-budget">Estimated budget, RM (optional)</label><input id="eq-budget" type="number" min="0" step="50"></div>' +
+      '<div class="row2"><div class="field"><label for="eq-budget">Estimated budget, RM (optional)</label><input id="eq-budget" type="number" min="0" step="50" value="' + esc(myBudget) + '">' + (myBudget ? '<div class="hint">From your budget for ' + esc(bcat) + '. Change it if needed.</div>' : '') + '</div>' +
       '<div class="field"><label for="eq-guests">Number of guests (optional)</label><input id="eq-guests" type="number" min="0" value="' + esc(ev.guests || '') + '"></div></div>' +
       '<div class="field"><label for="eq-msg">Message</label><textarea id="eq-msg" required rows="4" placeholder="Tell the vendor about your event and what you need."></textarea><div class="hint">Phone numbers, emails and links are hidden until a booking is confirmed.</div></div>' +
       '<div id="eq-err" class="form-err" role="alert"></div>' +

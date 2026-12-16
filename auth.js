@@ -90,7 +90,7 @@
       var db = TD.db();
       db.session.role = p.role;
       if (p.role === 'admin') db.session.adminName = p.username;
-      if (p.role === 'couple' && p.full_name) { db.me.name = p.full_name; db.me.first = p.full_name.split(' ')[0]; db.me.email = p.email; }
+      if (p.role === 'couple') { if (p.full_name) { db.me.name = p.full_name; db.me.first = p.full_name.split(' ')[0]; } db.me.email = p.email; db.me.phone = p.phone || ''; }
       TD.save();
     } catch (e) {}
   }
