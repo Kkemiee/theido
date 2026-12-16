@@ -46,6 +46,13 @@
     if (er.error) throw er.error;
     var ens = er.data || [], byDb = {}, ids = [];
     ens.forEach(function (e) { byDb[e.id] = e.ref; ids.push(e.id); if (e.vendors) addVendor(e.vendors); });
+    /* Vendors not public any more (pending, paused or rejected): still show their name to the couple */
+    if (LIVE.side === 'customer' && ens.some(function (e) { return !e.vendors; })) {
+      var mv = await sb.rpc('my_enquiry_vendors');
+      (mv.data || []).forEach(function (v) {
+        if (!VENDORS.some(function (x) { return x.id === v.id; })) addVendor({ id: v.id, name: v.name, category: v.category, logo_url: v.logo_url, vendor_areas: [] });
+      });
+    }
 
     var r = await Promise.all([
       ids.length ? sb.from('messages').select('*').in('enquiry_id', ids).order('created_at') : { data: [] },
