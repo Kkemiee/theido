@@ -579,6 +579,11 @@
     }
     dIn.addEventListener('change', avail); avail();
     $('#vp-enq').addEventListener('click', function () { enquiryModal(v, '', dIn.value); });
+    /* Phones: keep Enquire Now in reach while scrolling */
+    var stick = document.createElement('div'); stick.className = 'vp-sticky';
+    stick.innerHTML = '<div><small>Packages from</small><b>' + rm(vendorFrom(v)) + '</b></div><button class="btn btn-primary" type="button">Enquire Now</button>';
+    stick.querySelector('button').addEventListener('click', function () { enquiryModal(v, '', dIn.value); });
+    document.body.appendChild(stick); document.body.classList.add('has-vp-sticky');
     $('#vp-packages').addEventListener('click', function (e) { var b = e.target.closest('[data-enq-pkg]'); if (b) enquiryModal(v, b.getAttribute('data-enq-pkg'), dIn.value); });
     $('#vp-related').innerHTML = VENDORS.filter(function (x) { return x.id !== v.id && (x.cat === v.cat || serves(x, v.state)); }).slice(0, 3).map(vendorCard).join('');
   };
@@ -970,6 +975,9 @@
   document.addEventListener('DOMContentLoaded', function () {
     renderChrome();
     document.addEventListener('click', function (e) { if (e.target.closest('.inv-gift')) openGiftModal(); });
+    /* Phones: the floating batik button hides while scrolling so it never covers text */
+    var onScroll = function () { document.body.classList.toggle('scrolled', window.scrollY > 120); };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
     var p = document.body.getAttribute('data-page');
     if (p && pages[p]) {
       var waits = (window.THEIDO_waits || []).slice();

@@ -1866,3 +1866,19 @@ html[data-kw="biru"] .b3d .ib-visual{background-image:url(assets/inv3d-biru.jpg)
 /* Real vendor photos (logo and cover uploaded by the vendor) */
 .card .img.photo,.vend-cover.photo,.logo-circle.photo{background:var(--ph) center/cover no-repeat!important}
 .card .img.photo::before,.vend-cover.photo::before{display:none}
+
+/* Vendor profile tidy-up */
+.vp-soc-mini{display:none}
+#vp-resp{color:var(--k-deep)!important;font-weight:600}
+.bk-kw{transition:opacity .25s,transform .25s}
+.vp-sticky{display:none}
+@media(max-width:860px){
+  body.scrolled .bk-kw:not(.open){opacity:0;pointer-events:none;transform:translateY(12px)}
+  .vp-sticky{display:flex;align-items:center;justify-content:space-between;gap:.8rem;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:94;padding:.6rem .7rem .6rem 1rem;background:rgba(255,253,250,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line2);border-radius:20px;box-shadow:0 10px 30px -12px rgba(40,20,30,.35)}
+  body.has-tabbar .vp-sticky{bottom:calc(82px + env(safe-area-inset-bottom))}
+  .vp-sticky small{display:block;font-size:.7rem;color:var(--muted)}
+  .vp-sticky b{font-size:1.05rem;color:var(--ink)}
+  .vp-sticky .btn{padding:.7rem 1.3rem;white-space:nowrap}
+  body.has-vp-sticky{padding-bottom:160px}
+  body.has-vp-sticky .bk-kw{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
