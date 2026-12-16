@@ -88,6 +88,18 @@
     db.payments = (pr.data || []).map(function (x) {
       return { id: x.ref, dbId: x.id, live: true, bookingId: x.booking_id, type: x.type, method: x.method, amount: Number(x.amount), fee: Number(x.fee), charged: Number(x.charged), status: x.status, at: ms(x.created_at) };
     });
+    /* Couple planner: load once per page, then the page keeps it and saves changes back */
+    if (LIVE.side === 'customer' && !LIVE.plannerLoaded) {
+      var pl = await sb.from('planners').select('data').eq('owner_id', p.id).maybeSingle();
+      if (pl.error) throw pl.error;
+      var w = pl.data && pl.data.data;
+      if (w && w.bride !== undefined) db.wedding = w;
+      else if (db.wedding && db.wedding.setupDone && db.wedding.email === p.email) { LIVE.plannerSig = ''; }   /* their own plan from this browser: saved below */
+      else db.wedding = TD.blankWedding(p.full_name || '', '', p.email);
+      LIVE.plannerLoaded = true;
+      if (LIVE.plannerSig !== '') LIVE.plannerSig = JSON.stringify(db.wedding);
+      else setTimeout(pushPlanner, 0);
+    }
     /* Sample marketplace records are not shown to real accounts */
     db.refunds = []; db.disputes = []; db.payouts = []; db.commissions = []; db.notifs = []; db.waLog = [];
     TD.save();
@@ -107,6 +119,24 @@
     try { await pull(); redraw(force); } catch (e) { console.warn('THEIDO live refresh failed', e); }
   }
   LIVE.refresh = refresh;
+
+  /* ---------- couple planner saving ---------- */
+  var planTimer = null;
+  function pushPlanner() {
+    if (!LIVE.on || LIVE.side !== 'customer' || !LIVE.plannerLoaded) return;
+    var w = D().wedding, s = JSON.stringify(w);
+    if (!w || s === LIVE.plannerSig) return;
+    LIVE.plannerSig = s;
+    sb.from('planners').upsert({ owner_id: LIVE.me.id, data: w }).then(function (r) {
+      if (r.error) { LIVE.plannerSig = ''; say('Your plan could not be saved. ' + r.error.message); }
+    });
+  }
+  var origSave = TD.save;
+  TD.save = function () {
+    origSave.apply(TD, arguments);
+    clearTimeout(planTimer); planTimer = setTimeout(pushPlanner, 1200);
+  };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { clearTimeout(planTimer); pushPlanner(); } });
 
   function fail(prefix) { return function (r) { if (r && r.error) { say(prefix + ' ' + r.error.message); } refresh(true); }; }
   function isLiveEnq(id) { var e = TD.enq(id); return e && e.live ? e : null; }
