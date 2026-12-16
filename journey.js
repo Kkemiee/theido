@@ -15,6 +15,15 @@
   /* ---------- core helpers ---------- */
   /* Name used in greetings: the preferred name, or the first word of the full name */
   const nick = (full, pref) => (pref || '').trim() || String(full || '').trim().split(/\s+/)[0] || '';
+  /* Open a private receipt with a short-lived link */
+  document.addEventListener('click', async (ev) => {
+    const a = ev.target.closest && ev.target.closest('[data-receipt]'); if (!a || !window.sb) return;
+    ev.preventDefault();
+    const win = window.open('', '_blank');
+    const r = await sb.storage.from('receipts').createSignedUrl(a.getAttribute('data-receipt'), 300);
+    if (r.error || !r.data) { if (win) win.close(); toast('Could not open the receipt.'); return; }
+    if (win) win.location = r.data.signedUrl; else location.href = r.data.signedUrl;
+  });
   function who() { const w = W(); return w.actingAs === 'Groom' ? (w.groom || 'Groom') : (w.bride || 'Bride'); }
   function log(what) { W().activity.unshift({ at: TD.now(), who: who(), what: what }); if (W().activity.length > 80) W().activity.length = 80; }
   function commit(what) { if (what) log(what); TD.save(); }
@@ -228,7 +237,7 @@
               return `<div class="cc-row${over ? ' over' : ''}"><span class="cc-name">${esc(k)}${over ? ' <span class="pill no">Over</span>' : ''}</span><div class="cc-bars"><i class="est" style="width:${c.est / maxV * 100}%"></i><i class="act" style="width:${c.actual / maxV * 100}%"></i>${c.alloc ? `<em class="alloc" style="left:${Math.min(100, c.alloc / maxV * 100)}%"></em>` : ''}</div><span class="cc-v">${money(c.actual || c.est)} <small class="meta">of ${money(c.alloc)}</small></span></div>`; }).join('')}</div></div>
           <div class="box"><div class="toolbar" style="margin-bottom:.8rem"><h3 style="margin:0">Expenses</h3><div class="btn-row"><button class="btn btn-sm" id="bc-edit">Edit budget &amp; categories</button><button class="btn btn-sm" id="bx-out">+ Booking made outside THEIDO</button><button class="btn btn-sm btn-primary" id="bx-add">+ Add Expense</button></div></div>
             <div class="tbl-wrap"><table class="exp"><thead><tr><th>Item</th><th>Category</th><th>Estimated</th><th>Actual</th><th>Paid</th><th>Outstanding</th><th>Due</th><th></th></tr></thead><tbody>
-            ${rows.sort((a, b) => w.cats.map((c) => c.name).indexOf(a.cat) - w.cats.map((c) => c.name).indexOf(b.cat)).map((r) => `<tr class="${r.replacedBy ? 'replaced' : ''}"><td><b>${esc(r.name)}</b>${r.vendor ? `<br><small class="meta">${esc(r.vendor)}</small>` : ''}<br>${r.source === 'booking' ? '<span class="pill ok">Synced from THEIDO booking</span>' : r.source === 'outside' ? '<span class="pill">Booked outside THEIDO</span>' : ''}${r.replacedBy ? `<span class="pill">Estimate replaced by ${esc(r.replacedBy)}</span>` : ''}${r.receipt ? ` <small class="meta">&#128206; ${esc(r.receipt)}</small>` : ''}${r.notes ? `<br><small class="meta">${esc(r.notes)}</small>` : ''}</td><td>${esc(r.cat)}</td><td>${money(r.est)}</td><td>${money(r.actual)}</td><td>${money(r.paid)}</td><td>${money(Math.max(0, (+r.actual || 0) - (+r.paid || 0)))}</td><td>${r.due ? `<span class="${r.due < today() && (+r.actual - +r.paid) > 0 ? 'due-late' : ''}">${dshort(r.due)}</span>` : '–'}</td><td>${r.source === 'booking' ? `<a class="btn btn-sm" href="#p-vb/${r.enqId}">View</a>` : `<button class="btn btn-sm" data-x="${r.id}">Edit</button>${r.replacedBy ? ` <button class="btn btn-sm" data-unlink="${r.id}">Restore</button>` : ''}`}</td></tr>`).join('')}
+            ${rows.sort((a, b) => w.cats.map((c) => c.name).indexOf(a.cat) - w.cats.map((c) => c.name).indexOf(b.cat)).map((r) => `<tr class="${r.replacedBy ? 'replaced' : ''}"><td><b>${esc(r.name)}</b>${r.vendor ? `<br><small class="meta">${esc(r.vendor)}</small>` : ''}<br>${r.source === 'booking' ? '<span class="pill ok">Synced from THEIDO booking</span>' : r.source === 'outside' ? '<span class="pill">Booked outside THEIDO</span>' : ''}${r.replacedBy ? `<span class="pill">Estimate replaced by ${esc(r.replacedBy)}</span>` : ''}${r.receipt ? (r.receiptPath ? ` <a href="#" class="meta" data-receipt="${esc(r.receiptPath)}" style="font-size:.8rem">&#128206; ${esc(r.receipt)}</a>` : ` <small class="meta">&#128206; ${esc(r.receipt)}</small>`) : ''}${r.notes ? `<br><small class="meta">${esc(r.notes)}</small>` : ''}</td><td>${esc(r.cat)}</td><td>${money(r.est)}</td><td>${money(r.actual)}</td><td>${money(r.paid)}</td><td>${money(Math.max(0, (+r.actual || 0) - (+r.paid || 0)))}</td><td>${r.due ? `<span class="${r.due < today() && (+r.actual - +r.paid) > 0 ? 'due-late' : ''}">${dshort(r.due)}</span>` : '–'}</td><td>${r.source === 'booking' ? `<a class="btn btn-sm" href="#p-vb/${r.enqId}">View</a>` : `<button class="btn btn-sm" data-x="${r.id}">Edit</button>${r.replacedBy ? ` <button class="btn btn-sm" data-unlink="${r.id}">Restore</button>` : ''}`}</td></tr>`).join('')}
             </tbody></table></div><p class="hint" style="margin-top:.6rem">Bookings paid through THEIDO are added and updated automatically and counted once. Enquiries and unaccepted quotations are never counted.</p></div>`;
         $('#bx-add').onclick = () => expenseForm(null, 'manual', () => R['p-budget']());
         $('#bx-out').onclick = () => expenseForm(null, 'outside', () => R['p-budget']());
@@ -377,19 +386,32 @@
       modal(`<h3>${id ? 'Edit expense' : outside ? 'Add a booking made outside THEIDO' : 'Add expense'}</h3>${outside ? '<p class="hint">Record vendors you booked elsewhere so your budget stays complete.</p>' : ''}<form id="xf" novalidate style="margin-top:1rem">
         <div class="field"><label for="xf-n">Item</label><input id="xf-n" required value="${esc(x.name)}"></div>
         <div class="row2"><div class="field"><label for="xf-c">Category</label><select id="xf-c">${w.cats.map((c) => `<option${c.name === x.cat ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label for="xf-v">Vendor${outside ? '' : ' (optional)'}</label><input id="xf-v" value="${esc(x.vendor)}"></div></div>
-        <div class="row2"><div class="field"><label for="xf-e">Estimated cost (RM)</label><input id="xf-e" type="number" min="0" value="${esc(x.est)}"></div><div class="field"><label for="xf-a">Actual / agreed cost (RM)</label><input id="xf-a" type="number" min="0" value="${esc(x.actual)}"></div></div>
-        <div class="row2"><div class="field"><label for="xf-p">Paid so far, incl. deposits (RM)</label><input id="xf-p" type="number" min="0" value="${esc(x.paid)}"></div><div class="field"><label for="xf-d">Next payment due</label><input id="xf-d" type="date" value="${esc(x.due)}"></div></div>
+        <div class="row2"><div class="field"><label for="xf-e">Estimated cost (RM)</label><input id="xf-e" type="number" min="0" value="${esc(x.est)}"><div class="hint">Your best guess before booking. Fill this first.</div></div><div class="field"><label for="xf-a">Actual / agreed cost (RM)</label><input id="xf-a" type="number" min="0" value="${esc(x.actual)}"><div class="hint">The final price agreed with the vendor. Leave blank until you book.</div></div></div>
+        <div class="row2"><div class="field"><label for="xf-p">Paid so far, incl. deposits (RM)</label><input id="xf-p" type="number" min="0" value="${esc(x.paid)}"><div class="hint">Everything paid to the vendor until now.</div></div><div class="field"><label for="xf-d">Next payment due</label><input id="xf-d" type="date" value="${esc(x.due)}"><div class="hint">Shows in Upcoming payments with a reminder.</div></div></div>
         <div class="field"><label for="xf-ev">Wedding event (optional)</label><select id="xf-ev"><option value="">All events</option>${w.events.map((e) => `<option value="${e.id}"${e.id === x.eventId ? ' selected' : ''}>${esc(e.name)}</option>`).join('')}</select></div>
         <div class="field"><label for="xf-no">Notes</label><textarea id="xf-no" rows="2">${esc(x.notes)}</textarea></div>
-        <div class="field"><label for="xf-r">Receipt or payment proof (optional)</label><input id="xf-r" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"><div class="hint">${x.receipt ? 'Current: ' + esc(x.receipt) + '. ' : ''}Demo: only the file name is kept.</div></div>
+        <div class="field"><label for="xf-r">Receipt or payment proof (optional)</label><input id="xf-r" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"><div class="hint">${x.receipt ? 'Current: ' + esc(x.receipt) + '. ' : ''}${window.THEIDO_live && THEIDO_live.on ? 'Saved privately to your account. Only you can open it. Up to 5 MB.' : 'Log in to keep receipts in your account.'}</div></div>
         <div id="xf-err" class="form-err"></div><div class="btn-row"><button class="btn btn-primary" type="submit">Save</button>${id ? '<button class="btn" type="button" id="xf-del">Delete</button>' : ''}</div></form>`, true);
-      $('#xf').onsubmit = (e) => {
+      $('#xf').onsubmit = async (e) => {
         e.preventDefault(); const n = $('#xf-n').value.trim(), es = +$('#xf-e').value || 0, ac = +$('#xf-a').value || 0, pd = +$('#xf-p').value || 0;
         if (!n) { $('#xf-err').textContent = 'Please name the item.'; return; }
         if (pd > Math.max(ac, es)) { $('#xf-err').textContent = 'Paid cannot be more than the cost.'; return; }
         const o = id ? x : { id: 'X' + TD.uid('').slice(1), source: x.source };
         Object.assign(o, { name: n, cat: $('#xf-c').value, vendor: $('#xf-v').value.trim(), est: es, actual: ac, paid: pd, due: $('#xf-d').value, eventId: $('#xf-ev').value, notes: $('#xf-no').value.trim() });
-        const f = $('#xf-r').files[0]; if (f) o.receipt = f.name;
+        const f = $('#xf-r').files[0];
+        if (f) {
+          const L = window.THEIDO_live;
+          if (L && L.on && window.sb) {
+            if (f.size > 5 * 1024 * 1024) { $('#xf-err').textContent = 'The receipt is larger than 5 MB. Please choose a smaller file.'; return; }
+            const btn = $('#xf button[type=submit]'); btn.disabled = true; btn.textContent = 'Uploading…';
+            const path = L.me.id + '/' + Date.now().toString(36) + '-' + f.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(-60);
+            const up = await sb.storage.from('receipts').upload(path, f, { contentType: f.type || 'application/octet-stream' });
+            btn.disabled = false; btn.textContent = 'Save';
+            if (up.error) { $('#xf-err').textContent = 'Could not upload the receipt. ' + up.error.message; return; }
+            o.receiptPath = path;
+          }
+          o.receipt = f.name;
+        }
         if (!id) w.expenses.push(o);
         commit((id ? 'updated' : 'added') + ' expense "' + n + '"'); closeModal(); after();
       };
