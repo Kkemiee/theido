@@ -100,8 +100,8 @@
     var p = await profile();
     if (!p) return;
     syncDemo(p);
-    /* Real accounts do not get the sample notifications */
-    try { if (window.TD) { var db = TD.db(); if (db.notifs && db.notifs.length) { db.notifs = []; db.waLog = []; TD.save(); if (window.THEIDO && THEIDO.refreshBell) THEIDO.refreshBell(); } } } catch (e) {}
+    /* Real accounts: the bell shows their real notifications, never the samples */
+    startNotifs(p);
     var link = document.querySelector('#site-header .nav-links a[href="login.html"]');
     if (link) {
       link.textContent = 'My Account';
@@ -183,6 +183,45 @@
       } catch (e) {}
     }
     return p ? (first(p.full_name) || p.username) : '';
+  }
+
+  /* ---------- notifications (bell) ---------- */
+  var notifUser = null;
+  function bellRefresh() { if (window.THEIDO && THEIDO.refreshBell) THEIDO.refreshBell(); }
+  async function loadNotifs() {
+    if (!sb || !notifUser || !window.TD) return;
+    var r = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(50);
+    if (r.error) return;
+    var db = TD.db();
+    /* Keep the planner's own reminders (checklist, payments, appointments) made in this browser */
+    var keep = (db.notifs || []).filter(function (n) { return !n.dbn && /reminder/i.test(n.type || ''); });
+    db.notifs = keep.concat((r.data || []).map(function (n) {
+      return { id: 'DBN' + n.id, dbId: n.id, dbn: true, aud: '*', type: n.type, title: n.title, body: n.body || '', link: n.link || '', at: new Date(n.created_at).getTime(), read: !!n.read_at, channels: ['web'] };
+    }));
+    db.waLog = [];
+    TD.save(); bellRefresh();
+    if (/notif/.test(location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }
+  function markRead(ids) {
+    if (!ids.length) return;
+    sb.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids).is('read_at', null).then(function () {});
+  }
+  function startNotifs(p) {
+    if (!window.TD || notifUser) return;
+    notifUser = p;
+    /* Every audience (couple, vendor, admin) sees the same personal list */
+    TD.notifsFor = function () {
+      return (TD.db().notifs || []).filter(function (n) { return n.dbn || /reminder/i.test(n.type || ''); }).sort(function (a, b) { return b.at - a.at; });
+    };
+    document.addEventListener('click', function (e) {
+      var it = e.target.closest && e.target.closest('[data-nid^="DBN"]');
+      if (it) { markRead([+it.getAttribute('data-nid').slice(3)]); return; }
+      if (e.target.id === 'bd-all' || e.target.id === 'nl-all') {
+        markRead((TD.db().notifs || []).filter(function (n) { return n.dbn; }).map(function (n) { return n.dbId; }));
+      }
+    }, true);
+    loadNotifs();
+    setInterval(function () { if (!document.hidden) loadNotifs(); }, 30000);
   }
 
   window.THEIDO_auth = {

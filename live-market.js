@@ -121,7 +121,8 @@
       else setTimeout(pushPlanner, 0);
     }
     /* Sample marketplace records are not shown to real accounts */
-    db.refunds = []; db.disputes = []; db.payouts = []; db.commissions = []; db.notifs = []; db.waLog = [];
+    db.refunds = []; db.disputes = []; db.payouts = []; db.commissions = []; db.waLog = [];
+    db.notifs = (db.notifs || []).filter(function (n) { return n.dbn || /reminder/i.test(n.type || ''); });
     if (ad) {
       var by = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
       db.refunds = (ad[0].data || []).map(function (x) { return { id: x.ref, dbId: x.id, live: true, bookingId: x.booking_id, amount: Number(x.amount), reason: x.reason || '', by: by(x.requested_by), status: x.status, at: ms(x.created_at) }; });
