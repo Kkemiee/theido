@@ -108,17 +108,11 @@
     db.payments = (pr.data || []).map(function (x) {
       return { id: x.ref, dbId: x.id, live: true, bookingId: x.booking_id, type: x.type, method: x.method, amount: Number(x.amount), fee: Number(x.fee), charged: Number(x.charged), status: x.status, providerRef: x.provider_ref || '', at: ms(x.created_at) };
     });
-    /* Couple planner: load once per page, then the page keeps it and saves changes back */
-    if (LIVE.side === 'customer' && !LIVE.plannerLoaded) {
-      var pl = await sb.from('planners').select('data').eq('owner_id', p.id).maybeSingle();
-      if (pl.error) throw pl.error;
-      var w = pl.data && pl.data.data;
-      if (w && w.bride !== undefined) db.wedding = w;
-      else if (db.wedding && db.wedding.setupDone && db.wedding.email === p.email) { LIVE.plannerSig = ''; }   /* their own plan from this browser: saved below */
-      else db.wedding = TD.blankWedding(p.full_name || '', '', p.email);
-      LIVE.plannerLoaded = true;
-      if (LIVE.plannerSig !== '') LIVE.plannerSig = JSON.stringify(db.wedding);
-      else setTimeout(pushPlanner, 0);
+    /* Couple planner: load once per page, then the page keeps it, saves changes back
+       and picks up changes made by the partner */
+    if (LIVE.side === 'customer') {
+      if (!LIVE.plannerLoaded) { await joinFromLink(p); await loadPlanner(p); }
+      else await checkPlanner(p);
     }
     /* Sample marketplace records are not shown to real accounts */
     db.refunds = []; db.disputes = []; db.payouts = []; db.commissions = []; db.waLog = [];
@@ -142,9 +136,11 @@
   var lastSig = '';
   function sig() { var d = D(); return JSON.stringify([d.enquiries.map(function (e) { return e.id + e.status; }), d.messages.length, d.messages.filter(function (m) { return m.read; }).length, d.quotes.map(function (q) { return q.id + q.status; }), d.bookings.map(function (b) { return b.id + b.status; })]); }
   function redraw(force) {
-    var s = sig(); if (!force && s === lastSig) return; lastSig = s;
+    var s = sig(), pc = LIVE.planChanged;
+    if (!force && !pc && s === lastSig) return; lastSig = s;
     var a = document.activeElement;
-    if (!force && a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') && a.value) return;
+    if (!force && a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' || a.tagName === 'SELECT') && (a.value || pc)) return;
+    LIVE.planChanged = false;
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
   async function refresh(force) {
@@ -152,20 +148,119 @@
   }
   LIVE.refresh = refresh;
 
+  /* ---------- couple planner: shared by the couple ---------- */
+  var PCOLS = 'owner_id,data,rev,partner_id,partner_email,invite_expires';
+  LIVE.plan = null;
+  function setPlanInfo(row, p) {
+    LIVE.plan = {
+      exists: !!row, owner: row ? row.owner_id : p.id, rev: row ? row.rev : 0,
+      role: row && row.partner_id === p.id ? 'partner' : 'owner',
+      partnerJoined: !!(row && row.partner_id), partnerEmail: row ? row.partner_email || '' : '',
+      inviteExpires: row && row.invite_expires ? ms(row.invite_expires) : null
+    };
+  }
+  /* Each person picks whether they are the bride or the groom; it is kept per account */
+  function applyRole(w) {
+    if (!w || !LIVE.me) return;
+    var r = w.roles && w.roles[LIVE.me.id];
+    w.actingAs = r || (LIVE.plan && LIVE.plan.role === 'partner' ? 'Groom' : 'Bride');
+  }
+  async function loadPlanner(p) {
+    var db = D();
+    var pl = await sb.from('planners').select(PCOLS).or('owner_id.eq.' + p.id + ',partner_id.eq.' + p.id);
+    if (pl.error) throw pl.error;
+    var rows = pl.data || [];
+    var row = rows.filter(function (x) { return x.partner_id === p.id; })[0] || rows.filter(function (x) { return x.owner_id === p.id; })[0] || null;
+    setPlanInfo(row, p);
+    var w = row && row.data, migrate = false;
+    if (w && w.bride !== undefined) db.wedding = w;
+    else if (LIVE.plan.role === 'owner' && db.wedding && db.wedding.setupDone && db.wedding.email === p.email && !db.wedding.liveOwner) migrate = true;   /* their own plan from this browser */
+    else db.wedding = TD.blankWedding(p.full_name || '', '', p.email);
+    db.wedding.liveOwner = LIVE.plan.owner;
+    applyRole(db.wedding);
+    LIVE.plannerLoaded = true;
+    LIVE.plannerSig = migrate ? '' : JSON.stringify(db.wedding);
+    if (migrate) setTimeout(pushPlanner, 0);
+  }
+  /* Every 15 seconds: did the partner save a newer version, join, or leave? */
+  async function checkPlanner(p) {
+    if (!LIVE.plan || !LIVE.plan.exists || saving) return;
+    var r = await sb.from('planners').select('rev,partner_id,partner_email,invite_expires').eq('owner_id', LIVE.plan.owner).maybeSingle();
+    if (r.error) return;
+    if (!r.data) {   /* the partner was removed from this plan */
+      LIVE.plannerLoaded = false; await loadPlanner(p);
+      say('You are no longer sharing this wedding plan.'); LIVE.planChanged = true; return;
+    }
+    var info = { owner_id: LIVE.plan.owner, rev: LIVE.plan.rev, partner_id: r.data.partner_id, partner_email: r.data.partner_email, invite_expires: r.data.invite_expires };
+    if (LIVE.plan.role === 'partner') info.partner_id = p.id;
+    var was = LIVE.plan.partnerJoined;
+    setPlanInfo(info, p);
+    if (was !== LIVE.plan.partnerJoined) LIVE.planChanged = true;
+    if (r.data.rev > LIVE.plan.rev && JSON.stringify(D().wedding) === LIVE.plannerSig && !planTimer) await reloadPlanner(p, false);
+  }
+  async function reloadPlanner(p, conflict) {
+    var r = await sb.from('planners').select(PCOLS).eq('owner_id', LIVE.plan.owner).maybeSingle();
+    if (r.error || !r.data) return;
+    setPlanInfo(r.data, p);
+    if (LIVE.plan.role !== 'partner' && r.data.partner_id === p.id) LIVE.plan.role = 'partner';
+    var w = r.data.data; w.liveOwner = LIVE.plan.owner; applyRole(w);
+    D().wedding = w; LIVE.plannerSig = JSON.stringify(w); origSave.call(TD);
+    LIVE.planChanged = true;
+    if (conflict) say('Your partner updated the plan at the same time. The latest version is now shown, so please check your last change.');
+  }
+  /* Invite link: couple-dashboard.html?join=... (kept through login and sign up) */
+  async function joinFromLink(p) {
+    var tok = null;
+    try { tok = new URLSearchParams(location.search).get('join') || localStorage.getItem('theido_join'); } catch (e) {}
+    if (!tok) return;
+    try { localStorage.removeItem('theido_join'); } catch (e) {}
+    if (/[?&]join=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+    var own = await sb.from('planners').select('owner_id,partner_id,data').or('owner_id.eq.' + p.id + ',partner_id.eq.' + p.id);
+    var rows = own.data || [];
+    if (rows.some(function (x) { return x.partner_id === p.id; })) { say('You are already sharing a wedding plan.'); return; }
+    var mine = rows.filter(function (x) { return x.owner_id === p.id; })[0];
+    if (mine && mine.data && mine.data.setupDone &&
+        !window.confirm('You already started your own wedding plan in this account. If you join your partner\'s plan, you will work on their plan instead and yours will be hidden. Join their plan?')) return;
+    var j = await sb.rpc('join_partner_plan', { p_token: tok });
+    if (j.error) { setTimeout(function () { say(j.error.message); }, 600); return; }
+    setTimeout(function () { say('You have joined your partner\'s wedding plan. You can now plan together.'); }, 600);
+  }
+  LIVE.invitePartner = async function (email) {
+    var r = await sb.rpc('create_partner_invite', { p_email: email });
+    if (r.error) throw new Error(r.error.message);
+    await reloadPlanner(LIVE.me, false);
+    return location.origin + '/couple-dashboard.html?join=' + r.data;
+  };
+  LIVE.endPartner = async function () {
+    var r = await sb.rpc('end_partner_sharing');
+    if (r.error) throw new Error(r.error.message);
+    LIVE.plannerLoaded = false; await loadPlanner(LIVE.me); origSave.call(TD);
+  };
+
   /* ---------- couple planner saving ---------- */
-  var planTimer = null;
-  function pushPlanner() {
-    if (!LIVE.on || LIVE.side !== 'customer' || !LIVE.plannerLoaded) return;
+  var planTimer = null, saving = false;
+  async function pushPlanner() {
+    planTimer = null;
+    if (!LIVE.on || LIVE.side !== 'customer' || !LIVE.plannerLoaded || !LIVE.plan) return;
+    if (saving) { planTimer = setTimeout(pushPlanner, 800); return; }
     var w = D().wedding, s = JSON.stringify(w);
     if (!w || s === LIVE.plannerSig) return;
-    LIVE.plannerSig = s;
-    sb.from('planners').upsert({ owner_id: LIVE.me.id, data: w }).then(function (r) {
-      if (r.error) { LIVE.plannerSig = ''; say('Your plan could not be saved. ' + r.error.message); }
-    });
+    saving = true;
+    try {
+      var r;
+      if (!LIVE.plan.exists) r = await sb.from('planners').insert({ data: w }).select('rev').single();
+      else r = await sb.from('planners').update({ data: w }).eq('owner_id', LIVE.plan.owner).eq('rev', LIVE.plan.rev).select('rev');
+      if (r.error) { say('Your plan could not be saved. ' + r.error.message); return; }
+      var row = Array.isArray(r.data) ? r.data[0] : r.data;
+      if (!row) { await reloadPlanner(LIVE.me, true); if (window.dispatchEvent) window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
+      LIVE.plan.exists = true; LIVE.plan.rev = row.rev; LIVE.plannerSig = s;
+    } catch (e) { say('Your plan could not be saved. Please check your internet connection.'); }
+    finally { saving = false; }
   }
   var origSave = TD.save;
   TD.save = function () {
     origSave.apply(TD, arguments);
+    if (!LIVE.plannerLoaded) return;
     clearTimeout(planTimer); planTimer = setTimeout(pushPlanner, 1200);
   };
   document.addEventListener('visibilitychange', function () { if (document.hidden) { clearTimeout(planTimer); pushPlanner(); } });

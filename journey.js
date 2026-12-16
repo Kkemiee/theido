@@ -24,6 +24,7 @@
     if (r.error || !r.data) { if (win) win.close(); toast('Could not open the receipt.'); return; }
     if (win) win.location = r.data.signedUrl; else location.href = r.data.signedUrl;
   });
+  function livePlan() { const L = window.THEIDO_live; return L && L.on && L.side === 'customer' && L.plan ? L.plan : null; }
   function who() { const w = W(); return w.actingAs === 'Groom' ? (w.groom || 'Groom') : (w.bride || 'Bride'); }
   function log(what) { W().activity.unshift({ at: TD.now(), who: who(), what: what }); if (W().activity.length > 80) W().activity.length = 80; }
   function commit(what) { if (what) log(what); TD.save(); }
@@ -108,7 +109,15 @@
     let vbTab = 'enq', chk = { cat: '', status: '', who: '', sort: 'due' }, cal = { y: new Date(TD.now()).getFullYear(), m: new Date(TD.now()).getMonth() }, gFilter = '', stageSel = null;
 
     function acting() {
-      const w = W(); $('#acting').innerHTML = `Working as <select id="act-sel" aria-label="Acting as"><option value="Bride">${esc(w.bride || 'Bride')}</option><option value="Groom">${esc(w.groom || 'Groom')}</option></select> <span class="sample-note">demo of partner collaboration</span>`;
+      const w = W(), L = livePlan();
+      if (L) {
+        const shared = L.partnerJoined || L.role === 'partner';
+        $('#acting').innerHTML = `You are <select id="act-sel" aria-label="You are"><option value="Bride">the bride, ${esc(w.brideShort || w.bride || 'Bride')}</option><option value="Groom">the groom, ${esc(w.groomShort || w.groom || 'Groom')}</option></select>${shared ? ' <span class="sample-note">planning together</span>' : ''}`;
+        $('#act-sel').value = w.actingAs;
+        $('#act-sel').onchange = (e) => { w.roles = w.roles || {}; w.roles[THEIDO_live.me.id] = e.target.value; w.actingAs = e.target.value; TD.save(); toast('Saved. Your changes are recorded as ' + who() + '.'); };
+        return;
+      }
+      $('#acting').innerHTML = `Working as <select id="act-sel" aria-label="Acting as"><option value="Bride">${esc(w.bride || 'Bride')}</option><option value="Groom">${esc(w.groom || 'Groom')}</option></select> <span class="sample-note">demo of partner collaboration</span>`;
       $('#act-sel').value = w.actingAs; $('#act-sel').onchange = (e) => { w.actingAs = e.target.value; TD.save(); toast('Now working as ' + who() + '. Changes are recorded in the activity history.'); };
     }
     function needSetup(root) { if (W().setupDone) return false; root.innerHTML = `<div class="box center" style="padding:2.5rem"><h2 style="font-size:2rem">Let's set up your wedding</h2><p style="margin:.6rem auto 1.4rem;max-width:460px">Answer a few questions and we will prepare your checklist, budget and timeline.</p><a class="btn btn-primary" href="#p-journey">Start Setup</a></div>`; return true; }
@@ -459,7 +468,7 @@
       if (step === 1) body = `<div class="row2"><div class="field"><label for="wz-b">Bride's full name</label><input id="wz-b" value="${esc(w.bride)}"></div><div class="field"><label for="wz-g">Groom's full name</label><input id="wz-g" value="${esc(w.groom)}"></div></div>
         <div class="row2"><div class="field"><label for="wz-bn">Bride's preferred name</label><input id="wz-bn" placeholder="e.g. Aimy" value="${esc(w.brideShort || '')}"></div><div class="field"><label for="wz-gn">Groom's preferred name</label><input id="wz-gn" placeholder="e.g. Aiman" value="${esc(w.groomShort || '')}"><div class="hint">Used in greetings. Leave blank to use the first name.</div></div></div>
         <div class="field"><label for="wz-e">Contact email</label><input id="wz-e" type="email" value="${esc(w.email)}"></div>
-        <div class="field"><label for="wz-p">Invite your partner (optional)</label><input id="wz-p" type="email" placeholder="partner@email.com" value="${esc(w.partner.email)}"><div class="hint">They will see and edit the same plan. You can do this later in Account Settings.</div></div>`;
+        <div class="field"><label for="wz-p">Invite your partner (optional)</label><input id="wz-p" type="email" placeholder="partner@email.com" value="${esc(w.partner.email)}"><div class="hint">They will see and edit the same plan. ${livePlan() ? 'After setup, open Account Settings to send them an invite link.' : 'You can do this later in Account Settings.'}</div></div>`;
       if (step === 2) body = `<p class="hint" style="margin-bottom:1rem">Add each event separately, for example the nikah, the reception and a family reception. Each gets its own date, location and budget.</p>${draft.events.map((e, i) => `<div class="ev-block" data-evi="${i}"><div class="toolbar" style="margin-bottom:.4rem"><b>Event ${i + 1}</b>${draft.events.length > 1 ? `<button type="button" class="linkish" data-evrm="${i}">Remove</button>` : ''}</div>${eventFields(e)}</div>`).join('')}<button type="button" class="btn btn-sm" id="wz-addev">+ Add another event</button>`;
       const evSum = draft.events.reduce((t, e) => t + (+e.budget || 0), 0), useSum = !draft.total && evSum > 0;
       if (step === 3) body = `<div class="field"><label for="wz-t">Total estimated wedding budget (RM)</label><input id="wz-t" type="number" min="0" value="${esc(useSum ? evSum : (draft.total || ''))}"><div class="hint">${useSum ? 'We added up the budgets of your events (' + money(evSum) + '). Change it if your total budget is different.' : 'You can change this any time. Leave blank to set it later.'}</div></div>
@@ -551,29 +560,58 @@
     }
 
     /* ---------- settings ---------- */
+    function partnerCard(w) {
+      const L = livePlan(), d = (t) => new Date(t).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+      let body;
+      if (L.role === 'partner') body = `<p style="margin-bottom:.8rem">You are planning together on <b>${esc(w.brideShort || w.bride || 'Bride')} &amp; ${esc(w.groomShort || w.groom || 'Groom')}</b>'s wedding plan.</p><div class="btn-row"><button class="btn btn-sm" id="pt-leave">Leave this plan</button></div><p class="hint" style="margin-top:.8rem">If you leave, you go back to your own plan in this account.</p>`;
+      else if (L.partnerJoined) body = `<p style="margin-bottom:.8rem">Status: ${M().pill('Joined')} ${esc(L.partnerEmail)}</p><div class="btn-row"><button class="btn btn-sm" id="pt-rm">Remove access</button></div>`;
+      else if (L.inviteExpires && L.inviteExpires > Date.now()) body = `<p style="margin-bottom:.8rem">Status: ${M().pill('Invited')} ${esc(L.partnerEmail)}</p><p class="hint" style="margin-bottom:.8rem">Waiting for them to open the link. It expires on ${d(L.inviteExpires)}. Lost the link? Create a new one.</p><div id="pt-link"></div><div class="btn-row"><button class="btn btn-sm btn-primary" id="pt-new">Create new link</button><button class="btn btn-sm" id="pt-rm">Cancel invite</button></div>`;
+      else body = `<div class="field"><label for="pt-e">Partner's email</label><input id="pt-e" type="email" placeholder="partner@email.com" value="${esc(L.partnerEmail || (w.partner && w.partner.email) || '')}"><div class="hint">Use the email they will log in with. They need their own THEIDO couple account.</div></div><div id="pt-link"></div><div class="btn-row"><button class="btn btn-sm btn-primary" id="pt-inv">Create invite link</button></div>`;
+      return `<div class="form-card"><h3 style="font-size:1.3rem;margin-bottom:1rem">Partner access</h3>${body}<p class="hint" style="margin-top:.8rem">Partners share the checklist, budget, guests, calendar and timeline. Vendor chats and bookings stay with the account that sent the enquiry.</p></div>`;
+    }
+    function partnerWire(root, w) {
+      const L = livePlan(), busy = (b, t) => { b.disabled = true; b.textContent = t; };
+      const showLink = (url, email) => {
+        const msg = `Assalamualaikum! Join our wedding plan on THEIDO so we can plan together. Log in or sign up with ${email}, then open this link: ${url}`;
+        $('#pt-link').innerHTML = `<div class="field"><label for="pt-url">Invite link (valid 14 days)</label><input id="pt-url" readonly value="${esc(url)}"></div><div class="btn-row" style="margin-bottom:.6rem"><button class="btn btn-sm" id="pt-copy">Copy link</button><a class="btn btn-sm btn-primary" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Send on WhatsApp</a></div><p class="hint" style="margin-bottom:.8rem">This link is shown only once. Send it to your partner now.</p>`;
+        $('#pt-copy').onclick = () => { const i = $('#pt-url'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Link copied.'), () => { document.execCommand('copy'); toast('Link copied.'); }); };
+      };
+      const make = async (b, email) => {
+        busy(b, 'Creating…');
+        try { const url = await THEIDO_live.invitePartner(email); w.partner = { email: email, status: 'Invited' }; commit('invited partner ' + email); settings(root); showLink(url, email); }
+        catch (e) { toast(e.message); settings(root); }
+      };
+      const inv = $('#pt-inv'); if (inv) inv.onclick = () => { const e = $('#pt-e').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { toast('Enter a valid email.'); return; } make(inv, e); };
+      const nw = $('#pt-new'); if (nw) nw.onclick = () => make(nw, L.partnerEmail);
+      const end = async (b, txt, done) => { if (!window.confirm(txt)) return; busy(b, 'Please wait…'); try { await THEIDO_live.endPartner(); toast(done); } catch (e) { toast(e.message); } location.hash = 'p-set'; router.refresh(); };
+      const rm = $('#pt-rm'); if (rm) rm.onclick = () => end(rm, L.partnerJoined ? 'Remove your partner from this wedding plan? They will no longer see or edit it.' : 'Cancel this invite? The link will stop working.', L.partnerJoined ? 'Partner access removed.' : 'Invite cancelled.');
+      const lv = $('#pt-leave'); if (lv) lv.onclick = () => end(lv, 'Leave this wedding plan? You will no longer see or edit it.', 'You have left the shared plan.');
+    }
     function settings(root) {
       const w = W(), me = D().me, pr = w.notifPrefs;
       root.innerHTML = `<div class="set-grid"><form class="form-card" id="st-prof"><h3 style="font-size:1.3rem;margin-bottom:1rem">My profile</h3>
         <div class="row2"><div class="field"><label for="st-b">Bride's full name</label><input id="st-b" value="${esc(w.bride)}"></div><div class="field"><label for="st-g">Groom's full name</label><input id="st-g" value="${esc(w.groom)}"></div></div>
         <div class="row2"><div class="field"><label for="st-bn">Bride's preferred name</label><input id="st-bn" value="${esc(w.brideShort || '')}"></div><div class="field"><label for="st-gn">Groom's preferred name</label><input id="st-gn" value="${esc(w.groomShort || '')}"></div></div>
         <div class="row2"><div class="field"><label for="st-e">Email</label><input id="st-e" type="email" value="${esc(me.email)}"></div><div class="field"><label for="st-p">Phone</label><input id="st-p" value="${esc(me.phone)}"></div></div><button class="btn btn-primary" type="submit">Save Profile</button></form>
-        <div class="form-card"><h3 style="font-size:1.3rem;margin-bottom:1rem">Partner access</h3><p style="margin-bottom:.8rem">Status: ${M().pill(w.partner.status)} ${esc(w.partner.email)}</p>
+        ${livePlan() ? '' : `<div class="form-card"><h3 style="font-size:1.3rem;margin-bottom:1rem">Partner access</h3><p style="margin-bottom:.8rem">Status: ${M().pill(w.partner.status)} ${esc(w.partner.email)}</p>
           <div class="field"><label for="st-pe">Partner's email</label><input id="st-pe" type="email" value="${esc(w.partner.email)}"></div>
           <div class="btn-row"><button class="btn btn-sm btn-primary" id="st-inv">Send invitation</button>${w.partner.status === 'Invited' ? '<button class="btn btn-sm" id="st-acc">Demo: partner accepts</button>' : ''}${w.partner.status === 'Joined' ? '<button class="btn btn-sm" id="st-rm">Remove access</button>' : ''}</div>
-          <p class="hint" style="margin-top:.8rem">Partners share the checklist, budget, bookings, guests and timeline. Family or planner access with limited permissions can be added in a later version.</p></div>
+          <p class="hint" style="margin-top:.8rem">Partners share the checklist, budget, bookings, guests and timeline. Family or planner access with limited permissions can be added in a later version.</p></div>`}
+${livePlan() ? partnerCard(w) : ''}
         <form class="form-card" id="st-np"><h3 style="font-size:1.3rem;margin-bottom:1rem">Notification preferences</h3>
           <label class="chk"><input type="checkbox" data-np="web" checked disabled> Website notifications (always on)</label><label class="chk"><input type="checkbox" data-np="email"${pr.email ? ' checked' : ''}> Email notifications</label>
           <h4 style="margin:.8rem 0 .4rem">Remind me about</h4><label class="chk"><input type="checkbox" data-np="tasks"${pr.tasks ? ' checked' : ''}> Checklist deadlines and overdue tasks</label><label class="chk"><input type="checkbox" data-np="payments"${pr.payments ? ' checked' : ''}> Payment deadlines</label><label class="chk"><input type="checkbox" data-np="bookings"${pr.bookings ? ' checked' : ''}> Vendor booking updates</label><label class="chk"><input type="checkbox" data-np="rsvp"${pr.rsvp ? ' checked' : ''}> RSVP deadline</label>
           <div class="field" style="margin-top:.8rem"><label for="st-rd">RSVP deadline</label><input id="st-rd" type="date" value="${esc(w.rsvpDeadline)}"></div>
           <p class="hint">WhatsApp reminders for couples may be added later, with your consent.</p><button class="btn btn-primary" type="submit">Save Preferences</button></form>
-        <div class="form-card"><h3 style="font-size:1.3rem;margin-bottom:1rem">Demo controls</h3><p class="hint" style="margin-bottom:.8rem">Try the setup wizard as a new couple, or restore the sample data.</p><div class="btn-row"><button class="btn btn-sm" id="st-new">Start a new wedding plan</button><button class="btn btn-sm" id="st-reset">Reset all demo data</button></div></div></div>`;
+        ${livePlan() ? '' : `<div class="form-card"><h3 style="font-size:1.3rem;margin-bottom:1rem">Demo controls</h3><p class="hint" style="margin-bottom:.8rem">Try the setup wizard as a new couple, or restore the sample data.</p><div class="btn-row"><button class="btn btn-sm" id="st-new">Start a new wedding plan</button><button class="btn btn-sm" id="st-reset">Reset all demo data</button></div></div>`}</div>`;
       $('#st-prof').onsubmit = (e) => { e.preventDefault(); w.bride = $('#st-b').value.trim(); w.groom = $('#st-g').value.trim(); w.brideShort = $('#st-bn').value.trim(); w.groomShort = $('#st-gn').value.trim(); me.email = $('#st-e').value.trim(); me.phone = $('#st-p').value.trim(); commit('updated the couple profile'); toast('Profile saved.'); };
-      $('#st-inv').onclick = () => { const e = $('#st-pe').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { toast('Enter a valid email.'); return; } w.partner = { email: e, status: 'Invited' }; commit('invited partner ' + e); toast('Invitation email simulated.'); settings(root); };
-      const a = $('#st-acc'); if (a) a.onclick = () => { w.partner.status = 'Joined'; W().activity.unshift({ at: TD.now(), who: w.groom || 'Partner', what: 'joined the wedding workspace' }); TD.save(); settings(root); };
+      if (livePlan()) partnerWire(root, w);
+      else $('#st-inv').onclick = () => { const e = $('#st-pe').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { toast('Enter a valid email.'); return; } w.partner = { email: e, status: 'Invited' }; commit('invited partner ' + e); toast('Invitation email simulated.'); settings(root); };
+      const a = $('#st-acc'); if (a && !livePlan()) a.onclick = () => { w.partner.status = 'Joined'; W().activity.unshift({ at: TD.now(), who: w.groom || 'Partner', what: 'joined the wedding workspace' }); TD.save(); settings(root); };
       const rmv = $('#st-rm'); if (rmv) rmv.onclick = () => { w.partner.status = 'Not invited'; commit('removed partner access'); settings(root); };
       $('#st-np').onsubmit = (e) => { e.preventDefault(); $$('[data-np]').forEach((i) => { if (!i.disabled) pr[i.getAttribute('data-np')] = i.checked; }); w.rsvpDeadline = $('#st-rd').value; commit('updated notification preferences'); toast('Preferences saved.'); };
-      $('#st-new').onclick = () => { D().wedding = TD.blankWedding('', '', me.email); TD.save(); location.hash = 'p-journey'; router.refresh(); };
-      $('#st-reset').onclick = () => { TD.reset(); location.hash = 'p-over'; location.reload(); };
+      if (!livePlan()) $('#st-new').onclick = () => { D().wedding = TD.blankWedding('', '', me.email); TD.save(); location.hash = 'p-journey'; router.refresh(); };
+      if (!livePlan()) $('#st-reset').onclick = () => { TD.reset(); location.hash = 'p-over'; location.reload(); };
     }
   };
 })();

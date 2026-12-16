@@ -173,8 +173,10 @@
     var first = function (full, pref) { return String(pref || '').trim() || String(full || '').trim().split(/\s+/)[0] || ''; };
     if (p && p.role === 'couple' && sb) {
       try {
-        var r = await sb.from('planners').select('data').eq('owner_id', p.id).maybeSingle();
-        var w = r.data && r.data.data;
+        var r = await sb.from('planners').select('data,partner_id').or('owner_id.eq.' + p.id + ',partner_id.eq.' + p.id);
+        var rows = r.data || [];
+        var row = rows.filter(function (x) { return x.partner_id === p.id; })[0] || rows[0];
+        var w = row && row.data;
         if (w && w.setupDone && (w.bride || w.groom)) {
           var b = first(w.bride, w.brideShort), g = first(w.groom, w.groomShort);
           if (b && g) return b + ' & ' + g;
@@ -237,6 +239,23 @@
 
   /* Lock pages to the right role. Each dashboard only opens for its own role.
      Real data is still protected by the database rules, this just stops the wrong person seeing a page. */
+  /* Partner invite link: remember it through login, sign up and email confirmation */
+  try { var jt = new URLSearchParams(location.search).get('join'); if (jt && /^P[0-9a-f]{32}$/.test(jt)) localStorage.setItem('theido_join', jt); } catch (e) {}
+
+  (function () {
+    var pg = location.pathname.split('/').pop();
+    var has = false; try { has = !!localStorage.getItem('theido_join'); } catch (e) {}
+    if (!has || (pg !== 'login.html' && pg !== 'register.html')) return;
+    var show = function () {
+      var f = document.getElementById('auth-form'); if (!f || document.getElementById('join-note')) return;
+      var n = document.createElement('p'); n.id = 'join-note'; n.className = 'hint';
+      n.style.cssText = 'background:var(--k-soft,#f6efe4);border-radius:10px;padding:.7rem .9rem;margin:0 0 1rem';
+      n.textContent = 'Your partner invited you to their wedding plan. ' + (pg === 'login.html' ? 'Log in' : 'Sign up as a couple') + ' with the email they invited, and you will join their plan after logging in.';
+      f.parentNode.insertBefore(n, f);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+  })();
+
   var LOCK = { couple: 'couple', vendorDash: 'vendor', admin: 'admin', checkout: 'couple' };
   var need = LOCK[document.body.getAttribute('data-page')];
   if (need) {
