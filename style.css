@@ -1900,3 +1900,4 @@ body[data-page="home"].is-scrolling .bk-kw:not(.open){opacity:0;pointer-events:n
 label.chk.agree{display:flex;gap:.55rem;align-items:flex-start;font-size:.92rem;line-height:1.45;margin:.2rem 0 1rem;cursor:pointer}
 label.chk.agree input{margin-top:.2rem;flex:none;width:auto}
 label.chk.agree a{color:var(--gold-t,#8a6a2f);text-decoration:underline}
+.side .badge{display:inline-block;min-width:1.3em;padding:0 .4em;margin-left:.3rem;border-radius:999px;background:#b03a2e;color:#fff;font-size:.72rem;line-height:1.5;text-align:center}

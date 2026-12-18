@@ -89,4 +89,51 @@
     loadPending(); loadCouples(); counts();
   }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+
+  /* ---------- Contact Us messages ---------- */
+  var contactFilter = 'open', contacts = [];
+  async function loadContacts() {
+    var body = $('#ad-contact-rows'); if (!body) return;
+    var r = await sb.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(300);
+    if (r.error) { body.innerHTML = '<tr><td colspan="6">Could not load messages. ' + esc(r.error.message) + '</td></tr>'; return; }
+    contacts = r.data || [];
+    var open = contacts.filter(function (m) { return m.status === 'New'; }).length, n = $('#ad-contact-n');
+    if (n) { n.textContent = open; n.hidden = !open; }
+    drawContacts();
+  }
+  function drawContacts() {
+    var body = $('#ad-contact-rows'); if (!body) return;
+    var list = contacts.filter(function (m) { return contactFilter === 'all' || m.status === 'New'; });
+    if (!list.length) { body.innerHTML = '<tr><td colspan="6">' + (contactFilter === 'all' ? 'No messages yet.' : 'No open messages.') + '</td></tr>'; return; }
+    body.innerHTML = list.map(function (m) {
+      var subj = encodeURIComponent('Re: your message to THEIDO');
+      var pill = m.status === 'New' ? '<span class="pill warn">New</span>' : m.status === 'Replied' ? '<span class="pill ok">Replied</span>' : '<span class="pill">Closed</span>';
+      return '<tr><td>' + day(m.created_at) + '</td><td><b>' + esc(m.name) + '</b><br><small>' + esc(m.email) + '</small></td><td>' + (m.topic === 'Privacy' ? '<span class="pill warn">Privacy</span>' : esc(m.topic)) + '</td>' +
+        '<td style="white-space:pre-wrap;max-width:360px">' + esc(m.message) + '</td><td>' + pill + '</td>' +
+        '<td><div class="btn-row"><a class="btn btn-sm" href="mailto:' + esc(m.email) + '?subject=' + subj + '">Reply by email</a>' +
+        (m.status === 'New' ? '<button class="btn btn-sm" data-cm="Replied" data-id="' + m.id + '">Mark Replied</button>' : '') +
+        (m.status !== 'Closed' ? '<button class="btn btn-sm" data-cm="Closed" data-id="' + m.id + '">Close</button>' : '<button class="btn btn-sm" data-cm="New" data-id="' + m.id + '">Reopen</button>') + '</div></td></tr>';
+    }).join('');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cm]');
+    if (b) {
+      b.disabled = true;
+      sb.from('contact_messages').update({ status: b.getAttribute('data-cm') }).eq('id', +b.getAttribute('data-id')).then(function (r) {
+        if (r.error) { toast('Could not update. ' + r.error.message); b.disabled = false; return; }
+        toast('Message marked ' + b.getAttribute('data-cm') + '.'); loadContacts();
+      });
+      return;
+    }
+    var f = e.target.closest && e.target.closest('#ad-contact-f [data-f]');
+    if (f) {
+      contactFilter = f.getAttribute('data-f');
+      document.querySelectorAll('#ad-contact-f .chip').forEach(function (c) { c.classList.toggle('on', c === f); });
+      drawContacts();
+    }
+  });
+  if (document.getElementById('ad-contact-rows')) {
+    var startContacts = function () { loadContacts(); setInterval(function () { if (!document.hidden) loadContacts(); }, 60000); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startContacts); else startContacts();
+  }
 })();

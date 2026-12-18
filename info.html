@@ -16,9 +16,12 @@
   <div class="container" style="max-width:720px">
     <p id="info-body" style="font-size:1.1rem"></p>
     <form class="form-card" id="contact-form" style="display:none;margin-top:2rem">
-      <div class="field"><label for="c-name">Name</label><input id="c-name" required></div>
-      <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" required></div>
-      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" required></textarea></div>
+      <div class="field"><label for="c-name">Name</label><input id="c-name" maxlength="80" autocomplete="name" required></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" maxlength="120" autocomplete="email" required><div class="hint">We reply to this email.</div></div>
+      <div class="field"><label for="c-topic">About</label><select id="c-topic"><option value="General">General question or feedback</option><option value="Couple">Help as a couple</option><option value="Vendor">Help as a vendor</option><option value="Technical">Something is not working</option><option value="Privacy">My personal data (privacy request)</option></select></div>
+      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" rows="5" maxlength="2000" required></textarea></div>
+      <div class="field" style="position:absolute;left:-5000px" aria-hidden="true"><label for="c-web">Leave empty</label><input id="c-web" tabindex="-1" autocomplete="off"></div>
+      <p class="hint" style="margin-bottom:.8rem">Your message is handled as described in our <a href="info.html?p=privacy">Privacy Policy</a>.</p>
       <button class="btn btn-primary" type="submit">Send Message</button>
     </form>
   </div>

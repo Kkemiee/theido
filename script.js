@@ -1071,7 +1071,7 @@
       about: ['About The I Do', '<p>THEIDO (The I Do) is a digital wedding platform for Malaysian couples. In one place you can create beautiful digital invitations, discover trusted wedding vendors across Malaysia and find ideas to plan your day.</p><p>For wedding vendors, THEIDO is a place to be found by couples, receive enquiries, send quotations and manage bookings.</p><p class="lead-tag">Create. Discover. Celebrate.</p>'],
       story: ['Our Story & Vision', '<h3>Our story</h3><p>[Write how THEIDO started here, for example the wedding that inspired it and the problem you wanted to solve for couples and vendors.]</p><h3>Our vision</h3><p>To make wedding planning in Malaysia simpler, warmer and more organised, with every invitation, vendor and plan in one trusted place.</p><h3>Our mission</h3><ul><li>Give every couple a beautiful invitation for free.</li><li>Help couples find vendors they can trust.</li><li>Help local wedding businesses grow online.</li></ul>'],
       team: ['Our Team', '<p>The people behind THEIDO.</p><div class="team-grid"><div class="team-card"><span class="team-av">M</span><b>Maryam</b><small>[Role]</small></div><div class="team-card"><span class="team-av">A</span><b>Aisyah</b><small>[Role]</small></div></div><p class="hint">Add photos and roles before launch.</p>'],
-      contact: ['Contact Us', '<p>Have a question or feedback? Send us a message and we will get back to you. This is a prototype, so messages are not sent yet.</p><p>Email: [hello@theido.my]</p>'],
+      contact: ['Contact Us', '<p>Have a question or feedback? Send us a message and the THEIDO team will reply by email, usually within 2 working days.</p><p>You can also email us at <a href="mailto:hellotheido@gmail.com">hellotheido@gmail.com</a>.</p>'],
       help: ['Help & Support', '<h3>Frequently asked questions</h3><details><summary>Is creating an invitation really free?</summary><p>Yes. Creating and sharing a digital invitation is free. Some extras, such as the Digital Money Gift, are optional paid add-ons.</p></details><details><summary>How do my guests RSVP?</summary><p>Share your invitation link. Guests open it on their phone and reply with the RSVP button. You see every reply in your dashboard.</p></details><details><summary>Can I change my invitation after sending it?</summary><p>Yes. Edit it in your dashboard and the same link shows the new version.</p></details><details><summary>How do I book a vendor?</summary><p>Open the vendor\'s profile, check your date and tap Enquire Now. The vendor replies with a quotation, and you can confirm and pay inside THEIDO.</p></details><p>Still need help? <a href="info.html?p=contact">Contact us</a>.</p>'],
       services: ['Our Services for Vendors', '<p>Everything a wedding business needs to be found and booked.</p><ul><li><b>Business listing</b> in your category and in every state and district you serve.</li><li><b>Enquiries and chat</b> with couples, all in one inbox.</li><li><b>Quotations and bookings</b> with booking references and payment records.</li><li><b>Featured spots</b> to appear on the homepage as Vendor of the Day.</li><li><b>Vendor dashboard</b> to manage packages, availability and reviews.</li></ul><p><a class="btn btn-primary" href="vendor-registration.html">Join as a Vendor</a></p>'],
       'vendor-support': ['Vendor Support', '<h3>Frequently asked questions</h3><details><summary>How do I register my business?</summary><p>Tap For Vendors or Join as a Vendor, create your account, then fill in your business details and the areas you serve.</p></details><details><summary>Can I serve more than one state?</summary><p>Yes. Choose every state you serve, and the districts in each state.</p></details><details><summary>What is the free trial code?</summary><p>If THEIDO invites you, you get a code for a free trial period. Enter it when you register.</p></details><details><summary>How do I get featured?</summary><p>Book a feature day from your vendor dashboard. Featured vendors appear at the top of the homepage on their day.</p></details><p>Still need help? <a href="info.html?p=contact">Contact us</a>.</p>'],
@@ -1085,7 +1085,22 @@
     $('#info-title').textContent = c[0];
     var body = $('#info-body'), div = document.createElement('div'); div.className = 'info-body'; div.id = 'info-body'; div.innerHTML = c[1]; body.parentNode.replaceChild(div, body);
     if (p === 'contact') $('#contact-form').style.display = 'block';
-    $('#contact-form').addEventListener('submit', function (e) { e.preventDefault(); toast('Demo: message not sent – this is a prototype.'); e.target.reset(); });
+    $('#contact-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, btn = f.querySelector('button[type=submit]');
+      var row = { name: $('#c-name').value.trim(), email: $('#c-email').value.trim(), topic: $('#c-topic').value, message: $('#c-msg').value.trim() };
+      if ($('#c-web').value) { f.reset(); return; }
+      if (!row.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) { toast('Please enter your name and a valid email.'); return; }
+      if (row.message.length < 5) { toast('Please write a little more in your message.'); return; }
+      if (!window.sb) { toast('Messages cannot be sent right now. Please email hellotheido@gmail.com.'); return; }
+      btn.disabled = true; btn.textContent = 'Sending…';
+      sb.from('contact_messages').insert(row).then(function (r) {
+        btn.disabled = false; btn.textContent = 'Send Message';
+        if (r.error) { toast(/Too many/.test(r.error.message) ? r.error.message : 'Your message could not be sent. Please email hellotheido@gmail.com.'); return; }
+        f.innerHTML = '<div class="center"><div style="font-size:2.4rem;color:var(--sage-d)">&#10003;</div><h3 style="margin:.4rem 0">Message sent</h3><p>Thank you, ' + esc(row.name) + '. We will reply to ' + esc(row.email) + ' soon.</p></div>';
+      });
+    });
+    if (p === 'contact' && window.THEIDO_auth) THEIDO_auth.profile().then(function (me) { if (!me) return; if (!$('#c-email').value) $('#c-email').value = me.email || ''; if (!$('#c-name').value) $('#c-name').value = me.full_name || ''; if (me.role === 'vendor') $('#c-topic').value = 'Vendor'; else if (me.role === 'couple') $('#c-topic').value = 'Couple'; }).catch(function () {});
   };
 
   /* Shared helpers for market.js and journey.js */

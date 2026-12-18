@@ -13,6 +13,7 @@
 <div class="dash">
   <nav class="side"><h5>THEIDO Admin</h5>
     <button data-panel="a-dash">Dashboard</button>
+    <button data-panel="a-contact">Contact Messages <span class="badge" id="ad-contact-n" hidden></span></button>
     <button data-panel="a-couples">Customer Accounts</button>
     <button data-panel="a-vendors">Vendor Accounts</button>
     <button data-panel="a-enq">Enquiries</button>
@@ -53,6 +54,10 @@
         <thead><tr><th>Business</th><th>Category</th><th>States</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="ad-pend-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
     </section>
 
+    <section class="panel" id="a-contact" style="padding:0"><h1>Contact Messages</h1>
+      <p class="hint">Messages sent from the Contact Us page. Reply by email, then mark the message as Replied. Privacy requests must be answered within 21 days.</p>
+      <div class="chips" id="ad-contact-f" style="margin-top:1rem"><button class="chip on" data-f="open">Open</button><button class="chip" data-f="all">All</button></div>
+      <div class="box" style="margin-top:1rem"><div class="tbl-wrap"><table><thead><tr><th>Received</th><th>From</th><th>About</th><th>Message</th><th>Status</th><th></th></tr></thead><tbody id="ad-contact-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div></section>
     <section class="panel" id="a-couples" style="padding:0"><h1>Customer Accounts</h1>
       <div class="box" style="margin-top:1.2rem"><div class="tbl-wrap"><table><thead><tr><th>Couple</th><th>Username</th><th>Email</th><th>Joined</th></tr></thead><tbody id="ad-couple-rows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div></section>
 
