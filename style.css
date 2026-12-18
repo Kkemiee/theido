@@ -1892,3 +1892,11 @@ body[data-page="home"].is-scrolling .bk-kw:not(.open){opacity:0;pointer-events:n
 .iv-box h3{font-size:1.4rem;margin-bottom:.8rem}
 .iv-wish{border-top:1px solid rgba(0,0,0,.08);padding:.7rem 0}
 .iv-wish p{margin:.2rem 0 0}
+
+/* Legal pages and agreement tick box */
+.legal-date{color:var(--muted,#777);font-size:.9rem;margin-bottom:1rem}
+.legal-lang{display:flex;gap:.5rem;margin-bottom:1.2rem}
+.info-body h3{margin-top:1.6rem}
+label.chk.agree{display:flex;gap:.55rem;align-items:flex-start;font-size:.92rem;line-height:1.45;margin:.2rem 0 1rem;cursor:pointer}
+label.chk.agree input{margin-top:.2rem;flex:none;width:auto}
+label.chk.agree a{color:var(--gold-t,#8a6a2f);text-decoration:underline}

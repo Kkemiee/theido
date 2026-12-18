@@ -61,6 +61,7 @@
       '<div class="field"><label for="vs-user">Create a username</label><input id="vs-user" autocomplete="username" autocapitalize="none" maxlength="20" required><div class="hint">4 to 20 letters, numbers or _. You can log in with this or your email.</div></div>' +
       '<div class="field"><label for="vs-pw">Password</label><input id="vs-pw" type="password" autocomplete="new-password" minlength="8" required><div class="hint">At least 8 characters.</div></div>' +
       '<div class="field"><label for="vs-pw2">Confirm password</label><input id="vs-pw2" type="password" autocomplete="new-password" minlength="8" required></div>' +
+      '<label class="chk agree"><input type="checkbox" id="vs-agree"> <span>I agree to the <a href="info.html?p=terms" target="_blank">Terms &amp; Conditions</a> and <a href="info.html?p=privacy" target="_blank">Privacy Policy</a>.</span></label>' +
       '<p class="vs-err" id="vs-err" role="alert"></p>' +
       '<button class="btn btn-primary btn-block" type="submit">Create Account &amp; Continue</button></form>' +
       '<p class="hint center" style="margin-top:.9rem">Step 2 is your business details. Already have an account? <a href="login.html?as=vendor&amp;next=vendor-registration" style="color:var(--gold-t);font-weight:600">Log in</a></p>' +
@@ -74,6 +75,7 @@
       if (usernameProblem(un)) { err.textContent = usernameProblem(un); return; }
       if (p1.length < 8) { err.textContent = 'Your password needs at least 8 characters.'; return; }
       if (p1 !== p2) { err.textContent = 'The passwords do not match.'; return; }
+      if (!$('#vs-agree').checked) { err.textContent = 'Please tick the box to agree to the Terms & Conditions and Privacy Policy.'; return; }
       if (!window.THEIDO_auth || !THEIDO_auth.ready) { err.textContent = 'Accounts are unavailable right now. Please try again later.'; return; }
       var btn = f.querySelector('button[type=submit]');
       btn.disabled = true; btn.textContent = 'Creating account…'; err.textContent = '';
@@ -144,7 +146,7 @@
         '<div><h4>For Wedding Vendors</h4><ul><li><a href="info.html?p=services">Our Services</a></li><li><a href="vendor-registration.html">Join as a Vendor</a></li><li><a href="info.html?p=vendor-support">Vendor Support</a></li></ul></div>' +
         '<div><h4>About Us</h4><ul><li><a href="info.html?p=about">About The I Do</a></li><li><a href="info.html?p=story">Our Story &amp; Vision</a></li><li><a href="info.html?p=team">Our Team</a></li><li><a href="info.html?p=contact">Contact Us</a></li></ul></div>' +
         '<div><h4>Legal</h4><ul><li><a href="info.html?p=privacy">Privacy Policy</a></li><li><a href="info.html?p=terms">Terms &amp; Conditions</a></li><li><a href="info.html?p=cookies">Cookie Policy</a></li></ul></div></div>' +
-        '<div class="copy"><span>&copy; ' + new Date().getFullYear() + ' THEIDO. All rights reserved.</span><span>Prototype demo &ndash; sample content only.</span></div></div>';
+        '<div class="copy"><span>&copy; ' + new Date().getFullYear() + ' THEIDO. All rights reserved.</span><span>Preview version. Some vendor listings are examples.</span></div></div>';
     }
     document.addEventListener('click', function (e) {
       var a = e.target.closest('[data-demo]');
@@ -1020,6 +1022,7 @@
         if (usernameProblem(un)) { toast(usernameProblem(un)); return; }
         if (f.elements.password.value.length < 8) { toast('Your password needs at least 8 characters.'); return; }
         if (f.elements.password.value !== f.elements.confirm.value) { toast('Passwords do not match.'); return; }
+        if (!f.elements.agree.checked) { toast('Please tick the box to agree to the Terms & Conditions and Privacy Policy.'); return; }
         var em = f.elements.email.value.trim(), nm = isVendor ? '' : f.elements.name.value.trim();
         busy(true, 'Creating account…');
         THEIDO_auth.signUp({ email: em, username: un, password: f.elements.password.value, role: isVendor ? 'vendor' : 'couple', fullName: nm }).then(function (r) {
@@ -1076,6 +1079,7 @@
       terms: ['Terms & Conditions', '<p>Placeholder page. This prototype is for demonstration only. Final terms and conditions will be provided before launch.</p>'],
       cookies: ['Cookie Policy', '<p>Placeholder page. This prototype keeps your demo data and settings (such as your batik colour) in your own browser only. A full cookie policy will be published before launch.</p>']
     };
+    if (window.THEIDO_LEGAL) Object.keys(THEIDO_LEGAL).forEach(function (k) { C[k] = THEIDO_LEGAL[k]; });
     var c = C[p] || C.about;
     document.title = c[0] + ' – THEIDO';
     $('#info-title').textContent = c[0];

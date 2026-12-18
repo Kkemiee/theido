@@ -135,8 +135,8 @@
     }
     var f = inv.data.fields, ms = inv.lang === 'ms', t = getTemplate(inv.templateId);
     var L = ms
-      ? { rsvp: 'Sahkan Kehadiran', name: 'Nama anda', att: 'Adakah anda akan hadir?', yes: 'Ya, saya akan hadir', no: 'Maaf, tidak dapat hadir', pax: 'Bilangan tetamu (termasuk anda)', msg: 'Ucapan untuk pengantin (pilihan)', send: 'Hantar', thanks: 'Terima kasih! Jawapan anda telah dihantar.', wishes: 'Ucapan Tetamu', going: 'tetamu akan hadir', none: 'Belum ada ucapan. Jadilah yang pertama!', fill: 'Sila isi nama anda.', draft: 'Draf. Hanya anda boleh melihat jemputan ini sehingga ia diterbitkan.' }
-      : { rsvp: 'RSVP', name: 'Your name', att: 'Will you attend?', yes: 'Yes, I will attend', no: 'Sorry, I can\'t make it', pax: 'Number of guests (including you)', msg: 'Wishes for the couple (optional)', send: 'Send', thanks: 'Thank you! Your reply has been sent.', wishes: 'Wishes from Guests', going: 'guests attending', none: 'No wishes yet. Be the first!', fill: 'Please enter your name.', draft: 'Draft. Only you can see this invitation until it is published.' };
+      ? { rsvp: 'Sahkan Kehadiran', name: 'Nama anda', att: 'Adakah anda akan hadir?', yes: 'Ya, saya akan hadir', no: 'Maaf, tidak dapat hadir', pax: 'Bilangan tetamu (termasuk anda)', msg: 'Ucapan untuk pengantin (pilihan)', send: 'Hantar', thanks: 'Terima kasih! Jawapan anda telah dihantar.', note: 'Jawapan anda dikongsi dengan pengantin. Ucapan anda dipaparkan kepada tetamu lain. <a href="info.html?p=privacy">Dasar Privasi</a>', wishes: 'Ucapan Tetamu', going: 'tetamu akan hadir', none: 'Belum ada ucapan. Jadilah yang pertama!', fill: 'Sila isi nama anda.', draft: 'Draf. Hanya anda boleh melihat jemputan ini sehingga ia diterbitkan.' }
+      : { rsvp: 'RSVP', name: 'Your name', att: 'Will you attend?', yes: 'Yes, I will attend', no: 'Sorry, I can\'t make it', pax: 'Number of guests (including you)', msg: 'Wishes for the couple (optional)', send: 'Send', thanks: 'Thank you! Your reply has been sent.', note: 'Your reply is shared with the couple. Your wishes are shown to other guests. <a href="info.html?p=privacy">Privacy Policy</a>', wishes: 'Wishes from Guests', going: 'guests attending', none: 'No wishes yet. Be the first!', fill: 'Please enter your name.', draft: 'Draft. Only you can see this invitation until it is published.' };
     document.title = (f.bride || 'Bride') + ' & ' + (f.groom || 'Groom') + ' – THEIDO';
     window.THEIDO_GIFT = { qrs: inv.data.gift.enabled ? inv.data.gift.qrs.filter(function (x) { return x.img; }) : [] };
     var d = Object.assign({}, f, { lang: inv.lang, photo: inv.data.photo, gift: window.THEIDO_GIFT.qrs.length > 0 });
@@ -147,7 +147,7 @@
         '<div class="field"><span class="lbl">' + L.att + '</span><label class="chk"><input type="radio" name="iv-a" value="1" checked> ' + L.yes + '</label><label class="chk"><input type="radio" name="iv-a" value="0"> ' + L.no + '</label></div>' +
         '<div class="field" id="iv-pw"><label for="iv-p">' + L.pax + '</label><input id="iv-p" type="number" min="1" max="20" value="1"></div>' +
         '<div class="field"><label for="iv-m">' + L.msg + '</label><textarea id="iv-m" rows="3" maxlength="500"></textarea></div>' +
-        '<p class="hint" id="iv-err" style="color:#a33"></p><button class="btn btn-primary btn-block" type="submit">' + L.send + '</button></form>' +
+        '<p class="hint">' + L.note + '</p><p class="hint" id="iv-err" style="color:#a33"></p><button class="btn btn-primary btn-block" type="submit">' + L.send + '</button></form>' +
         '<div class="form-card iv-box"><h3>' + L.wishes + '</h3><p class="hint" id="iv-count"></p><div id="iv-wishes"></div></div>' : '');
     if (!inv.published) return;
     function drawFeed(x) {

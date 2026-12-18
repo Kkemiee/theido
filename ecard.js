@@ -222,6 +222,7 @@
       (wishOnly ? '' : '<div class="ec-field"><span>' + t.willYou + '</span><div class="ec-seg"><label><input type="radio" name="att" value="1" checked><span>' + t.yes + '</span></label><label><input type="radio" name="att" value="0"><span>' + t.no + '</span></label></div></div>' +
         '<div class="ec-field" id="ec-gs"><span>' + t.guests + '</span><div class="ec-step"><button type="button" data-act="minus" aria-label="-">&minus;</button><output id="ec-gn">1</output><button type="button" data-act="plus" aria-label="+">+</button></div></div>') +
       '<label class="ec-field"><span>' + (wishOnly ? t.wishPh : t.msg) + '</span><textarea name="msg" rows="3" maxlength="300"></textarea></label>' +
+      '<p class="ec-small" style="opacity:.8;margin:.2rem 0 .6rem">' + (curLang() === 'ms' ? 'Jawapan anda dikongsi dengan pengantin. Ucapan anda dipaparkan kepada tetamu lain. <a href="info.html?p=privacy" target="_blank" style="color:inherit">Dasar Privasi</a>' : 'Your reply is shared with the couple. Your wishes are shown to other guests. <a href="info.html?p=privacy" target="_blank" style="color:inherit">Privacy Policy</a>') + '</p>' +
       '<div class="ec-err" id="ec-err" role="alert"></div><div class="ec-row"><button class="ec-btn solid" type="submit" style="width:100%">' + t.send + '</button></div></form>');
     var f = $('#ec-form', root), n = 1;
     f.addEventListener('click', function (e) {
